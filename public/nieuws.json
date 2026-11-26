@@ -1,7 +1,24 @@
 {
-  "gemaakt": "2026-11-17",
-  "week": "2026-week-47",
+  "gemaakt": "2026-11-26",
+  "week": "2026-week-48",
   "berichten": [
+    {
+      "id": "2026-11-25-boekenbon-perquin",
+      "titel": "Boekenbon Literatuurprijs voor Ester Naomi Perquin",
+      "tekst": "De voormalige Dichter des Vaderlands wint 50.000 euro met haar roman 'Tot alles in beweging komt'.",
+      "artikel": [
+        "Ester Naomi Perquin heeft de Boekenbon Literatuurprijs 2026 gewonnen met 'Tot alles in beweging komt' (Van Oorschot). De winnaar werd woensdagavond 25 november bekendgemaakt tijdens de uitreiking in cultuurhuis Amare in Den Haag. De prijs is 50.000 euro waard.",
+        "De roman volgt Ela, een voormalig gevangenisbewaarder. Als ze zelf moeder wordt, komt haar eigen verleden steeds dichterbij: haar jeugd, de band met haar vader en twee broers, en een familiegeheim dat groter blijkt dan ze zichzelf lang heeft voorgehouden. Het boek draait om waarheid en leugen, schuld en verantwoordelijkheid, en de verhalen die we over onszelf vertellen.",
+        "De jury noemt het boek \"een werk van een verbluffende precisie\" en prijst vooral het contrast tussen de lichte, soms tedere stijl en de pijnlijke onderwerpen. Perquin was eerder Dichter der Nederlanden; dit is haar eerste roman.",
+        "Op de shortlist stonden ook Dominique De Groen (Corpus Britney), Bernke Klein Zandvoort (Oogsprong), Xillan Macrooy (Mensen als zonnen en mensen als manen) en Richard Osinga (Bunker). Twee dagen eerder kreeg Perquin voor dezelfde roman al de F. Bordewijkprijs voor proza."
+      ],
+      "bron": "Boekenbon Literatuurprijs",
+      "url": "https://www.boekenbonliteratuurprijs.nl/edities/2026/",
+      "datum": "2026-11-25",
+      "schrijvers": [
+        "Ester Naomi Perquin"
+      ]
+    },
     {
       "id": "2026-11-17-forsyth-kent-odessa",
       "titel": "Vandaag verschenen: De huurmoordenaar van Odessa van Forsyth en Kent",
