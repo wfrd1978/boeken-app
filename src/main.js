@@ -3564,18 +3564,15 @@ function houdInBeeld(el, { behavior = 'auto', block = 'start', duur = 2500 } = {
 }
 
 // Zoekveld in de lijst: op de iPhone schuift het toetsenbord (met de balk met pijltjes) over de
-// pagina heen. Zodra je in het zoekveld tikt, schuift de pagina zo dat het veld zichtbaar boven het
-// toetsenbord staat. Past de kop 'Al je boeken' er ook nog boven, dan blijft die in beeld.
+// pagina heen en blijft er boven het toetsenbord maar weinig ruimte over. Daarom zet de app het
+// zoekveld, zodra je erin tikt, helemaal bovenaan het zichtbare stuk, net onder de statusbalk.
 function zoekveldInBeeld() {
   const veld = document.getElementById('lijst-zoek');
   if (!veld || document.activeElement !== veld) return;
-  const vv = window.visualViewport;
-  const boven = vv ? vv.offsetTop : 0;
-  const hoog = vv ? vv.height : window.innerHeight;
-  const r = veld.getBoundingClientRect();
-  const kop = document.getElementById('lijst-kop')?.getBoundingClientRect();
-  const doel = kop && r.bottom - kop.top < hoog - 90 ? kop.top - 10 : r.top - 12;
-  if (Math.abs(doel - boven) > 4) window.scrollBy(0, doel - boven);
+  const boven = window.visualViewport ? window.visualViewport.offsetTop : 0;
+  const marge = parseFloat(getComputedStyle(document.getElementById('app')).paddingTop) || 0;
+  const verschil = veld.getBoundingClientRect().top - marge - boven;
+  if (Math.abs(verschil) > 4) window.scrollBy(0, verschil);
 }
 
 function zoekveldErbij() {
@@ -3583,13 +3580,19 @@ function zoekveldErbij() {
   // Ruimte onderin, zodat de pagina ook bij een korte lijst ver genoeg kan schuiven.
   document.body.classList.add('zoekt');
   zoekveldInBeeld();
+  // Het toetsenbord komt in stapjes omhoog en iOS schuift zelf ook nog even: anderhalve seconde
+  // meekijken en bijsturen. Begin je zelf te schuiven, dan stopt het meteen.
   const vv = window.visualViewport;
-  if (!vv) return;
-  // Het toetsenbord komt in stapjes omhoog: een korte tijd meekijken.
   const kijk = () => requestAnimationFrame(zoekveldInBeeld);
-  vv.addEventListener('resize', kijk);
-  setTimeout(zoekveldInBeeld, 350);
-  setTimeout(() => vv.removeEventListener('resize', kijk), 1200);
+  const timers = [150, 400, 800, 1300].map((ms) => setTimeout(zoekveldInBeeld, ms));
+  vv?.addEventListener('resize', kijk);
+  const stop = () => {
+    timers.forEach(clearTimeout);
+    vv?.removeEventListener('resize', kijk);
+    window.removeEventListener('touchmove', stop);
+  };
+  window.addEventListener('touchmove', stop, { passive: true });
+  setTimeout(stop, 1500);
 }
 
 async function route({ naarBoven = false } = {}) {
