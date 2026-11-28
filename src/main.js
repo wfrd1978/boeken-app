@@ -1193,6 +1193,8 @@ async function toonLijst() {
   document.getElementById('lijst-zoek').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') e.target.blur();
   });
+  document.getElementById('lijst-zoek').addEventListener('focus', zoekveldErbij);
+  document.getElementById('lijst-zoek').addEventListener('blur', () => document.body.classList.remove('zoekt'));
   document.getElementById('toon').addEventListener('change', (e) => {
     toon = e.target.value;
     try {
@@ -3561,6 +3563,35 @@ function houdInBeeld(el, { behavior = 'auto', block = 'start', duur = 2500 } = {
   stopInBeeld = stop;
 }
 
+// Zoekveld in de lijst: op de iPhone schuift het toetsenbord (met de balk met pijltjes) over de
+// pagina heen. Zodra je in het zoekveld tikt, schuift de pagina zo dat het veld zichtbaar boven het
+// toetsenbord staat. Past de kop 'Al je boeken' er ook nog boven, dan blijft die in beeld.
+function zoekveldInBeeld() {
+  const veld = document.getElementById('lijst-zoek');
+  if (!veld || document.activeElement !== veld) return;
+  const vv = window.visualViewport;
+  const boven = vv ? vv.offsetTop : 0;
+  const hoog = vv ? vv.height : window.innerHeight;
+  const r = veld.getBoundingClientRect();
+  const kop = document.getElementById('lijst-kop')?.getBoundingClientRect();
+  const doel = kop && r.bottom - kop.top < hoog - 90 ? kop.top - 10 : r.top - 12;
+  if (Math.abs(doel - boven) > 4) window.scrollBy(0, doel - boven);
+}
+
+function zoekveldErbij() {
+  stopInBeeld?.();
+  // Ruimte onderin, zodat de pagina ook bij een korte lijst ver genoeg kan schuiven.
+  document.body.classList.add('zoekt');
+  zoekveldInBeeld();
+  const vv = window.visualViewport;
+  if (!vv) return;
+  // Het toetsenbord komt in stapjes omhoog: een korte tijd meekijken.
+  const kijk = () => requestAnimationFrame(zoekveldInBeeld);
+  vv.addEventListener('resize', kijk);
+  setTimeout(zoekveldInBeeld, 350);
+  setTimeout(() => vv.removeEventListener('resize', kijk), 1200);
+}
+
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
   scrollPlekken[vorigeHash] = window.scrollY;
@@ -3609,7 +3640,7 @@ async function route({ naarBoven = false } = {}) {
     if (terugBij) return houdInBeeld(terugBij, { block: 'center' });
     const veld = document.getElementById('lijst-zoek');
     veld?.focus({ preventScroll: true });
-    houdInBeeld(document.getElementById('lijst-kop'));
+    if (document.activeElement !== veld) houdInBeeld(document.getElementById('lijst-kop'));
   } else {
     const nr = schermNr;
     await toonLijst();
