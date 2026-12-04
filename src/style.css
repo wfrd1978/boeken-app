@@ -1020,3 +1020,45 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-wrapped strong { font-family: var(--schreef); font-size: 4.5rem; line-height: 1; letter-spacing: -0.04em; }
 @media (prefers-reduced-motion: reduce) { .wn-laag, .wn-venster, .wn-opgetild { animation: none; } }
 .vertaald { font-size: 0.75rem; margin: 4px 0 0; }
+
+/* ===== Proef: nieuw ontwerp 'Uitgelezen' (richting A, Zaterdagkrant) — alleen met html.proef ===== */
+@font-face {
+  font-family: 'Fraunces'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url('/fonts/fraunces.woff2') format('woff2');
+}
+.naam-proef, .dagregel { display: none; }
+.proef .naam-nu { display: none; }
+.proef .naam-proef { display: inline; }
+.proef { --schreef: 'Fraunces', Georgia, 'Times New Roman', serif; --inkt: #141414; }
+@media (prefers-color-scheme: dark) { :root.proef:not([data-thema="licht"]) { --inkt: #ece8df; } }
+:root.proef[data-thema="donker"] { --inkt: #ece8df; }
+
+/* De kop als een krant: naam links, dag-regel eronder, dubbele lijn; profiel en instellingen rechts. */
+.proef .woordmerk { text-align: left; padding: 14px 108px 10px 16px; margin: 0 -16px; border-bottom: 3px double var(--inkt); }
+.proef .woordmerk h1 { font-size: 2.3rem; font-weight: 900; text-transform: none; letter-spacing: -0.035em; line-height: 1; color: var(--inkt); }
+.proef .woordmerk h1::after { display: none; }
+.proef .dagregel { display: block; margin: 6px 0 0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zacht); font-variant-numeric: tabular-nums; }
+.proef .profiel-icoon { left: auto; right: 62px; }
+.proef .instellingen-icoon { right: 16px; }
+
+/* Rubriekskoppen: krantenletter, groter, met een zwarte lijn erboven in plaats van het gouden streepje. */
+.proef .rij-kop { border-top: 2px solid var(--inkt); padding-top: 10px; }
+.proef .rij-kop.eerste-kop { border-top: 0; padding-top: 0; }
+.proef .rij-kop h2 { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.025em; }
+.proef .rij-kop h2::before, .proef .stat-kop::before { display: none; }
+.proef .stat-kop, .proef .blok h2 { font-weight: 900; letter-spacing: -0.02em; }
+
+/* Paginakoppen (Boeken, Instellingen, Profiel …) als krantenkop. */
+.proef .kop h1, .proef .profiel-kop h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.035em; line-height: 1; }
+.proef .kop { border-bottom: 3px double var(--inkt); padding-bottom: 10px; }
+
+/* Titels in de krantenletter: zwaarder en strakker. */
+.proef .held-tekst strong { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; }
+.proef .boek-kop h2 { font-weight: 900; letter-spacing: -0.025em; }
+.proef .tip-held .held-tekst strong, .proef .tegel-tekst strong { font-weight: 800; letter-spacing: -0.015em; }
+.proef .nieuws-bericht strong { font-weight: 800; font-size: 1.12rem; letter-spacing: -0.01em; }
+.proef .boek-tekst strong { font-weight: 800; letter-spacing: -0.01em; }
+.proef .w-jaar, .proef .w-reuze, .proef .w-groot, .proef .w-type { font-weight: 900; }
+
+/* Labels als in een krant: klein, kapitaal, gespatieerd. */
+.proef .status, .proef .nieuws-kop, .proef .tegel-label { letter-spacing: 0.1em; }

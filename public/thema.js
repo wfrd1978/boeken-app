@@ -28,6 +28,13 @@
   }
 
   toepassen();
+
+  // Proef: het nieuwe ontwerp 'Uitgelezen' uitproberen (Instellingen › Nieuw ontwerp).
+  try {
+    if (localStorage.getItem('proefOntwerp') === 'aan') document.documentElement.classList.add('proef');
+  } catch (e) {
+    // Geen opslag: dan het gewone ontwerp.
+  }
   // Elke minuut even kijken, en als de app weer in beeld komt: zo wisselt hij vanzelf om 20:00 en 7:00.
   setInterval(toepassen, 60000);
   document.addEventListener('visibilitychange', function () {

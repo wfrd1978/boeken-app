@@ -1227,6 +1227,25 @@ async function toonKoboCheck() {
 }
 
 const INRICHTEN = maakInrichten(localStorage);
+
+// Weeknummer (ISO), als 'nummer' van de krant in het nieuwe ontwerp.
+function weekNummer(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
+
+// Proef met het nieuwe ontwerp: alleen op deze telefoon, aan en uit in Instellingen.
+const proefAan = () => document.documentElement.classList.contains('proef');
+function zetProef(aan) {
+  document.documentElement.classList.toggle('proef', aan);
+  try {
+    if (aan) localStorage.setItem('proefOntwerp', 'aan');
+    else localStorage.removeItem('proefOntwerp');
+  } catch {
+    // Geen opslag: dan alleen voor nu.
+  }
+}
 let actueelInrichtenOpen = false;
 
 function startHtml(boeken) {
@@ -1298,7 +1317,10 @@ async function toonLijst(pagina = 'start') {
       <a class="instellingen-icoon" href="#/instellingen" aria-label="Instellingen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" /></svg>
       </a>
-      <h1>Boeken</h1>
+      <div class="kop-naam">
+        <h1><span class="naam-nu">Boeken</span><span class="naam-proef">Uitgelezen</span></h1>
+        <p class="dagregel">Nº ${weekNummer()} · ${veilig(new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+      </div>
       <a class="profiel-icoon${foto ? ' met-foto' : ''}" href="#/profiel" aria-label="Mijn profiel">${
         foto
           ? `<img src="${veilig(foto)}" alt="" />`
@@ -1674,6 +1696,12 @@ async function toonInstellingen() {
       </details>
     </section>
 
+    <section class="blok proef-blok">
+      <div class="blok-kop"><h2>Nieuw ontwerp</h2><span class="zacht">Proef</span></div>
+      <p class="zacht klein">Probeer het nieuwe ontwerp 'Uitgelezen' uit, met je eigen boeken. Alleen op deze telefoon; zet het uit om terug te gaan.</p>
+      <button class="tweede-knop" id="proef-knop" aria-pressed="${proefAan()}">${proefAan() ? 'Terug naar het huidige ontwerp' : 'Nieuw ontwerp uitproberen'}</button>
+    </section>
+
     ${overDezeAppHtml()}
 
     <p class="versie">Versie van ${__VERSIE__}</p>
@@ -1682,6 +1710,11 @@ async function toonInstellingen() {
   // Het deelmenu van de iPhone opent alleen direct na een tik. Daarom maakt de app de backup
   // al klaar zodra dit scherm opent; dan is één tik genoeg. Is hij nog niet klaar, dan eerst
   // klaarmaken en daarna nog een tik.
+  document.getElementById('proef-knop')?.addEventListener('click', () => {
+    zetProef(!proefAan());
+    melding(proefAan() ? 'Nieuw ontwerp staat aan' : 'Terug naar het huidige ontwerp');
+    toonInstellingen();
+  });
   const maakKnop = document.getElementById('backup-maken');
   let bestand = null;
   // Wat op dit scherm kan veranderen en in de backup gaat (weergave en andere keuzes) staat in
