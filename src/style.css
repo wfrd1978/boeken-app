@@ -1045,9 +1045,9 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 /* Rubriekskoppen: krantenletter, groter, met een zwarte lijn erboven in plaats van het gouden streepje. */
 .proef .rij-kop { border-top: 2px solid var(--inkt); padding-top: 10px; }
 .proef .rij-kop.eerste-kop { border-top: 0; padding-top: 0; }
-.proef .rij-kop h2 { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.025em; }
+.proef .rij-kop h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.015em; font-stretch: 90%; }
 .proef .rij-kop h2::before, .proef .stat-kop::before { display: none; }
-.proef .stat-kop, .proef .blok h2 { font-weight: 900; letter-spacing: -0.02em; }
+.proef .stat-kop, .proef .blok h2 { font-weight: 750; letter-spacing: -0.015em; font-stretch: 90%; }
 
 /* Paginakoppen (Boeken, Instellingen, Profiel …) als krantenkop. */
 .proef .kop h1, .proef .profiel-kop h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.035em; line-height: 1; }
@@ -1065,8 +1065,8 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .status, .proef .nieuws-kop, .proef .tegel-label { letter-spacing: 0.1em; }
 
 /* Koppen in smalle kapitalen, zoals een sportpagina of filmposter. */
-.proef .woordmerk h1, .proef .rij-kop h2, .proef .kop h1, .proef .profiel-kop h1,
-.proef .held-tekst strong, .proef .stat-kop, .proef .blok h2, .proef .w-type {
+.proef .woordmerk h1, .proef .kop h1, .proef .profiel-kop h1,
+.proef .held-tekst strong, .proef .w-type {
   font-stretch: 72%; text-transform: uppercase; letter-spacing: -0.005em;
 }
 .proef .woordmerk h1 { font-size: 2.5rem; }
@@ -1094,9 +1094,12 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .cover-groot.tc .gc-titel { font-size: 1.7rem; }
 
 /* Nu aan het lezen als voorpagina: grotere cover en titel. */
-.proef .held:not(.tip-held) { min-height: 270px; padding: 24px 20px; border-radius: 4px; }
+.proef .held:not(.tip-held) { min-height: 270px; padding: 24px 20px; }
 .proef .held:not(.tip-held) .held-cover { width: 140px; height: 210px; border-radius: 1px; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 30px -8px rgb(0 0 0 / 0.55); }
-.proef .held:not(.tip-held) .held-tekst strong { font-size: 2.15rem; line-height: 0.95; }
+.proef .held:not(.tip-held) .held-tekst strong {
+  font-size: 1.7rem; line-height: 1; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* Rustige lijst bij Boeken: één regel met status en genre, sterren rechts. */
 .proef .boek-tekst { flex: 1 1 auto; }
