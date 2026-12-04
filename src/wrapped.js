@@ -51,9 +51,9 @@ export function wrappedVanzelf(nu = new Date(), gezien = '') {
 export function tegelTekst(nu = new Date()) {
   if (nu.getMonth() === 11 && nu.getDate() < 31) {
     const dagen = 31 - nu.getDate();
-    return { kop: 'Je leesjaar in kaarten', regel: `Officieel klaar op 31 december${dagen === 1 ? ', morgen al' : `, over ${dagen} dagen`}. Nu alvast kijken?`, knop: 'Alvast kijken' };
+    return { kop: 'Je leesjaar in kaarten', regel: `Klaar op 31 december${dagen === 1 ? ', morgen al' : `, over ${dagen} dagen`}`, knop: 'Alvast kijken' };
   }
-  return { kop: 'Je leesjaar staat klaar', regel: 'Je mooiste boeken, je eigen woorden en wat er nog op je wacht.', knop: 'Bekijk' };
+  return { kop: 'Je leesjaar staat klaar', regel: 'Je mooiste boeken en je eigen woorden', knop: 'Bekijk' };
 }
 
 const procent = (deel, geheel) => Math.round((deel / geheel) * 100);
