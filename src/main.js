@@ -1244,7 +1244,7 @@ function startHtml(boeken, naam) {
   return `
     <section class="start">
       <div class="start-titel">
-        <h2>Leeshoek</h2>
+        <h2>Actueel</h2>
         <p>${veilig(datum)} · ${veilig(deel)}</p>
       </div>
       ${inSafari() ? safariHtml() : ''}
@@ -1278,7 +1278,7 @@ async function toonLijst(pagina = 'start') {
   if (nr !== schermNr) return;
   const leeg = `<p class="leeg">Nog geen boeken.<br />Tik onderin op <b>Toevoegen</b> om je eerste boek toe te voegen.</p>`;
 
-  // De Leeshoek: wat je nu leest, tips, je rijen en het nieuws.
+  // Actueel (de startpagina): wat je nu leest, tips, je rijen en het nieuws.
   if (pagina === 'start') {
     app.innerHTML = `
     <header class="woordmerk">
@@ -3845,13 +3845,13 @@ function zoekveldErbij() {
   setTimeout(stop, 1500);
 }
 
-// Waar '‹ terug' naartoe gaat: naar de pagina Boeken als je daarvandaan kwam, anders naar de Leeshoek.
-let terugNaar = { href: '#/', naam: 'Leeshoek' };
+// Waar '‹ terug' naartoe gaat: naar de pagina Boeken als je daarvandaan kwam, anders naar Actueel.
+let terugNaar = { href: '#/', naam: 'Actueel' };
 
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
   if (['#/boeken', '#/zoek'].includes(vorigeHash)) terugNaar = { href: '#/boeken', naam: 'Boeken' };
-  else if (!/^#\/boek\/\d+$/.test(vorigeHash) && vorigeHash !== location.hash) terugNaar = { href: '#/', naam: 'Leeshoek' };
+  else if (!/^#\/boek\/\d+$/.test(vorigeHash) && vorigeHash !== location.hash) terugNaar = { href: '#/', naam: 'Actueel' };
   scrollPlekken[vorigeHash] = window.scrollY;
   const vanBoek = Number(vorigeHash.match(/^#\/boek\/(\d+)$/)?.[1]) || 0;
   vorigeHash = location.hash || '#/';
