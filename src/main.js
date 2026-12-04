@@ -1,5 +1,5 @@
 import { maakDeelkaart } from './deelkaart.js';
-import { wrappedKaarten, maakWrappedAfbeelding } from './wrapped.js';
+import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
 import './style.css';
 import {
@@ -646,34 +646,51 @@ function analyseKaartHtml(boeken) {
     // Geen opslag: dan gewoon tonen.
   }
   if (dagenGeleden(leesDatum('analyseLater')) < ANALYSE_LATER_DAGEN) return '';
+  const covers = gelezenIn(boeken, maand)
+    .filter((b) => b.cover instanceof Blob || b.coverUrl)
+    .slice(0, 3);
   return `
-    <div class="herinnering" id="analyse-kaart">
-      <p><strong>Je leesmaand ${maandNaam(maand, false)}</strong><br />Wil je de analyse zien?</p>
-      <div class="herinnering-knoppen">
-        <a href="#/analyse/${maand}">Ja, laat zien</a>
-        <button class="link-knop" id="analyse-later">Later</button>
+    <a class="verhaal-tegel maand-tegel" id="analyse-kaart" href="#/analyse/${maand}">
+      <div class="tegel-covers" aria-hidden="true">${covers.map((b) => coverHtml(b, 'tegel-cover')).join('')}</div>
+      <div class="tegel-tekst">
+        <span class="tegel-label">Je leesmaand</span>
+        <strong>${veilig(maandNaam(maand, false))} in boeken</strong>
+        <span>Wat las je, wat vond je ervan en wat zegt dat over jou?</span>
+        <span class="tegel-knop">Bekijk</span>
       </div>
-    </div>`;
+      <button class="tegel-later" id="analyse-later" aria-label="Later">×</button>
+    </a>`;
 }
 
-// In december en januari: de vraag of je terug wilt kijken op je leesjaar.
+// In december en januari: een tegel voor Boeken Wrapped, met covers van je mooiste boeken.
 function jaarKaartHtml(boeken) {
   const jaar = terugblikJaar();
-  if (!jaar || !jaarRapport(boeken, jaar).aantal) return '';
+  if (!jaar) return '';
+  const r = jaarRapport(boeken, jaar);
+  if (!r.aantal) return '';
   try {
     if (localStorage.getItem('jaarGezien') === jaar) return '';
   } catch {
     // Geen opslag: dan gewoon tonen.
   }
   if (dagenGeleden(leesDatum('jaarLater')) < ANALYSE_LATER_DAGEN) return '';
+  const { kop, regel, knop } = tegelTekst();
+  const mooi = r.boeken
+    .map((b) => boeken.find((x) => x.id === b.id))
+    .filter((b) => b && (b.cover instanceof Blob || b.coverUrl))
+    .sort((a, b) => (b.sterren ?? 0) - (a.sterren ?? 0))
+    .slice(0, 3);
   return `
-    <div class="herinnering" id="jaar-kaart">
-      <p><strong>Je leesjaar ${jaar}</strong><br />Wil je terugkijken op wat je dit jaar las?</p>
-      <div class="herinnering-knoppen">
-        <a href="#/wrapped/${jaar}">Ja, laat zien</a>
-        <button class="link-knop" id="jaar-later">Later</button>
+    <a class="verhaal-tegel wrapped-tegel" id="jaar-kaart" href="#/wrapped/${jaar}">
+      <div class="tegel-covers" aria-hidden="true">${mooi.map((b) => coverHtml(b, 'tegel-cover')).join('')}</div>
+      <div class="tegel-tekst">
+        <span class="tegel-label">Boeken Wrapped ${jaar}</span>
+        <strong>${veilig(kop)}</strong>
+        <span>${veilig(regel)}</span>
+        <span class="tegel-knop">${veilig(knop)}</span>
       </div>
-    </div>`;
+      <button class="tegel-later" id="jaar-later" aria-label="Later">×</button>
+    </a>`;
 }
 
 // Venster om Claude (in je eigen Claude-app) iets te laten schrijven en de tekst terug te plakken.
@@ -956,64 +973,132 @@ async function toonJaar(jaar) {
 
 // Boeken Wrapped: je leesjaar als schermvullende kaarten. Tik rechts voor de volgende,
 // links voor de vorige. Bewust zonder bewegende overgangen (die knipperen op de iPhone).
-const WRAPPED_KLEUREN = ['#1d5a45', '#7a2e3b', '#23477a', '#8a5a14', '#4b2d73', '#245d63', '#6b3a1f', '#2f3b52', '#0f3d2e'];
+// Elke kaart heeft een eigen kleur met daaroverheen een wazige cover voor de sfeer.
+const WRAPPED_KLEUREN = ['#123a2d', '#5e2230', '#1b3760', '#6e4710', '#3a2459', '#1c4a4f', '#5a2f18', '#262f44', '#4a1f3d', '#203a2a', '#0d2a20', '#0d2a20', '#0d2a20'];
 
 async function toonWrapped(jaar) {
   const nr = schermNr;
   ruimCoversOp();
   const boeken = await alleBoeken();
   if (nr !== schermNr) return;
+  const officieel = !!wrappedVanzelf(new Date(), '');
   try {
-    if (jaar === terugblikJaar()) localStorage.setItem('jaarGezien', jaar);
+    // Pas als Wrapped 'officieel' klaar is (31 december of januari) telt hij als gezien.
+    if (officieel && jaar === terugblikJaar()) {
+      localStorage.setItem('jaarGezien', jaar);
+      localStorage.setItem('wrappedVanzelf', jaar);
+    }
   } catch {
     // Niet erg.
   }
   const r = jaarRapport(boeken, jaar);
-  const kaarten = wrappedKaarten(r);
-  const lopend = jaar === String(new Date().getFullYear()) && new Date().getMonth() < 11;
+  const wil = boeken
+    .filter((b) => b.status === 'Wil ik lezen')
+    .sort((a, b) => (b.cover instanceof Blob) - (a.cover instanceof Blob) || b.toegevoegdOp.localeCompare(a.toegevoegdOp))
+    .map((b) => b.id);
+  const kaarten = wrappedKaarten(r, { wil });
+  const lopend = jaar === String(new Date().getFullYear()) && !officieel;
   const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const getal = (n) => n.toLocaleString('nl-NL');
   const kortMaand = (m) => ['j', 'f', 'm', 'a', 'm', 'j', 'j', 'a', 's', 'o', 'n', 'd'][Number(m.slice(5, 7)) - 1];
+  const boek = (id) => boeken.find((x) => x.id === id);
+  // Boeken van dit jaar, mooiste eerst en met een cover vooraan.
+  const jaarBoeken = r.boeken
+    .map((b) => boek(b.id))
+    .filter(Boolean)
+    .sort((a, b) => !!(b.cover instanceof Blob || b.coverUrl) - !!(a.cover instanceof Blob || a.coverUrl) || (b.sterren ?? 0) - (a.sterren ?? 0));
+  const metCover = jaarBoeken.filter((b) => b.cover instanceof Blob || b.coverUrl);
+  const covers = (lijst, klasse) => lijst.map((b) => coverHtml(b, klasse)).join('');
+  const sfeer = (b) => (b && (b.cover instanceof Blob || b.coverUrl) ? coverSrc(b) : '');
+
+  // Welke cover zorgt voor de sfeer op welke kaart.
+  const sfeerVan = (k) => {
+    switch (k.soort) {
+      case 'quote':
+        return sfeer(boek(k.id));
+      case 'schrijvers':
+        return sfeer(boek(k.ids?.[0]));
+      case 'langste':
+        return sfeer(boek(k.langste?.id));
+      case 'hoogtepunten':
+        return sfeer(boek(k.boeken[0]?.id));
+      case 'vooruit':
+        return sfeer(boek(k.ids[0]));
+      case 'intro':
+      case 'slot':
+        return '';
+      default:
+        return sfeer(metCover[kaarten.indexOf(k) % Math.max(1, metCover.length)]);
+    }
+  };
 
   const inhoud = (k) => {
     switch (k.soort) {
       case 'intro':
-        return `<p class="w-klein">Boeken Wrapped</p><p class="w-reuze">${veilig(k.jaar)}</p>
-          <p class="w-tekst">${r.aantal ? `Jouw leesjaar${lopend ? ' tot nu toe' : ''}, in een paar kaarten.` : 'In dit jaar staat nog geen uitgelezen boek met een leesdatum.'}</p>
-          ${r.aantal ? '<p class="w-hint">Tik om verder te gaan</p>' : ''}`;
+        return `<div class="w-muur" aria-hidden="true">${covers(metCover.concat(metCover, metCover).slice(0, 18), 'w-muur-cover')}</div>
+          <div class="w-midden">
+            <p class="w-label">Boeken Wrapped</p>
+            <p class="w-jaar">${veilig(k.jaar)}</p>
+            <p class="w-tekst w-zacht">${r.aantal ? `Een jaar vol verhalen${lopend ? ', tot nu toe' : ''}.` : 'In dit jaar staat nog geen uitgelezen boek met een leesdatum.'}</p>
+            ${r.aantal ? '<p class="w-hint">Tik om te beginnen</p>' : ''}
+          </div>`;
       case 'aantal':
-        return `<p class="w-klein">Dit jaar las je</p><p class="w-reuze">${k.aantal}</p><p class="w-groot">${k.aantal === 1 ? 'boek' : 'boeken'}</p>
-          ${k.bladzijden ? `<p class="w-tekst">Samen <strong>${getal(k.bladzijden)}</strong> bladzijden.</p>` : ''}
-          ${k.vergelijking ? `<p class="w-tekst">${veilig(k.vergelijking)}.</p>` : ''}`;
+        return `<p class="w-label">Dit jaar las je</p>
+          <p class="w-reuze">${k.aantal}</p><p class="w-groot">${k.aantal === 1 ? 'boek' : 'boeken'}</p>
+          ${k.bladzijden ? `<p class="w-tekst">Samen <strong>${getal(k.bladzijden)}</strong> bladzijden. ${k.bladzijden >= 300 ? `Dat is een stapel van zo'n ${Math.round(k.bladzijden / 10)} millimeter papier.` : ''}</p>` : ''}
+          ${k.vergelijking ? `<p class="w-tekst w-zacht">${veilig(k.vergelijking)}.</p>` : ''}
+          <div class="w-stapel">${covers(metCover.slice(0, 7), 'w-stapel-cover')}</div>`;
       case 'maanden': {
         const max = Math.max(1, ...k.perMaand.map((m) => m.aantal));
-        return `<p class="w-klein">Je drukste leesmaand</p><p class="w-groot">${veilig(k.drukste)}</p>
-          <p class="w-tekst">${k.druksteAantal} ${k.druksteAantal === 1 ? 'boek' : 'boeken'} uitgelezen.</p>
+        return `<p class="w-label">Je drukste leesmaand</p><p class="w-groot">${veilig(k.drukste)}</p>
+          <p class="w-tekst">${k.druksteAantal} ${k.druksteAantal === 1 ? 'boek' : 'boeken'} uitgelezen. Het lezen had toen even voorrang.</p>
           <div class="w-staven">${k.perMaand
             .map((m) => `<div><span style="height:${Math.max(3, Math.round((m.aantal / max) * 100))}%"${m.aantal === k.druksteAantal ? ' class="top"' : ''}></span><small>${kortMaand(m.maand)}</small></div>`)
             .join('')}</div>`;
       }
       case 'genre':
-        return `<p class="w-klein">Je topgenre</p><p class="w-groot">${veilig(k.naam)}</p><p class="w-reuze">${k.procent}%</p>
-          <p class="w-tekst">van je boeken.</p>
+        return `<p class="w-label">Je topgenre</p><p class="w-reuze">${k.procent}%</p><p class="w-groot">${veilig(k.naam)}</p>
           ${k.rest.length ? `<ul class="w-lijst">${k.rest.map((g) => `<li><span>${veilig(g.naam)}</span><span>${g.procent}%</span></li>`).join('')}</ul>` : ''}`;
-      case 'schrijvers':
-        return `${k.top ? `<p class="w-klein">Je meest gelezen schrijver</p><p class="w-groot">${veilig(k.top.naam)}</p><p class="w-tekst">${k.top.aantal} boeken dit jaar.</p>` : ''}
-          ${k.nieuw ? `<p class="w-klein${k.top ? ' w-ruimte' : ''}">Nieuw voor jou</p><p class="w-reuze">${k.nieuw}</p><p class="w-tekst">${k.nieuw === 1 ? 'schrijver die je nog niet eerder las.' : 'schrijvers die je nog niet eerder las.'}</p>` : ''}`;
-      case 'langste':
-        return `${k.langste ? `<p class="w-klein">Je dikste boek</p><p class="w-groot">${veilig(titelDelen(k.langste.titel).hoofd)}</p><p class="w-tekst">${getal(k.langste.paginas)} bladzijden.</p>` : ''}
-          ${k.vorm ? `<p class="w-klein${k.langste ? ' w-ruimte' : ''}">Je las vooral</p><p class="w-groot">${veilig(k.vorm.naam.toLowerCase())}</p><p class="w-tekst">${k.vorm.procent}% van je boeken.</p>` : ''}`;
+      case 'schrijvers': {
+        const van = (k.ids ?? []).map(boek).filter(Boolean).slice(0, 3);
+        return `${k.top ? `<p class="w-label">Je meest gelezen schrijver</p><p class="w-groot">${veilig(k.top.naam)}</p>
+            <p class="w-tekst">${k.top.aantal} boeken dit jaar. Daar zat duidelijk een klik.</p>
+            ${van.length ? `<div class="w-waaier">${covers(van, 'w-waaier-cover')}</div>` : ''}` : ''}
+          ${k.nieuw ? `<p class="w-label${k.top ? ' w-ruimte' : ''}">Nieuw voor jou</p><p class="w-reuze w-middel">${k.nieuw}</p><p class="w-tekst">${k.nieuw === 1 ? 'schrijver die je nog niet eerder las.' : 'schrijvers die je nog niet eerder las.'}</p>` : ''}`;
+      }
+      case 'quote': {
+        const b = boek(k.id);
+        return `<p class="w-label">In je eigen woorden</p>
+          <blockquote class="w-quote">${veilig(k.zin)}</blockquote>
+          <div class="w-bron">${b ? coverHtml(b, 'w-bron-cover') : ''}<span>Over <strong>${veilig(titelDelen(k.titel).hoofd)}</strong>${b?.sterren ? `<br />${'★'.repeat(b.sterren)}` : ''}</span></div>`;
+      }
+      case 'langste': {
+        const b = k.langste && boek(k.langste.id);
+        return `${k.langste ? `<p class="w-label">Je dikste boek</p>
+            ${b ? `<div class="w-een">${coverHtml(b, 'w-een-cover')}</div>` : ''}
+            <p class="w-groot">${veilig(titelDelen(k.langste.titel).hoofd)}</p><p class="w-tekst">${getal(k.langste.paginas)} bladzijden. En je hebt hem uit.</p>` : ''}
+          ${k.vorm ? `<p class="w-label${k.langste ? ' w-ruimte' : ''}">Je las vooral</p><p class="w-groot">${veilig(k.vorm.naam.toLowerCase())}</p><p class="w-tekst">${k.vorm.procent}% van je boeken.</p>` : ''}`;
+      }
       case 'hoogtepunten': {
-        const lijst = k.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean);
-        return `<p class="w-klein">${k.vijf ? (lijst.length === 1 ? 'Je vijfsterrenboek' : 'Je vijfsterrenboeken') : 'Je beste boeken'}</p>
-          <div class="w-covers">${lijst.map((b) => coverHtml(b, 'w-cover')).join('')}</div>
-          ${k.sterren ? `<p class="w-tekst">Gemiddeld gaf je <strong>${komma(k.sterren)} ★</strong>.</p>` : ''}`;
+        const lijst = k.boeken.map((b) => boek(b.id)).filter(Boolean);
+        return `<p class="w-label">${k.vijf ? (lijst.length === 1 ? 'Je vijfsterrenboek' : 'Je vijfsterrenboeken') : 'Je beste boeken'}</p>
+          <p class="w-groot">${k.vijf ? 'De boeken die bleven hangen' : 'Dit vond je het mooist'}</p>
+          <div class="w-covers${lijst.length <= 2 ? ' groot' : ''}">${lijst.map((b) => `<figure>${coverHtml(b, 'w-cover')}<figcaption>${veilig(titelDelen(b.titel).hoofd)}</figcaption></figure>`).join('')}</div>
+          ${k.sterren ? `<p class="w-tekst w-zacht">Gemiddeld gaf je ${komma(k.sterren)} ★</p>` : ''}`;
       }
       case 'type':
-        return `<p class="w-klein">Jouw lezerstype</p><p class="w-groot w-type">${veilig(k.naam)}</p><p class="w-tekst">${veilig(k.zin)}</p>`;
+        return `<div class="w-midden"><p class="w-label">Jouw lezerstype</p><p class="w-type">${veilig(k.naam)}</p><p class="w-tekst">${veilig(k.zin)}</p></div>`;
+      case 'vooruit': {
+        const lijst = k.ids.map(boek).filter(Boolean);
+        return `<p class="w-label">Op naar ${k.volgendJaar}</p>
+          <p class="w-groot">Er ${k.aantal === 1 ? 'wacht nog één boek' : `wachten nog ${k.aantal} boeken`} op je</p>
+          <div class="w-plank">${covers(lijst, 'w-plank-cover')}</div>
+          <p class="w-tekst w-zacht">Welke pak je als eerste?</p>`;
+      }
       case 'slot':
-        return `<p class="w-klein">Boeken Wrapped ${veilig(k.jaar)}</p>
+        return `<p class="w-label">Boeken Wrapped ${veilig(k.jaar)}</p>
           <div id="wrapped-beeld" class="w-beeld"><p class="w-tekst">De samenvatting wordt gemaakt…</p></div>
+          <p class="w-citaat">“${veilig(LEESCITAAT.tekst)}”<span>${veilig(LEESCITAAT.bron)}</span></p>
           <div class="w-knoppen">
             <button class="w-knop" id="wrapped-deel" disabled>Deel</button>
             <a class="w-knop w-licht" href="#/jaar/${veilig(k.jaar)}">Meer details</a>
@@ -1026,9 +1111,15 @@ async function toonWrapped(jaar) {
   app.innerHTML = `
     <div class="wrapped" id="wrapped">
       <div class="w-voortgang">${kaarten.map(() => '<span></span>').join('')}</div>
-      <a class="w-sluit" href="#/profiel" aria-label="Sluiten">×</a>
+      <a class="w-sluit" href="#/" aria-label="Sluiten">×</a>
       ${kaarten
-        .map((k, i) => `<section class="w-kaart" data-nr="${i}" style="background:${WRAPPED_KLEUREN[i % WRAPPED_KLEUREN.length]}"${i ? ' hidden' : ''}>${inhoud(k)}</section>`)
+        .map((k, i) => {
+          const achter = sfeerVan(k);
+          return `<section class="w-kaart w-k-${k.soort}" data-nr="${i}" style="background-color:${WRAPPED_KLEUREN[i % WRAPPED_KLEUREN.length]}"${i ? ' hidden' : ''}>
+            ${achter ? `<img class="w-achter" src="${veilig(achter)}" alt="" />` : ''}
+            <div class="w-inhoud">${inhoud(k)}</div>
+          </section>`;
+        })
         .join('')}
     </div>`;
 
@@ -1045,11 +1136,21 @@ async function toonWrapped(jaar) {
     toon(e.clientX < window.innerWidth / 3 ? nu - 1 : nu + 1);
   });
 
-  // De deelbare samenvatting op de laatste kaart.
+  // De deelbare samenvatting op de laatste kaart, met covers die op de telefoon zelf staan.
   const slot = kaarten.at(-1);
   if (slot.soort !== 'slot') return;
   let bestand = null;
-  maakWrappedAfbeelding(slot)
+  const laad = (b) =>
+    new Promise((klaar) => {
+      const img = new Image();
+      const src = URL.createObjectURL(b.cover);
+      coverLinks.add(src);
+      img.onload = () => klaar(img);
+      img.onerror = () => klaar(null);
+      img.src = src;
+    });
+  Promise.all(jaarBoeken.filter((b) => b.cover instanceof Blob).slice(0, 4).map(laad))
+    .then((imgs) => maakWrappedAfbeelding(slot, imgs.filter(Boolean)))
     .then((blob) => {
       if (nr !== schermNr) return;
       bestand = new File([blob], `boeken-wrapped-${jaar}.jpg`, { type: 'image/jpeg' });
@@ -1224,11 +1325,13 @@ async function toonLijst() {
   `;
   if (!boeken.length) return;
 
-  document.getElementById('jaar-later')?.addEventListener('click', () => {
+  document.getElementById('jaar-later')?.addEventListener('click', (e) => {
+    e.preventDefault();
     zetDatum('jaarLater');
     document.getElementById('jaar-kaart')?.remove();
   });
-  document.getElementById('analyse-later')?.addEventListener('click', () => {
+  document.getElementById('analyse-later')?.addEventListener('click', (e) => {
+    e.preventDefault();
     zetDatum('analyseLater');
     document.getElementById('analyse-kaart')?.remove();
   });
@@ -3802,4 +3905,30 @@ document.querySelector('.balk').addEventListener('click', (e) => {
     route({ naarBoven: true });
   }
 });
-route();
+// Op 31 december (en in januari, als je hem nog niet zag) opent Boeken Wrapped vanzelf, één keer.
+async function wrappedOpenen() {
+  if (location.hash && location.hash !== '#/') return false;
+  let gezien = '';
+  try {
+    gezien = localStorage.getItem('wrappedVanzelf') || '';
+  } catch {
+    return false;
+  }
+  const jaar = wrappedVanzelf(new Date(), gezien);
+  if (!jaar || !jaarRapport(await alleBoeken(), jaar).aantal) return false;
+  try {
+    localStorage.setItem('wrappedVanzelf', jaar);
+  } catch {
+    return false;
+  }
+  location.hash = `#/wrapped/${jaar}`;
+  return true;
+}
+// Ook als de app de hele nacht openstond en je hem op 31 december weer voor je haalt.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') wrappedOpenen();
+});
+wrappedOpenen()
+  .catch(() => false)
+  .then((open) => open || route());
+

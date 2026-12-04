@@ -89,7 +89,7 @@ export function maandRapport(boeken, maand) {
       .filter((b) => eersteZin(b.recensie))
       .sort((a, b) => (b.sterren ?? 0) - (a.sterren ?? 0))
       .slice(0, 3)
-      .map((b) => ({ titel: b.titel, zin: eersteZin(b.recensie) })),
+      .map((b) => ({ id: b.id, titel: b.titel, zin: eersteZin(b.recensie) })),
     schrijvers: tel(deze, (b) => b.auteurs ?? []).slice(0, 5),
     nieuweSchrijvers: [...new Set(deze.flatMap((b) => b.auteurs ?? []).filter((a) => !eerderGelezen.has(a)))],
     reeksen: deze
@@ -190,10 +190,10 @@ export function jaarRapport(boeken, jaar) {
     zinnen: opOordeel
       .filter((b) => eersteZin(b.recensie))
       .slice(0, 4)
-      .map((b) => ({ titel: b.titel, zin: eersteZin(b.recensie) })),
+      .map((b) => ({ id: b.id, titel: b.titel, zin: eersteZin(b.recensie) })),
     schrijvers: tel(deze, (b) => b.auteurs ?? []).slice(0, 5),
     nieuweSchrijvers: [...new Set(deze.flatMap((b) => b.auteurs ?? []).filter((a) => !eerderGelezen.has(a)))],
-    langste: langste ? { titel: langste.titel, paginas: langste.paginas } : null,
+    langste: langste ? { id: langste.id, titel: langste.titel, paginas: langste.paginas } : null,
     boeken: deze.map(kort),
   };
 }

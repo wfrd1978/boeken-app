@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { jaarRapport } from '../src/analyse.js';
-import { lezersType, wrappedKaarten, samenvattingRegels } from '../src/wrapped.js';
+import { lezersType, wrappedKaarten, samenvattingRegels, wrappedVanzelf, tegelTekst } from '../src/wrapped.js';
 
 const b = (titel, auteur, cat, datum, extra = {}) => ({ titel, auteurs: [auteur], status: 'Gelezen', leesdata: [datum], categorie: cat, ...extra });
 
@@ -50,5 +50,27 @@ describe('Boeken Wrapped', () => {
       ['meest gelezen schrijver', 'Jo Nesbø'],
       ['boek met vijf sterren', '1'],
     ]);
+  });
+
+  it('zet zinnen uit recensies en de boeken die nog wachten op eigen kaarten', () => {
+    const met = [...boeken, b('F', 'Nieuw', 'Overig', '2026-09-01', { recensie: 'Wat een boek. Echt.', sterren: 4 })];
+    const k = wrappedKaarten(jaarRapport(met, '2026'), { wil: [11, 12] });
+    expect(k.find((x) => x.soort === 'quote')).toMatchObject({ titel: 'F', zin: 'Wat een boek.' });
+    expect(k.find((x) => x.soort === 'vooruit')).toMatchObject({ volgendJaar: 2027, aantal: 2, ids: [11, 12] });
+    expect(k.at(-1).soort).toBe('slot');
+  });
+
+  it('opent vanzelf op 31 december en in januari, één keer', () => {
+    expect(wrappedVanzelf(new Date(2026, 11, 30))).toBe('');
+    expect(wrappedVanzelf(new Date(2026, 11, 31))).toBe('2026');
+    expect(wrappedVanzelf(new Date(2027, 0, 5))).toBe('2026');
+    expect(wrappedVanzelf(new Date(2027, 0, 5), '2026')).toBe('');
+    expect(wrappedVanzelf(new Date(2027, 1, 1))).toBe('');
+  });
+
+  it('heeft een tegeltekst voor en na 31 december', () => {
+    expect(tegelTekst(new Date(2026, 11, 4)).regel).toContain('over 27 dagen');
+    expect(tegelTekst(new Date(2026, 11, 30)).regel).toContain('morgen al');
+    expect(tegelTekst(new Date(2026, 11, 31)).kop).toBe('Je leesjaar staat klaar');
   });
 });
