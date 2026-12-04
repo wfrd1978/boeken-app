@@ -1023,13 +1023,13 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 
 /* ===== Proef: nieuw ontwerp 'Uitgelezen' (richting A, Zaterdagkrant) — alleen met html.proef ===== */
 @font-face {
-  font-family: 'Fraunces'; font-style: normal; font-weight: 400 900; font-display: swap;
-  src: url('/fonts/fraunces.woff2') format('woff2');
+  font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url('/fonts/archivo.woff2') format('woff2');
 }
 .naam-proef, .dagregel { display: none; }
 .proef .naam-nu { display: none; }
 .proef .naam-proef { display: inline; }
-.proef { --schreef: 'Fraunces', Georgia, 'Times New Roman', serif; --inkt: #141414; }
+.proef { --schreef: 'Archivo', -apple-system, system-ui, sans-serif; --inkt: #141414; }
 @media (prefers-color-scheme: dark) { :root.proef:not([data-thema="licht"]) { --inkt: #ece8df; } }
 :root.proef[data-thema="donker"] { --inkt: #ece8df; }
 
@@ -1062,3 +1062,12 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 
 /* Labels als in een krant: klein, kapitaal, gespatieerd. */
 .proef .status, .proef .nieuws-kop, .proef .tegel-label { letter-spacing: 0.1em; }
+
+/* Koppen in smalle kapitalen, zoals een sportpagina of filmposter. */
+.proef .woordmerk h1, .proef .rij-kop h2, .proef .kop h1, .proef .profiel-kop h1,
+.proef .held-tekst strong, .proef .stat-kop, .proef .blok h2, .proef .w-type {
+  font-stretch: 72%; text-transform: uppercase; letter-spacing: -0.005em;
+}
+.proef .woordmerk h1 { font-size: 2.5rem; }
+.proef .tip-held .held-tekst strong { font-stretch: 85%; text-transform: none; }
+.proef .boek-kop h2, .proef .w-jaar, .proef .w-reuze, .proef .w-groot, .proef .wn-scherm h2 { font-stretch: 80%; }
