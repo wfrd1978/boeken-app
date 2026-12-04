@@ -841,7 +841,7 @@ async function toonAnalyse(maand) {
   })();
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/profiel">‹ Profiel</a>
+      <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
       <h1>${tweeKleur('Je', ' leesmaand')}</h1>
     </header>
     <p class="analyse-maand">${veilig(maandNaam(maand))}</p>
@@ -922,7 +922,7 @@ async function toonJaar(jaar) {
   const kortMaand = (m) => ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][Number(m.slice(5, 7)) - 1];
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/profiel">‹ Profiel</a>
+      <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
       <h1>${tweeKleur('Je', ' leesjaar')}</h1>
     </header>
     <p class="analyse-maand">${veilig(jaar)}${lopend ? ' <span class="tot-nu">tot nu toe</span>' : ''}</p>
@@ -1202,7 +1202,7 @@ async function toonKoboCheck() {
   const laatst = leesDatum('koboCheck');
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
+      <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
       <h1>${tweeKleur('Kobo', '-check')}</h1>
     </header>
     <p class="zacht">Tik op <b>Bekijk bij Kobo</b> om het boek op kobo.com te zien. Staat er dat het bij Kobo Plus hoort, download het dan en tik hier op <b>Gedownload</b>.</p>
@@ -1661,7 +1661,7 @@ async function toonInstellingen() {
   if (nr !== schermNr) return;
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
+      <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
       <h1>${tweeKleur('In', 'stellingen')}</h1>
     </header>
 
@@ -2066,7 +2066,7 @@ function toonToevoegen() {
   ruimCoversOp();
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/">‹ Terug</a>
+      <a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Terug</a>
       <h1>${tweeKleur('Toe', 'voegen')}</h1>
     </header>
     <div class="toevoeg-tegels">
@@ -2118,7 +2118,7 @@ async function toonMeerdere() {
   ruimCoversOp();
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/toevoegen">‹ Toevoegen</a>
+      <a class="terug" href="#/toevoegen"><span class="pijl" aria-hidden="true">‹</span> Toevoegen</a>
       <h1>${tweeKleur('Meerdere', ' boeken')}</h1>
     </header>
     <p class="zacht">Plak of scan een rijtje titels, één per regel. "Titel – schrijver" mag ook. Scannen: tik in het vak, tik nog eens en kies Scan tekst, en richt op het bibliotheekscherm van je ereader.</p>
@@ -2416,7 +2416,7 @@ async function toonBevestigen(boek) {
   const dubbel = boek.handmatig ? null : vindDubbel(boek, mijnBoeken);
   app.innerHTML = `
     <header class="kop">
-      <button class="terug link-knop" id="anders">‹ Ander boek</button>
+      <button class="terug link-knop" id="anders"><span class="pijl" aria-hidden="true">‹</span> Ander boek</button>
       <h1>${boek.handmatig ? 'Zelf invullen' : 'Bedoel je dit boek?'}</h1>
     </header>
     <section class="bevestig">
@@ -2736,7 +2736,7 @@ async function toonProfiel() {
     .sort((a, b) => laatsteLeesdatum(b).localeCompare(laatsteLeesdatum(a)) || a.titel.localeCompare(b.titel, 'nl'));
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
+      <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
     </header>
     <section class="profiel">
       <div class="profiel-kop">
@@ -3048,7 +3048,7 @@ async function toonNieuwsPagina() {
   }
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
+      <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
       <h1>${tweeKleur('Boeken', 'nieuws')}</h1>
     </header>
     ${
@@ -3080,11 +3080,11 @@ async function toonNieuwsBericht(id) {
   const alineas = b.artikel.length ? b.artikel : [b.tekst];
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/nieuws">‹ Alle nieuws</a>
+      <a class="terug" href="#/nieuws"><span class="pijl" aria-hidden="true">‹</span> Alle nieuws</a>
     </header>
     <article class="nieuws-artikel">
       <figure class="nieuws-figuur" id="nieuws-figuur" hidden></figure>
-      <span class="nieuws-kop">${nieuwsKop(b, boeken)}</span>
+      <span class="nieuws-kop">${nieuwsKop(b, boeken)}<span class="naam-proef"> · ${Math.max(1, Math.round(alineas.join(' ').split(/\s+/).length / 200))} min lezen</span></span>
       <h1>${veilig(b.titel)}</h1>
       ${alineas.map((a) => `<p>${veilig(a)}</p>`).join('')}
       <a class="hoofdknop" href="${veilig(b.url)}" target="_blank" rel="noopener">Lees het hele bericht${b.bron ? ` bij ${veilig(b.bron)}` : ''} ↗</a>
@@ -3095,7 +3095,8 @@ async function toonNieuwsBericht(id) {
       const fig = document.getElementById('nieuws-figuur');
       if (!beeld || !fig || nr !== schermNr) return;
       const bron = beeld.soort === 'foto' ? (veiligeUrl(beeld.url) ? `<a href="${veilig(veiligeUrl(beeld.url))}" target="_blank" rel="noopener">Foto: Wikipedia</a>` : 'Foto: Wikipedia') : '';
-      fig.innerHTML = `${nieuwsBeeldHtml(beeld, true)}${bron ? `<figcaption>${bron}</figcaption>` : ''}`;
+      fig.innerHTML = `<div class="nb-vlak">${nieuwsBeeldHtml(beeld, true)}</div>${bron ? `<figcaption>${bron}</figcaption>` : ''}`;
+      kleurVlakNaarCover(fig.querySelector('.nb-vlak'), fig.querySelector('img'));
       fig.hidden = false;
     });
   }
@@ -3531,7 +3532,7 @@ async function toonCoversNalopen() {
     </li>`;
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/instellingen">‹ Instellingen</a>
+      <a class="terug" href="#/instellingen"><span class="pijl" aria-hidden="true">‹</span> Instellingen</a>
       <h1>${tweeKleur('Covers', ' nalopen')}</h1>
     </header>
     <p class="zacht" id="nalopen-aantal"></p>
@@ -3607,7 +3608,7 @@ async function toonBoek(id) {
   app.innerHTML = `
     <div class="boek-kop">
       <header class="kop">
-        <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
+        <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
         <button class="link-knop deel-knop" id="deel" aria-label="Deel dit boek">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7zM5 11h3v2H7v6h10v-6h-1v-2h3v10H5z" /></svg>
         </button>
