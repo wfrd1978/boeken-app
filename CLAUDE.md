@@ -87,7 +87,7 @@ Volgorde en keuzes bepaalt de gebruiker; bij elk idee eerst kort de opties en ko
 - ~~**Reeksen**~~ — gebouwd (25 okt): automatisch via `reeksen.json`, wekelijks bijgewerkt.
 - ~~**Schrijver en verfilmingen**~~ — gebouwd (25 okt): Wikipedia (tekst en foto) en Wikidata (films en series), gratis en zonder sleutel.
 - ~~**Meerdere boeken tegelijk toevoegen**~~ — gebouwd (25 okt): plakken of Scan tekst, per boek aanvinken.
-- **Meer als een echte app** (de gebruiker wil hier later op terugkomen; herinnering 14 november 2026): startscherm met logo bij het openen (gebouwd achter de proefknop, ter test 5 dec: logo, Uitgelezen en payoff), deelpagina met QR-code en installatie-uitleg, eventueel eigen domein (~€10–15 per jaar). Geen App Store (Apple €99 per jaar, Mac, keuring).
+- **Meer als een echte app** (de gebruiker wil hier later op terugkomen; herinnering 14 november 2026): startscherm met logo bij het openen (gebouwd achter de proefknop, ter test 5 dec: licht scherm met logo, Uitgelezen en payoff; groen was lelijk door het lege scherm van iOS ervoor), deelpagina met QR-code en installatie-uitleg, eventueel eigen domein (~€10–15 per jaar). Geen App Store (Apple €99 per jaar, Mac, keuring).
 - **Synchroniseren met de iPad**: later, samen met fase 3.
 - ~~Zoek uit de balk onderin~~ — niet doen, de gebruiker houdt de balk zo.
 - ~~**Leesanalyse per maand en leesprofiel**~~ — gebouwd, getest en klaar (4 nov): elke maand de vraag 'Wil je een analyse?' met een rapport (aantal en tempo, genres en leesvorm, sterren en hoogtepunten, schrijvers en reeksen; cijfers door de app, verhaal via de Claude-app), en een knop bij het profiel die via Claude een leesprofiel maakt voor het vak 'Mijn lezersprofiel'. Geen leessnelheid per boek (keuze van de gebruiker).

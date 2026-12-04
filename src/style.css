@@ -1160,16 +1160,16 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .payoff { margin: 4px 0 0; font-size: 1.05rem; color: var(--zacht); }
 .proef .payoff .kg { font-weight: 700; }
 
-/* Startscherm (nieuw ontwerp): logo, naam en payoff op groen. */
+/* Startscherm (nieuw ontwerp): logo, naam en payoff op de achtergrondkleur van de app. */
 #startscherm { display: none; }
 .proef #startscherm {
   position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0; padding: 0 24px 8vh; background: #0f3d2e; color: #fff; text-align: center; transition: opacity 0.35s ease;
+  gap: 0; padding: 0 24px 8vh; background: var(--bg); color: var(--tekst); text-align: center; transition: opacity 0.35s ease;
 }
 .proef #startscherm.weg { opacity: 0; pointer-events: none; }
-.st-logo { width: 96px; height: auto; margin-bottom: 22px; filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.35)); }
+.st-logo { width: 84px; height: 84px; margin-bottom: 22px; filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.18)); }
 .st-naam { margin: 0; font-family: 'Archivo', -apple-system, system-ui, sans-serif; font-stretch: 72%; font-weight: 900; text-transform: uppercase; font-size: 3rem; line-height: 1; letter-spacing: -0.005em; }
-.st-naam span { color: #8cc7b2; }
-.st-payoff { margin: 12px 0 0; font-size: 1.05rem; color: rgb(255 255 255 / 0.78); animation: st-in 0.6s ease 0.25s both; }
+.st-naam span { color: var(--accent); }
+.st-payoff { margin: 12px 0 0; font-size: 1.05rem; color: var(--zacht); animation: st-in 0.6s ease 0.25s both; }
 @keyframes st-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .proef #startscherm, .st-payoff { transition: none; animation: none; } }

@@ -24,8 +24,7 @@
     // De balk van de iPhone bovenin in dezelfde kleur als de achtergrond.
     var donker = thema === 'donker' || (!thema && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var metas = document.querySelectorAll('meta[name="theme-color"]');
-    var start = document.documentElement.classList.contains('proef') && !window.startschermWeg;
-    for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', start ? '#0f3d2e' : donker ? '#121413' : '#f6f6f4');
+    for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', donker ? '#121413' : '#f6f6f4');
   }
 
   toepassen();
@@ -46,7 +45,6 @@
   } catch (e) {
     // Geen opslag: dan het gewone ontwerp.
   }
-  toepassen();
   // Elke minuut even kijken, en als de app weer in beeld komt: zo wisselt hij vanzelf om 20:00 en 7:00.
   setInterval(toepassen, 60000);
   document.addEventListener('visibilitychange', function () {

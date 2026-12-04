@@ -4074,10 +4074,9 @@ document.addEventListener('click', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
-// Startscherm (nieuw ontwerp): blijft ruim een seconde na het openen staan en vervaagt dan.
+// Startscherm (nieuw ontwerp): licht, in de achtergrondkleur van de app, zodat de overgang vanaf
+// het lege scherm van iOS niet opvalt. Blijft ruim een seconde na het openen staan en vervaagt dan.
 function startschermWeg() {
-  window.startschermWeg = true;
-  window.boekenThema?.toepassen();
   const scherm = document.getElementById('startscherm');
   if (!scherm) return;
   if (!proefAan()) return scherm.remove();
