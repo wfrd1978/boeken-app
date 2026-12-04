@@ -4077,14 +4077,16 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
 // Startscherm (nieuw ontwerp): licht, in de achtergrondkleur van de app, zodat de overgang vanaf
-// het lege scherm van iOS niet opvalt. Blijft ruim een seconde na het openen staan en vervaagt dan.
+// het lege scherm van iOS niet opvalt. Blijft ruim een seconde na het openen staan en vervaagt dan rustig (0,7 s),
+// terwijl logo en naam iets omhoog zweven.
 function startschermWeg() {
   const scherm = document.getElementById('startscherm');
   if (!scherm) return;
   if (!proefAan()) return scherm.remove();
   setTimeout(() => {
-    scherm.classList.add('weg');
-    setTimeout(() => scherm.remove(), 400);
+    // Twee beeldjes wachten, zodat Actueel er al helemaal staat voordat het startscherm vervaagt.
+    requestAnimationFrame(() => requestAnimationFrame(() => scherm.classList.add('weg')));
+    setTimeout(() => scherm.remove(), 800);
   }, Math.max(0, 1300 - performance.now()));
 }
 
