@@ -16,7 +16,11 @@
       "datum": "2026-11-28",
       "schrijvers": [
         "Buzz Bissinger"
-      ]
+      ],
+      "boek": {
+        "titel": "The Mosquito Bowl",
+        "auteur": "Buzz Bissinger"
+      }
     },
     {
       "id": "2026-11-25-boekenbon-perquin",
@@ -33,7 +37,11 @@
       "datum": "2026-11-25",
       "schrijvers": [
         "Ester Naomi Perquin"
-      ]
+      ],
+      "boek": {
+        "titel": "Tot alles in beweging komt",
+        "auteur": "Ester Naomi Perquin"
+      }
     },
     {
       "id": "2026-11-17-forsyth-kent-odessa",
@@ -50,7 +58,11 @@
       "schrijvers": [
         "Frederick Forsyth",
         "Tony Kent"
-      ]
+      ],
+      "boek": {
+        "titel": "De huurmoordenaar van Odessa",
+        "auteur": "Frederick Forsyth"
+      }
     },
     {
       "id": "2026-11-10-booker-prize-harrison",
@@ -66,7 +78,11 @@
       "datum": "2026-11-09",
       "schrijvers": [
         "M. John Harrison"
-      ]
+      ],
+      "boek": {
+        "titel": "The End of Everything",
+        "auteur": "M. John Harrison"
+      }
     },
     {
       "id": "2026-11-09-kepler-medusa",
@@ -82,7 +98,11 @@
       "datum": "2026-11-09",
       "schrijvers": [
         "Lars Kepler"
-      ]
+      ],
+      "boek": {
+        "titel": "Medusa",
+        "auteur": "Lars Kepler"
+      }
     },
     {
       "id": "2026-11-08-berg-finale-mergellandmoorden",
@@ -98,7 +118,11 @@
       "datum": "2026-11-08",
       "schrijvers": [
         "Michael Berg"
-      ]
+      ],
+      "boek": {
+        "titel": "Finale",
+        "auteur": "Michael Berg"
+      }
     },
     {
       "id": "2026-11-07-holleeder-pak-de-regie",
@@ -114,7 +138,11 @@
       "datum": "2026-11-02",
       "schrijvers": [
         "Astrid Holleeder"
-      ]
+      ],
+      "boek": {
+        "titel": "Pak de regie",
+        "auteur": "Astrid Holleeder"
+      }
     },
     {
       "id": "2026-11-07-baldacci-breekpunt",
@@ -130,7 +158,11 @@
       "datum": "2026-11-02",
       "schrijvers": [
         "David Baldacci"
-      ]
+      ],
+      "boek": {
+        "titel": "Breekpunt",
+        "auteur": "David Baldacci"
+      }
     },
     {
       "id": "2026-11-01-slaughter-goede-dochter-serie",
@@ -146,7 +178,11 @@
       "datum": "2026-11-01",
       "schrijvers": [
         "Karin Slaughter"
-      ]
+      ],
+      "boek": {
+        "titel": "Goede dochter",
+        "auteur": "Karin Slaughter"
+      }
     },
     {
       "id": "2026-10-31-nesbo-kill-shot",
@@ -163,7 +199,11 @@
       "datum": "2026-10-31",
       "schrijvers": [
         "Jo Nesbø"
-      ]
+      ],
+      "boek": {
+        "titel": "Kill Shot",
+        "auteur": "Jo Nesbø"
+      }
     },
     {
       "id": "2026-10-30-roan-berlin-maalstroom",
@@ -179,7 +219,11 @@
       "datum": "2026-10-29",
       "schrijvers": [
         "Roan Berlin"
-      ]
+      ],
+      "boek": {
+        "titel": "Maalstroom",
+        "auteur": "Roan Berlin"
+      }
     },
     {
       "id": "2026-10-28-libris-karssenberg",
@@ -195,7 +239,11 @@
       "datum": "2026-10-25",
       "schrijvers": [
         "Maite Karssenberg"
-      ]
+      ],
+      "boek": {
+        "titel": "Dubbelleven",
+        "auteur": "Maite Karssenberg"
+      }
     },
     {
       "id": "2026-10-26-gerritsen-schaduwvrienden",
@@ -212,7 +260,11 @@
       "datum": "2026-10-25",
       "schrijvers": [
         "Tess Gerritsen"
-      ]
+      ],
+      "boek": {
+        "titel": "De schaduwvrienden",
+        "auteur": "Tess Gerritsen"
+      }
     },
     {
       "id": "2026-10-25-connelly-the-hollow",
@@ -229,7 +281,11 @@
       "datum": "2026-10-25",
       "schrijvers": [
         "Michael Connelly"
-      ]
+      ],
+      "boek": {
+        "titel": "The Hollow",
+        "auteur": "Michael Connelly"
+      }
     },
     {
       "id": "2026w44-libris-geschiedenis",
@@ -273,7 +329,11 @@
         "Op 6 oktober verscheen in het Verenigd Koninkrijk 'Into the Quiet: Following Jesus in a World of Noise', het nieuwe boek van John Mark Comer. Uitgeverij SPCK brengt het daar uit; in Amerika verschijnt het bij Penguin Random House.",
         "Het boek gaat over het verlangen naar stilte in een wereld vol lawaai, prikkels en afleiding. Comer put uit de contemplatieve traditie van de vroege kerk en nodigt lezers uit tot eenzaamheid, stilte en rust voor God. 'We zijn overprikkeld, uitgeput en kurkdroog vanbinnen', zegt hij. 'Jezus biedt een betere weg.'",
         "Zijn eerdere boek De radicale uitbanning van haast is in twintig talen vertaald en ging meer dan een miljoen keer over de toonbank. Een Nederlandse vertaling van Into the Quiet is nog niet aangekondigd."
-      ]
+      ],
+      "boek": {
+        "titel": "Into the Quiet",
+        "auteur": "John Mark Comer"
+      }
     },
     {
       "id": "2026w44-hebban-thrillerprijs",
@@ -289,7 +349,11 @@
         "Terugkeer van Michael Berg won in mei de Hebban Thrillerprijs 2026. De winnaar werd bekendgemaakt in het NOS Radio 1 Journaal; de prijs bestaat onder meer uit een award en 1500 euro.",
         "Het boek gaat over een agent die na een traumatische ervaring bij de Amsterdamse politie terugkeert naar zijn geboortestreek in Zuid-Limburg, om daar een coldcaseteam te leiden. De vermissing van een jonge moeder leidt tot de jacht op een seriemoordenaar.",
         "De vakjury noemde het 'een ijzersterke en meeslepende thriller' met veel Zuid-Limburgse sfeer en sterke personages. Terugkeer is het eerste deel van een trilogie en verscheen bij Ambo|Anthos. Michael Berg is het pseudoniem van Michel van Bergen Henegouwen; met Nacht in Parijs won hij eerder De Gouden Strop."
-      ]
+      ],
+      "boek": {
+        "titel": "Terugkeer",
+        "auteur": "Michael Berg"
+      }
     }
   ]
 }

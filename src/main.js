@@ -307,7 +307,7 @@ document.addEventListener(
     if (img.dataset.bijFout === 'letter') {
       img.replaceWith(leegCoverVlak(img.className, img.dataset.titel || img.dataset.letter));
     } else if (img.dataset.bijFout === 'weg') {
-      (img.closest('.keuze-cover') ?? img).remove();
+      (img.closest('.keuze-cover, .nieuws-beeld, .nieuws-figuur') ?? img).remove();
     }
   },
   true
@@ -2943,6 +2943,7 @@ function nieuwsHtml(b, boeken, gelezen = gelezenNieuws()) {
   return `
     <li${gelezen.has(b.id) ? ' class="gelezen"' : ''}>
       <a class="nieuws-bericht" href="#/nieuws/${encodeURIComponent(b.id)}">
+        <span class="nieuws-beeld" data-nieuws="${veilig(b.id)}" hidden></span>
         <span class="nieuws-kop">${nieuwsKop(b, boeken)}</span>
         <strong>${veilig(b.titel)}</strong>
         <span class="nieuws-tekst">${veilig(b.tekst)}</span>
@@ -2962,6 +2963,73 @@ async function toonNieuws(boeken) {
   vak.innerHTML = `
     <div class="rij-kop"><h2>Boekennieuws</h2><a class="link-knop" href="#/nieuws">Alle nieuws ›</a></div>
     <ul class="nieuws-lijst">${berichten.map((b) => nieuwsHtml(b, boeken, gelezen)).join('')}</ul>`;
+  vulNieuwsBeelden(vak, berichten);
+}
+
+// --- Beeld bij het nieuws (nieuw ontwerp) ---
+// Gaat een bericht over één boek (veld 'boek' in nieuws.json), dan de cover; anders een foto van
+// de schrijver van Wikipedia (vrij te gebruiken, met bronvermelding). Nooit foto's van nieuwssites.
+// Onthouden per bericht; lukte het niet, dan na drie dagen opnieuw proberen.
+const NIEUWS_BEELD_OPNIEUW = 3 * 86400000;
+
+function nieuwsBeeldCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('nieuwsBeelden') || '{}');
+    return c && typeof c === 'object' ? c : {};
+  } catch {
+    return {};
+  }
+}
+
+async function nieuwsBeeld(b) {
+  const cache = nieuwsBeeldCache();
+  const bewaard = cache[b.id];
+  if (bewaard?.src && veiligeUrl(bewaard.src)) return bewaard;
+  if (bewaard?.mislukt && Date.now() - bewaard.mislukt < NIEUWS_BEELD_OPNIEUW) return null;
+  let beeld = null;
+  const boek = b.boek && typeof b.boek.titel === 'string' ? b.boek : null;
+  if (boek) {
+    const isbn = String(boek.isbn ?? '').replace(/[^0-9X]/gi, '');
+    const { coverUrl } = await zoekCover({ titel: boek.titel, auteurs: boek.auteur ? [String(boek.auteur)] : [], isbn }, { opTitel: true }).catch(() => ({}));
+    if (veiligeUrl(coverUrl)) beeld = { src: coverUrl, soort: 'cover' };
+  }
+  for (const naam of beeld ? [] : (b.schrijvers ?? []).slice(0, 2)) {
+    const info = (await schrijverGegevens(naam).catch(() => null))?.info;
+    if (info?.foto) {
+      beeld = { src: info.foto, soort: 'foto', url: info.url || '' };
+      break;
+    }
+  }
+  const nu = nieuwsBeeldCache();
+  nu[b.id] = beeld ?? { mislukt: Date.now() };
+  // Alleen de berichten van de laatste tijd onthouden.
+  const ids = Object.keys(nu);
+  for (const id of ids.slice(0, Math.max(0, ids.length - 60))) delete nu[id];
+  try {
+    localStorage.setItem('nieuwsBeelden', JSON.stringify(nu));
+  } catch {
+    // Niet erg: dan zoeken we het de volgende keer opnieuw.
+  }
+  return beeld;
+}
+
+function nieuwsBeeldHtml(beeld, groot = false) {
+  const src = veilig(veiligeUrl(beeld.src));
+  return `<img class="nb-${beeld.soort}${groot ? ' nb-groot' : ''}" src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" data-bij-fout="weg" />`;
+}
+
+// Vult de beeldvakjes in een lijst, één voor één (rustig voor Wikipedia en Google).
+async function vulNieuwsBeelden(vak, berichten) {
+  if (!proefAan()) return;
+  for (const b of berichten) {
+    const plek = vak.querySelector(`.nieuws-beeld[data-nieuws="${CSS.escape(b.id)}"]`);
+    if (!plek) continue;
+    const beeld = await nieuwsBeeld(b);
+    if (!beeld || !plek.isConnected) continue;
+    plek.innerHTML = nieuwsBeeldHtml(beeld);
+    plek.hidden = false;
+    plek.closest('.nieuws-bericht')?.classList.add('met-beeld');
+  }
 }
 
 // De nieuwspagina: alle berichten die de app ooit kreeg, per maand.
@@ -2994,6 +3062,7 @@ async function toonNieuwsPagina() {
             .join('')
         : '<p class="leeg">Nog geen nieuws. Elke ochtend komen er nieuwe berichten.</p>'
     }`;
+  vulNieuwsBeelden(app, berichten.slice(0, 30));
 }
 
 // Eén bericht, in het Nederlands in de app, met een knop naar het hele bericht op de website.
@@ -3014,12 +3083,22 @@ async function toonNieuwsBericht(id) {
       <a class="terug" href="#/nieuws">‹ Alle nieuws</a>
     </header>
     <article class="nieuws-artikel">
+      <figure class="nieuws-figuur" id="nieuws-figuur" hidden></figure>
       <span class="nieuws-kop">${nieuwsKop(b, boeken)}</span>
       <h1>${veilig(b.titel)}</h1>
       ${alineas.map((a) => `<p>${veilig(a)}</p>`).join('')}
       <a class="hoofdknop" href="${veilig(b.url)}" target="_blank" rel="noopener">Lees het hele bericht${b.bron ? ` bij ${veilig(b.bron)}` : ''} ↗</a>
       <p class="zacht klein">Dit is een samenvatting in eigen woorden. Het volledige bericht staat op de website van ${veilig(b.bron || 'de bron')}.</p>
     </article>`;
+  if (proefAan()) {
+    nieuwsBeeld(b).then((beeld) => {
+      const fig = document.getElementById('nieuws-figuur');
+      if (!beeld || !fig || nr !== schermNr) return;
+      const bron = beeld.soort === 'foto' ? (veiligeUrl(beeld.url) ? `<a href="${veilig(veiligeUrl(beeld.url))}" target="_blank" rel="noopener">Foto: Wikipedia</a>` : 'Foto: Wikipedia') : '';
+      fig.innerHTML = `${nieuwsBeeldHtml(beeld, true)}${bron ? `<figcaption>${bron}</figcaption>` : ''}`;
+      fig.hidden = false;
+    });
+  }
 }
 
 // --- Boekentips ---

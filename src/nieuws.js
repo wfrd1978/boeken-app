@@ -22,6 +22,20 @@ export function normaliseerBericht(b) {
     url,
     datum: DATUM.test(b.datum) ? b.datum : '',
     schrijvers: Array.isArray(b.schrijvers) ? b.schrijvers.filter((s) => typeof s === 'string') : [],
+    ...nieuwsBoek(b.boek),
+  };
+}
+
+// Gaat het bericht over één boek, dan titel, schrijver en (als bekend) ISBN, voor de cover.
+function nieuwsBoek(boek) {
+  if (!boek || typeof boek !== 'object' || typeof boek.titel !== 'string' || !boek.titel.trim()) return {};
+  const isbn = typeof boek.isbn === 'string' ? boek.isbn.replace(/[^0-9X]/gi, '') : '';
+  return {
+    boek: {
+      titel: boek.titel.trim().slice(0, 200),
+      auteur: typeof boek.auteur === 'string' ? boek.auteur.trim().slice(0, 120) : '',
+      ...(/^(\d{9}[\dX]|\d{13})$/i.test(isbn) ? { isbn } : {}),
+    },
   };
 }
 

@@ -30,3 +30,13 @@ describe('nieuwsberichten controleren', () => {
     expect(normaliseerBericht({ id: 'd', titel: 'Kop', url: 'https://x.nl', artikel: 'Een.\n\nTwee.' }).artikel).toEqual(['Een.', 'Twee.']);
   });
 });
+
+describe('boek bij een nieuwsbericht', () => {
+  it('bewaart titel, schrijver en een geldig ISBN, en laat een kapot boek weg', () => {
+    const basis = { id: 'e', titel: 'Kop', url: 'https://x.nl/e' };
+    expect(normaliseerBericht({ ...basis, boek: { titel: ' Medusa ', auteur: 'Lars Kepler', isbn: '978-90-449-1234-5' } }).boek).toEqual({ titel: 'Medusa', auteur: 'Lars Kepler', isbn: '9789044912345' });
+    expect(normaliseerBericht({ ...basis, boek: { titel: 'Medusa', isbn: '123' } }).boek).toEqual({ titel: 'Medusa', auteur: '' });
+    expect(normaliseerBericht({ ...basis, boek: { titel: '' } })).not.toHaveProperty('boek');
+    expect(normaliseerBericht({ ...basis, boek: 'Medusa' })).not.toHaveProperty('boek');
+  });
+});
