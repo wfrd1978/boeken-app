@@ -57,11 +57,104 @@ export function tegelTekst(nu = new Date()) {
 }
 
 const procent = (deel, geheel) => Math.round((deel / geheel) * 100);
+
+// --- Extra kaarten (naar de lessen van Spotify Wrapped: één groot feit per kaart, een spelletje,
+// iets om je mee te vereenzelvigen). Alles uit je eigen gegevens, op de telefoon zelf.
+
+// Je boeken op papier op elkaar: zo'n 0,075 millimeter per bladzijde (een paperback van 300
+// bladzijden is ruim 2 centimeter dik). Met iets bekends om de hoogte voor je te zien.
+const HOOGTES = [
+  { cm: 30, wat: 'een liniaal' },
+  { cm: 75, wat: 'een keukentafel' },
+  { cm: 120, wat: 'een kind van acht' },
+  { cm: 180, wat: 'een volwassen man' },
+  { cm: 211, wat: 'een voordeur' },
+  { cm: 305, wat: 'een basketbalring' },
+  { cm: 550, wat: 'een giraf' },
+  { cm: 1000, wat: 'een huis van drie verdiepingen' },
+];
+export function stapel(bladzijden) {
+  if (!(bladzijden >= 300)) return null;
+  const cm = Math.round(bladzijden * 0.0075);
+  const onder = [...HOOGTES].reverse().find((h) => h.cm <= cm);
+  const boven = HOOGTES.find((h) => h.cm > cm);
+  const zin = boven && cm >= boven.cm * 0.85 ? `Bijna zo hoog als ${boven.wat}.` : onder ? `Hoger dan ${onder.wat}.` : `Zo hoog als ${boven.wat}? Nog even doorlezen.`;
+  return { cm, tekst: cm >= 100 ? `${(cm / 100).toLocaleString('nl-NL', { maximumFractionDigits: 2 })} meter` : `${cm} centimeter`, zin, hoogte: Math.min(1, cm / ((boven ?? onder).cm * 1.05)) };
+}
+
+// De leesdatum van een boek in dit jaar (bij herlezen de eerste in dit jaar).
+const datumIn = (b, jaar) => (b.leesdata ?? []).filter((d) => d.slice(0, 4) === jaar).sort()[0] ?? '';
+
+// Waarmee je het jaar begon en waarmee je het afsloot.
+export function beginEnEind(volledig, jaar) {
+  const lijst = volledig.filter((b) => datumIn(b, jaar)).sort((a, b) => datumIn(a, jaar).localeCompare(datumIn(b, jaar)));
+  if (lijst.length < 2) return null;
+  return { eerste: { id: lijst[0].id, datum: datumIn(lijst[0], jaar) }, laatste: { id: lijst.at(-1).id, datum: datumIn(lijst.at(-1), jaar) } };
+}
+
+// De genre-race: per maand de stand van je vier grootste genres, en wie er wanneer voorop lag.
+export function genreRace(volledig, jaar) {
+  const telling = {};
+  for (const b of volledig) if (b.categorie && b.categorie !== 'Nog geen categorie' && datumIn(b, jaar)) telling[b.categorie] = (telling[b.categorie] ?? 0) + 1;
+  const top = Object.entries(telling).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([naam]) => naam);
+  if (top.length < 2) return null;
+  const stand = Object.fromEntries(top.map((g) => [g, 0]));
+  const leiders = [];
+  for (let m = 1; m <= 12; m++) {
+    const maand = `${jaar}-${String(m).padStart(2, '0')}`;
+    for (const b of volledig) if (top.includes(b.categorie) && datumIn(b, jaar).slice(0, 7) === maand) stand[b.categorie]++;
+    const max = Math.max(...Object.values(stand));
+    // Bij gelijke stand blijft de vorige leider voorop.
+    const vorige = leiders.at(-1)?.genre;
+    const leider = max === 0 ? null : stand[vorige] === max ? vorige : top.find((g) => stand[g] === max);
+    if (leider && leider !== vorige) leiders.push({ genre: leider, maand });
+  }
+  return { genres: top.map((g) => ({ naam: g, aantal: telling[g] })), wissels: leiders };
+}
+
+// Je dunste boek (naast het dikste).
+export function dunste(volledig, langsteId) {
+  const lijst = volledig.filter((b) => Number.isInteger(b.paginas) && b.paginas > 0 && b.id !== langsteId).sort((a, b) => a.paginas - b.paginas);
+  return lijst[0] ? { id: lijst[0].id, titel: lijst[0].titel, paginas: lijst[0].paginas } : null;
+}
+
+// Je leesleeftijd (zoals 'Listening Age' bij Spotify): hoe oud de boeken zijn die je las.
+// Alleen als van de meeste boeken het jaar van uitgave bekend is.
+export function leesLeeftijd(volledig, jaar) {
+  const j = Number(jaar);
+  const met = volledig.filter((b) => Number.isInteger(b.jaar) && b.jaar > 1400 && b.jaar <= j);
+  if (met.length < 3 || met.length < volledig.length * 0.5) return null;
+  const leeftijd = Math.round(met.reduce((s, b) => s + (j - b.jaar), 0) / met.length);
+  const oudste = [...met].sort((a, b) => a.jaar - b.jaar)[0];
+  const nieuw = met.filter((b) => b.jaar >= j - 1).length;
+  const zin =
+    leeftijd <= 3
+      ? 'Je leest wat net uit is: jij loopt voorop.'
+      : leeftijd <= 15
+        ? 'Een mooie mix van nieuw en wat zich al bewezen heeft.'
+        : 'Je houdt van boeken die de tijd doorstaan.';
+  return { leeftijd, zin, oudste: { id: oudste.id, titel: oudste.titel, jaar: oudste.jaar }, nieuw };
+}
+
+// Quiz: welk boek gaf je het hoogst? Alleen als er één duidelijke winnaar is en twee boeken
+// met minder sterren om uit te kiezen. 'kies' maakt de volgorde vast per jaar (geen toeval).
+export function quiz(volledig, jaar) {
+  const met = volledig.filter((b) => b.sterren).sort((a, b) => b.sterren - a.sterren || (b.recensie?.length ?? 0) - (a.recensie?.length ?? 0));
+  if (met.length < 3 || met[0].sterren === met[1].sterren) return null;
+  const anderen = met.filter((b) => b.sterren < met[0].sterren);
+  // Twee anderen, liefst verschillend van oordeel: de eerste na de winnaar en de laagste.
+  const keuze = [met[0], anderen[0], anderen.at(-1) === anderen[0] ? anderen[1] : anderen.at(-1)].filter(Boolean);
+  if (keuze.length < 3) return null;
+  const plek = Number(jaar) % 3;
+  const opties = [keuze[1], keuze[2]];
+  opties.splice(plek, 0, keuze[0]);
+  return { opties: opties.map((b) => ({ id: b.id, titel: b.titel, sterren: b.sterren })), winnaar: met[0].id };
+}
 const getal = (n) => n.toLocaleString('nl-NL');
 
 // De kaarten, in volgorde. Een kaart zonder genoeg gegevens valt weg.
 // Elke kaart: { soort, ... } met wat main.js nodig heeft om hem te tekenen.
-export function wrappedKaarten(r, { wil = [] } = {}) {
+export function wrappedKaarten(r, { wil = [], volledig = [] } = {}) {
   const kaarten = [{ soort: 'intro', jaar: r.jaar }];
   if (!r.aantal) return kaarten;
 
@@ -76,10 +169,15 @@ export function wrappedKaarten(r, { wil = [] } = {}) {
           : `Net zoveel als in ${Number(r.jaar) - 1}`;
   }
   kaarten.push({ soort: 'aantal', aantal: r.aantal, bladzijden: r.bladzijden, vergelijking });
+  const hoog = stapel(r.bladzijden);
+  if (hoog) kaarten.push({ soort: 'stapel', bladzijden: r.bladzijden, ...hoog });
 
   if (r.drukste?.aantal) {
     kaarten.push({ soort: 'maanden', perMaand: r.perMaand, drukste: maandNaam(r.drukste.maand, false), druksteAantal: r.drukste.aantal });
   }
+
+  const begin = beginEnEind(volledig, r.jaar);
+  if (begin) kaarten.push({ soort: 'begin', ...begin });
 
   const lijst = genres(r);
   const totaalGenres = lijst.reduce((s, c) => s + c.aantal, 0);
@@ -91,6 +189,9 @@ export function wrappedKaarten(r, { wil = [] } = {}) {
       rest: lijst.slice(1, 4).map((c) => ({ naam: c.naam, procent: procent(c.aantal, totaalGenres) })),
     });
   }
+
+  const race = genreRace(volledig, r.jaar);
+  if (race && race.wissels.length) kaarten.push({ soort: 'race', ...race });
 
   const topSchrijver = r.schrijvers.find((s) => s.aantal > 1);
   if (topSchrijver || r.nieuweSchrijvers.length) {
@@ -114,9 +215,16 @@ export function wrappedKaarten(r, { wil = [] } = {}) {
     kaarten.push({
       soort: 'langste',
       langste: r.langste,
+      dunste: r.langste ? dunste(volledig, r.langste.id) : null,
       vorm: vorm ? { naam: vorm.naam, procent: procent(vorm.aantal, r.vormen.reduce((s, v) => s + v.aantal, 0)) } : null,
     });
   }
+
+  const oud = leesLeeftijd(volledig, r.jaar);
+  if (oud) kaarten.push({ soort: 'leeftijd', ...oud });
+
+  const raad = quiz(volledig, r.jaar);
+  if (raad) kaarten.push({ soort: 'quiz', ...raad });
 
   const hoogtepunten = r.vijfSterren.length ? r.vijfSterren : r.beste;
   if (hoogtepunten.length || r.sterren) {

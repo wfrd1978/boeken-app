@@ -1012,7 +1012,7 @@ async function toonWrapped(jaar) {
     .filter((b) => b.status === 'Wil ik lezen')
     .sort((a, b) => (b.cover instanceof Blob) - (a.cover instanceof Blob) || b.toegevoegdOp.localeCompare(a.toegevoegdOp))
     .map((b) => b.id);
-  const kaarten = wrappedKaarten(r, { wil });
+  const kaarten = wrappedKaarten(r, { wil, volledig: r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean) });
   const lopend = jaar === String(new Date().getFullYear()) && !officieel;
   const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const getal = (n) => n.toLocaleString('nl-NL');
@@ -1036,6 +1036,14 @@ async function toonWrapped(jaar) {
         return sfeer(boek(k.ids?.[0]));
       case 'langste':
         return sfeer(boek(k.langste?.id));
+      case 'begin':
+        return sfeer(boek(k.eerste.id));
+      case 'leeftijd':
+        return sfeer(boek(k.oudste.id));
+      case 'stapel':
+      case 'race':
+      case 'quiz':
+        return '';
       case 'hoogtepunten':
         return sfeer(boek(k.boeken[0]?.id));
       case 'vooruit':
@@ -1061,7 +1069,7 @@ async function toonWrapped(jaar) {
       case 'aantal':
         return `<p class="w-label">Dit jaar las je</p>
           <p class="w-reuze">${k.aantal}</p><p class="w-groot">${k.aantal === 1 ? 'boek' : 'boeken'}</p>
-          ${k.bladzijden ? `<p class="w-tekst">Samen <strong>${getal(k.bladzijden)}</strong> bladzijden. ${k.bladzijden >= 300 ? `Dat is een stapel van zo'n ${Math.round(k.bladzijden / 10)} millimeter papier.` : ''}</p>` : ''}
+          ${k.bladzijden ? `<p class="w-tekst">Samen <strong>${getal(k.bladzijden)}</strong> bladzijden.</p>` : ''}
           ${k.vergelijking ? `<p class="w-tekst w-zacht">${veilig(k.vergelijking)}.</p>` : ''}
           <div class="w-stapel">${covers(metCover.slice(0, 7), 'w-stapel-cover')}</div>`;
       case 'maanden': {
@@ -1072,6 +1080,54 @@ async function toonWrapped(jaar) {
             .map((m) => `<div><span style="height:${Math.max(3, Math.round((m.aantal / max) * 100))}%"${m.aantal === k.druksteAantal ? ' class="top"' : ''}></span><small>${kortMaand(m.maand)}</small></div>`)
             .join('')}</div>`;
       }
+      case 'stapel': {
+        const rij = jaarBoeken.slice(0, 14);
+        return `<p class="w-label">Als je ze op elkaar legt</p>
+          <p class="w-reuze w-middel">${veilig(k.tekst)}</p>
+          <p class="w-tekst">${veilig(k.zin)} Al je ${getal(k.bladzijden)} bladzijden op papier, op één stapel.</p>
+          <div class="w-toren" style="--h:${Math.round(k.hoogte * 100)}%">${rij
+            .map((b, i) => `<i style="--c:${CATEGORIE_KLEUR[b.categorie] ?? '#8a8f8c'};--d:${Math.max(4, Math.min(16, Math.round((b.paginas || 250) / 40)))}px;--s:${(i % 3) - 1}"></i>`)
+            .join('')}</div>`;
+      }
+      case 'begin': {
+        const a = boek(k.eerste.id);
+        const z = boek(k.laatste.id);
+        const dag = (d) => new Date(`${d}T12:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+        return `<p class="w-label">Van kaft tot kaft</p><p class="w-groot">Zo begon en eindigde je jaar</p>
+          <div class="w-tweeluik">
+            <figure>${a ? coverHtml(a, 'w-cover') : ''}<figcaption><small>Eerste · ${veilig(dag(k.eerste.datum))}</small>${veilig(titelDelen(a?.titel ?? '').hoofd)}</figcaption></figure>
+            <span class="w-pijl" aria-hidden="true">→</span>
+            <figure>${z ? coverHtml(z, 'w-cover') : ''}<figcaption><small>${lopend ? 'Laatste tot nu toe' : 'Laatste'} · ${veilig(dag(k.laatste.datum))}</small>${veilig(titelDelen(z?.titel ?? '').hoofd)}</figcaption></figure>
+          </div>`;
+      }
+      case 'race': {
+        const max = Math.max(...k.genres.map((g) => g.aantal));
+        const winnaar = k.wissels.at(-1);
+        const tekst =
+          k.wissels.length === 1
+            ? `${winnaar.genre} lag het hele jaar voorop.`
+            : `In ${maandNaam(winnaar.maand, false)} nam ${winnaar.genre} de leiding${k.wissels.length > 2 ? `, na ${k.wissels.length - 1} wissels` : ''}.`;
+        return `<p class="w-label">De genre-race</p><p class="w-groot">Wie won je jaar?</p>
+          <div class="w-race">${k.genres
+            .map((g, i) => `<div class="w-baan"><span class="w-naam">${veilig(g.naam)}</span><span class="w-balk" style="--w:${Math.max(8, Math.round((g.aantal / max) * 100))}%;--c:${CATEGORIE_KLEUR[g.naam] ?? '#8a8f8c'}"><b>${g.aantal}</b></span>${i === 0 ? '<span class="w-vlag" aria-hidden="true">🏁</span>' : ''}</div>`)
+            .join('')}</div>
+          <p class="w-tekst">${veilig(tekst)}</p>`;
+      }
+      case 'leeftijd': {
+        const b = boek(k.oudste.id);
+        return `<p class="w-label">Je leesleeftijd</p><p class="w-reuze">${k.leeftijd}</p><p class="w-groot">jaar</p>
+          <p class="w-tekst">Zo oud zijn je boeken gemiddeld${k.nieuw ? `, en ${k.nieuw === 1 ? 'één was' : `${k.nieuw} waren`} gloednieuw` : ''}. ${veilig(k.zin)}</p>
+          <div class="w-bron">${b ? coverHtml(b, 'w-bron-cover') : ''}<span>Het oudste: <strong>${veilig(titelDelen(k.oudste.titel).hoofd)}</strong><br />uit ${k.oudste.jaar}</span></div>`;
+      }
+      case 'quiz':
+        return `<p class="w-label">Even testen</p><p class="w-groot">Welk boek gaf je dit jaar de meeste sterren?</p>
+          <div class="w-quiz" data-winnaar="${k.winnaar}">${k.opties
+            .map((o) => {
+              const b = boek(o.id);
+              return `<button class="w-optie" data-id="${o.id}">${b ? coverHtml(b, 'w-cover') : ''}<span class="w-optie-titel">${veilig(titelDelen(o.titel).hoofd)}</span><span class="w-optie-sterren">${'★'.repeat(o.sterren)}</span></button>`;
+            })
+            .join('')}</div>
+          <p class="w-tekst w-zacht w-quiz-uitslag">Tik op een cover.</p>`;
       case 'genre':
         return `<p class="w-label">Je topgenre</p><p class="w-reuze">${k.procent}%</p><p class="w-groot">${veilig(k.naam)}</p>
           ${k.rest.length ? `<ul class="w-lijst">${k.rest.map((g) => `<li><span>${veilig(g.naam)}</span><span>${g.procent}%</span></li>`).join('')}</ul>` : ''}`;
@@ -1092,7 +1148,7 @@ async function toonWrapped(jaar) {
         const b = k.langste && boek(k.langste.id);
         return `${k.langste ? `<p class="w-label">Je dikste boek</p>
             ${b ? `<div class="w-een">${coverHtml(b, 'w-een-cover')}</div>` : ''}
-            <p class="w-groot">${veilig(titelDelen(k.langste.titel).hoofd)}</p><p class="w-tekst">${getal(k.langste.paginas)} bladzijden. En je hebt hem uit.</p>` : ''}
+            <p class="w-groot">${veilig(titelDelen(k.langste.titel).hoofd)}</p><p class="w-tekst">${getal(k.langste.paginas)} bladzijden. En je hebt hem uit.${k.dunste && k.dunste.paginas < k.langste.paginas ? ` Je dunste: ${veilig(titelDelen(k.dunste.titel).hoofd)}, ${getal(k.dunste.paginas)} bladzijden.` : ''}</p>` : ''}
           ${k.vorm ? `<p class="w-label${k.langste ? ' w-ruimte' : ''}">Je las vooral</p><p class="w-groot">${veilig(k.vorm.naam.toLowerCase())}</p><p class="w-tekst">${k.vorm.procent}% van je boeken.</p>` : ''}`;
       }
       case 'hoogtepunten': {
@@ -1145,9 +1201,31 @@ async function toonWrapped(jaar) {
     nu = Math.max(0, Math.min(kaarten.length - 1, i));
     document.querySelectorAll('.w-kaart').forEach((el) => (el.hidden = Number(el.dataset.nr) !== nu));
     balkjes.forEach((b, j) => b.classList.toggle('vol', j <= nu));
+    // Op de race- en stapelkaart groeien de balken en de toren even op (alleen binnen de kaart).
+    const kaart = document.querySelector(`.w-kaart[data-nr="${nu}"]`);
+    if (kaart && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      kaart.querySelectorAll('.w-balk').forEach((el, i) =>
+        el.animate?.([{ width: '8%' }, { width: getComputedStyle(el).width }], { duration: 900, delay: i * 120, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' })
+      );
+      kaart.querySelectorAll('.w-toren i').forEach((el, i, alle) =>
+        el.animate?.([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: (alle.length - 1 - i) * 70, easing: 'ease-out', fill: 'backwards' })
+      );
+    }
   };
   toon(0);
   document.getElementById('wrapped').addEventListener('click', (e) => {
+    // Quiz: een keuze laat het goede antwoord zien.
+    const optie = e.target.closest('.w-optie');
+    if (optie) {
+      const vak = optie.closest('.w-quiz');
+      if (vak.classList.contains('klaar')) return;
+      const goed = optie.dataset.id === vak.dataset.winnaar;
+      vak.classList.add('klaar');
+      optie.classList.add('gekozen');
+      vak.querySelector(`[data-id="${vak.dataset.winnaar}"]`).classList.add('winnaar');
+      vak.nextElementSibling.textContent = goed ? 'Goed! Die bleef je het best bij.' : 'Bijna. Dit was je favoriet.';
+      return;
+    }
     if (e.target.closest('a, button')) return;
     toon(e.clientX < window.innerWidth / 3 ? nu - 1 : nu + 1);
   });
