@@ -2740,19 +2740,28 @@ async function toonProfiel() {
     </header>
     <section class="profiel">
       <div class="profiel-kop">
-        <label class="profiel-foto-kiezen" aria-label="Kies een profielfoto">
-          <span id="avatar">${avatarHtml('profiel-groot', profiel, foto, '?')}</span>
-          <input type="file" accept="image/*" id="p-foto" hidden />
-        </label>
+        <div class="avatar-vak">
+          <label class="profiel-foto-kiezen" aria-label="Kies een profielfoto">
+            <span id="avatar">${avatarHtml('profiel-groot', profiel, foto, '?')}</span>
+            <input type="file" accept="image/*" id="p-foto" hidden />
+          </label>
+          ${foto
+            ? `<button class="foto-bewerk" id="p-foto-bewerk" aria-label="Profielfoto wijzigen" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></button>`
+            : `<label class="foto-bewerk" for="p-foto" aria-label="Profielfoto toevoegen"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></label>`}
+        </div>
+        ${foto ? `<div class="foto-menu" id="foto-menu" hidden>
+          <label class="foto-menu-knop" for="p-foto">Andere foto</label>
+          <button class="foto-menu-knop" data-foto-weg>Weghalen</button>
+        </div>` : ''}
         <div>
           <h1 id="profiel-naam-kop">${veilig(profiel.naam || 'Mijn profiel')}</h1>
           <p class="zacht">${(() => {
             const n = boeken.filter((b) => b.status === 'Gelezen').length;
             return `${n === 1 ? '1 boek' : `${n} boeken`} gelezen · ${top.length} met vijf sterren`;
           })()}</p>
-          <div class="foto-knoppen">
+          <div class="foto-knoppen naam-nu">
             <label class="link-knop" for="p-foto">${foto ? 'Andere foto' : 'Foto toevoegen'}</label>
-            ${foto ? '<button class="link-knop zacht" id="p-foto-weg">Weghalen</button>' : ''}
+            ${foto ? '<button class="link-knop zacht" data-foto-weg>Weghalen</button>' : ''}
           </div>
         </div>
       </div>
@@ -2859,10 +2868,18 @@ async function toonProfiel() {
     melding('Profielfoto bewaard');
     toonProfiel();
   });
-  document.getElementById('p-foto-weg')?.addEventListener('click', async () => {
-    await bewaarProfielFoto(null);
-    await bewaar();
-    toonProfiel();
+  document.querySelectorAll('[data-foto-weg]').forEach((knop) =>
+    knop.addEventListener('click', async () => {
+      await bewaarProfielFoto(null);
+      await bewaar();
+      toonProfiel();
+    })
+  );
+  // Het potloodje bij de foto: toont of verbergt 'Andere foto' en 'Weghalen'.
+  document.getElementById('p-foto-bewerk')?.addEventListener('click', (e) => {
+    const menu = document.getElementById('foto-menu');
+    menu.hidden = !menu.hidden;
+    e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden));
   });
 
   // Leesdoel instellen, wijzigen of weghalen.
