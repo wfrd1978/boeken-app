@@ -9,6 +9,18 @@ const SLEUTEL = 'watIsNieuwGezien';
 // De schermen. 'beeld' is een kleine nagebouwde schets van het onderdeel (geen echte gegevens).
 export const SCHERMEN = [
   {
+    label: 'Nieuw ontwerp',
+    titel: 'Boeken heet nu Uitgelezen',
+    tekst: 'Een nieuwe naam en een eigen gezicht: stoere koppen, covers als echte boeken en een gouden legger bij wat je nu leest. Het nieuws heeft beeld, je laatst gelezen boeken heten <b>Net uit</b> en terug gaat met een groot rond knopje linksboven.',
+    waar: 'Overal in de app',
+    beeld: `
+      <div class="wn-schets wn-merk">
+        <strong><span>Uit</span>gelezen</strong>
+        <small>Boek uit, het verhaal blijft.</small>
+      </div>`,
+    kleur: ['#1d5a43', '#0b2219'],
+  },
+  {
     label: 'Actueel',
     titel: 'Een rustige nieuwe start',
     tekst: 'Onderin staan nu <b>Actueel</b>, <b>Boeken</b> en <b>Toevoegen</b>. Op Actueel zie je wat je nu leest, het nieuws en tips. Al je boeken, met zoeken bovenaan, staan bij Boeken.',

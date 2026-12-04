@@ -1271,17 +1271,8 @@ function pasHeldTitels() {
 // De payoff van Uitgelezen (nieuw ontwerp).
 const PAYOFF = 'Boek uit, het verhaal blijft.';
 
-// Proef met het nieuwe ontwerp: alleen op deze telefoon, aan en uit in Instellingen.
+// Het ontwerp 'Uitgelezen' staat altijd aan (de klasse 'proef' op <html> zet public/thema.js).
 const proefAan = () => document.documentElement.classList.contains('proef');
-function zetProef(aan) {
-  document.documentElement.classList.toggle('proef', aan);
-  try {
-    if (aan) localStorage.setItem('proefOntwerp', 'aan');
-    else localStorage.removeItem('proefOntwerp');
-  } catch {
-    // Geen opslag: dan alleen voor nu.
-  }
-}
 let actueelInrichtenOpen = false;
 
 function startHtml(boeken) {
@@ -1733,12 +1724,6 @@ async function toonInstellingen() {
       </details>
     </section>
 
-    <section class="blok proef-blok">
-      <div class="blok-kop"><h2>Nieuw ontwerp</h2><span class="zacht">Proef</span></div>
-      <p class="zacht klein">Probeer het nieuwe ontwerp 'Uitgelezen' uit, met je eigen boeken. Alleen op deze telefoon; zet het uit om terug te gaan.</p>
-      <button class="tweede-knop" id="proef-knop" aria-pressed="${proefAan()}">${proefAan() ? 'Terug naar het huidige ontwerp' : 'Nieuw ontwerp uitproberen'}</button>
-    </section>
-
     ${overDezeAppHtml()}
 
     <p class="versie">Versie van ${__VERSIE__}</p>
@@ -1747,11 +1732,6 @@ async function toonInstellingen() {
   // Het deelmenu van de iPhone opent alleen direct na een tik. Daarom maakt de app de backup
   // al klaar zodra dit scherm opent; dan is één tik genoeg. Is hij nog niet klaar, dan eerst
   // klaarmaken en daarna nog een tik.
-  document.getElementById('proef-knop')?.addEventListener('click', () => {
-    zetProef(!proefAan());
-    melding(proefAan() ? 'Nieuw ontwerp staat aan' : 'Terug naar het huidige ontwerp');
-    toonInstellingen();
-  });
   const maakKnop = document.getElementById('backup-maken');
   let bestand = null;
   // Wat op dit scherm kan veranderen en in de backup gaat (weergave en andere keuzes) staat in
@@ -4167,7 +4147,7 @@ async function wrappedOpenen() {
 }
 // Wat is nieuw terugzien via Instellingen › Over deze app.
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#wat-is-nieuw')) toonWatIsNieuw(localStorage, { app: 'de boeken-app' });
+  if (e.target.closest('#wat-is-nieuw')) toonWatIsNieuw(localStorage, { app: 'Uitgelezen' });
 });
 // Ook als de app de hele nacht openstond en je hem op 31 december weer voor je haalt.
 document.addEventListener('visibilitychange', () => {
@@ -4236,7 +4216,7 @@ wrappedOpenen()
     if (open || !moetWatIsNieuwTonen(localStorage)) return;
     setTimeout(async () => {
       if (!['', '#/'].includes(location.hash) || document.querySelector('.wn-laag')) return;
-      if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'de boeken-app' });
+      if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'Uitgelezen' });
     }, 1200);
   });
 

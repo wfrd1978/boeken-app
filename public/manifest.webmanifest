@@ -1,6 +1,6 @@
 {
-  "name": "Boeken",
-  "short_name": "Boeken",
+  "name": "Uitgelezen",
+  "short_name": "Uitgelezen",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

@@ -1234,3 +1234,9 @@ html.wn-open, html.wn-open body { overflow: hidden; }
   font: inherit; font-size: 0.9rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer;
   border: 0; background: rgb(255 255 255 / 0.16); color: #fff;
 }
+
+/* Wat is nieuw: schets van de naam Uitgelezen */
+.wn-merk { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.wn-merk strong { font-family: 'Archivo', var(--schreef); font-weight: 900; font-stretch: 72%; text-transform: uppercase; font-size: 2.6rem; line-height: 1; letter-spacing: -0.005em; }
+.wn-merk strong span { color: #8cc7b2; }
+.wn-merk small { font-size: 0.95rem; opacity: 0.85; }
