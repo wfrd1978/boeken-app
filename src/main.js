@@ -1541,8 +1541,9 @@ function weergave() {
 function overDezeAppHtml() {
   return `
     <section class="blok over-app">
-      <h2>Over deze app</h2>
-      <button class="link-knop blok-link" id="wat-is-nieuw">Wat is nieuw ›</button>
+      <details class="inklap">
+      <summary><h2>Over deze app</h2></summary>
+      <button class="link-knop blok-link" id="wat-is-nieuw">Wat is nieuw</button>
       <details>
         <summary>Waar staan mijn gegevens?</summary>
         <p>Alles wat je invult staat alleen op deze telefoon, in de app op je beginscherm: je boeken, covers, sterren, recensies, je profiel en je foto. Er is geen account en geen server. Niemand anders kan erbij, ook Claude niet.</p>
@@ -1581,6 +1582,7 @@ function overDezeAppHtml() {
       <details>
         <summary>Waarom is het zo gebouwd?</summary>
         <p>De app is een webapp op je beginscherm: geen App Store en geen kosten. Hij werkt ook zonder internet. Je gegevens blijven van jou, en de app gebruikt alleen gratis bronnen.</p>
+      </details>
       </details>
     </section>`;
 }
