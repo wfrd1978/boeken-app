@@ -1020,7 +1020,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-wrapped strong { font-family: var(--schreef); font-size: 4.5rem; line-height: 1; letter-spacing: -0.04em; }
 @media (prefers-reduced-motion: reduce) { .wn-laag, .wn-venster, .wn-opgetild { animation: none; } }
 .vertaald { font-size: 0.75rem; margin: 4px 0 0; }
-.gc-titel, .sterren-rechts { display: none; }
+.gc-titel, .sterren-rechts, .payoff-blok { display: none; }
 
 /* ===== Proef: nieuw ontwerp 'Uitgelezen' (richting A, Zaterdagkrant) — alleen met html.proef ===== */
 @font-face {
@@ -1153,3 +1153,9 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 }
 .proef .analyse-maanden a::after { content: ' ›'; color: var(--accent); }
 .proef .staaf-aantal .zacht { margin-left: 6px; font-weight: 600; font-stretch: 100%; font-family: var(--schreefloos); font-size: 0.85rem; }
+
+/* Payoff onder de naam, in Over deze app. */
+.proef .payoff-blok { display: block; margin: 4px 0 14px; }
+.proef .payoff-naam { margin: 0; font-family: var(--schreef); font-stretch: 72%; font-weight: 900; text-transform: uppercase; font-size: 2rem; line-height: 1; color: var(--tekst); }
+.proef .payoff { margin: 4px 0 0; font-size: 1.05rem; color: var(--zacht); }
+.proef .payoff .kg { font-weight: 700; }

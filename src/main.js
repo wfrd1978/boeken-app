@@ -773,7 +773,7 @@ function toonDeelkaart(boek, recensie) {
   laag.addEventListener('click', (e) => e.target === laag && sluit());
 
   let bestand = null;
-  maakDeelkaart(boek, recensie, document.querySelector('#cover-vak img'))
+  maakDeelkaart(boek, recensie, document.querySelector('#cover-vak img'), proefAan() ? `Uitgelezen · ${PAYOFF}` : '')
     .then((blob) => {
       if (!laag.isConnected) return;
       const naam = `${(boek.titel || 'boek').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'boek'}.jpg`;
@@ -1268,6 +1268,9 @@ function pasHeldTitels() {
   document.fonts?.ready.then(pas);
 }
 
+// De payoff van Uitgelezen (nieuw ontwerp).
+const PAYOFF = 'Boek uit, het verhaal blijft.';
+
 // Proef met het nieuwe ontwerp: alleen op deze telefoon, aan en uit in Instellingen.
 const proefAan = () => document.documentElement.classList.contains('proef');
 function zetProef(aan) {
@@ -1600,6 +1603,7 @@ function overDezeAppHtml() {
     <section class="blok over-app">
       <details class="inklap">
       <summary><h2>Over deze app</h2></summary>
+      <div class="payoff-blok"><p class="payoff-naam"><span class="kg">Uit</span>gelezen</p><p class="payoff">Boek <span class="kg">uit</span>, het verhaal blijft.</p></div>
       <button class="link-knop blok-link" id="wat-is-nieuw">Wat is nieuw</button>
       <details>
         <summary>Waar staan mijn gegevens?</summary>

@@ -70,7 +70,7 @@ function kleurVan(cover) {
   }
 }
 
-function teken(boek, recensie, cover, letter) {
+function teken(boek, recensie, cover, letter, payoff = '') {
   const c = document.createElement('canvas');
   c.width = BREED;
   c.height = HOOG;
@@ -153,7 +153,7 @@ function teken(boek, recensie, cover, letter) {
     ctx.font = `italic 400 38px ${letters}`;
     ctx.globalAlpha = 0.92;
     for (const r of regels(ctx, `“${zin}”`, BREED - 200, 3)) {
-      if (y > HOOG - 110) break;
+      if (y > HOOG - (payoff ? 160 : 110)) break;
       ctx.fillText(r, BREED / 2, y);
       y += 52;
     }
@@ -165,7 +165,15 @@ function teken(boek, recensie, cover, letter) {
   if (voet) {
     ctx.globalAlpha = 0.65;
     ctx.font = `600 30px ${letters}`;
-    ctx.fillText(voet, BREED / 2, HOOG - 56);
+    ctx.fillText(voet, BREED / 2, HOOG - (payoff ? 104 : 56));
+    ctx.globalAlpha = 1;
+  }
+
+  // Nieuw ontwerp: naam en payoff, klein onderaan.
+  if (payoff) {
+    ctx.globalAlpha = 0.55;
+    ctx.font = `600 26px ${letters}`;
+    ctx.fillText(payoff, BREED / 2, HOOG - 48);
     ctx.globalAlpha = 1;
   }
   return c;
@@ -182,11 +190,12 @@ const naarBlob = (c) =>
 
 // Maakt de kaart als jpg. `cover` is het plaatje dat op de boekpagina staat (of niets).
 // Een cover van een andere website mag soms niet in een afbeelding: dan de beginletter.
-export async function maakDeelkaart(boek, recensie, cover) {
+// `payoff`: een regeltje onderaan (alleen in het nieuwe ontwerp), anders niets.
+export async function maakDeelkaart(boek, recensie, cover, payoff = '') {
   const bruikbaar = cover?.tagName === 'IMG' && cover.naturalWidth > 0 ? cover : null;
   try {
-    return await naarBlob(teken(boek, recensie, bruikbaar, bruikbaar ? null : 'letter'));
+    return await naarBlob(teken(boek, recensie, bruikbaar, bruikbaar ? null : 'letter', payoff));
   } catch {
-    return naarBlob(teken(boek, recensie, null, 'letter'));
+    return naarBlob(teken(boek, recensie, null, 'letter', payoff));
   }
 }
