@@ -904,10 +904,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .w-knop.w-licht { background: rgb(255 255 255 / 0.16); color: #fff; }
 
 /* --- Actueel (startpagina) en de pagina Boeken --- */
-.start-titel { margin: 18px 0 16px; }
-.start-titel h2 { margin: 0; font-family: var(--schreef); font-size: 2rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
-.start-titel p { margin: 4px 0 0; color: var(--zacht); font-size: 0.9rem; }
-.start-titel p::first-letter { text-transform: uppercase; }
 .rij-kop.eerste-kop { border-top: 0; padding-top: 4px; }
 .rij-kop > .zacht { font-size: 0.85rem; }
 .boeken-kop { margin-bottom: 12px; }
@@ -926,7 +922,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tip-held .status { font-size: 0.72rem; }
 
 /* --- Rustiger Actueel: één donker blok (wat je nu leest), de rest licht en compact --- */
-.start-titel { margin: 20px 0 18px; }
 .start .rij, .start .nieuws, #tips-rij:not([hidden]) { margin-top: 34px; }
 .start .nieuws { margin-bottom: 0; }
 
@@ -993,3 +988,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tip-held .held-tekst strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tip-held .held-tekst > span:not(.status):not(.tip-held-reden) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tip-held-reden { -webkit-line-clamp: 2; }
+.start { padding-top: 16px; }
