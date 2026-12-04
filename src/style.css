@@ -1121,7 +1121,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
 }
 .proef .profiel-groot { width: 88px; height: 88px; font-size: 2.4rem; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9), 0 10px 24px -8px rgb(0 0 0 / 0.5); }
-.proef .profiel-groot:not(.met-foto) { background: rgb(255 255 255 / 0.14); color: #fff; }
+.proef .profiel-kop .profiel-groot:not(.met-foto) { background: rgb(255 255 255 / 0.14); color: #fff; }
 .proef .profiel-kop h1 { color: #fff; font-size: 2.3rem; line-height: 0.95; overflow-wrap: anywhere; }
 .proef .profiel-kop p.zacht { color: rgb(255 255 255 / 0.78); margin-top: 6px; }
 .proef .profiel-kop .link-knop { color: var(--goud); }
