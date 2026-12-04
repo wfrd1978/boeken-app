@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { maakInrichten, ACTUEEL_BLOKKEN } from '../src/inrichten.js';
+import { moetWatIsNieuwTonen, markeerWatIsNieuw, UITGAVE } from '../src/watisnieuw.js';
+
+const geheugen = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+};
+
+describe('Actueel inrichten', () => {
+  it('geeft zonder keuze de vaste volgorde, alles aan', () => {
+    const i = maakInrichten(geheugen());
+    expect(i.indeling().map((b) => b.id)).toEqual(ACTUEEL_BLOKKEN.map((b) => b.id));
+    expect(i.indeling().every((b) => b.aan)).toBe(true);
+    expect(i.ingericht()).toBe(false);
+  });
+  it('bewaart volgorde en aan/uit, en zet nieuwe blokken achteraan', () => {
+    const o = geheugen();
+    const i = maakInrichten(o);
+    o.setItem('actueelBlokken', JSON.stringify([{ id: 'tips', aan: true }, { id: 'nu', aan: false }, { id: 'onbekend', aan: true }]));
+    const ids = i.indeling().map((b) => b.id);
+    expect(ids.slice(0, 2)).toEqual(['tips', 'nu']);
+    expect(ids).not.toContain('onbekend');
+    expect(ids).toHaveLength(ACTUEEL_BLOKKEN.length);
+    expect(i.indeling().find((b) => b.id === 'nu').aan).toBe(false);
+  });
+  it('kan terug naar de vaste indeling, en overleeft kapotte opslag', () => {
+    const o = geheugen();
+    const i = maakInrichten(o);
+    o.setItem('actueelBlokken', '{kapot');
+    expect(i.indeling()).toHaveLength(ACTUEEL_BLOKKEN.length);
+    i.bewaar(i.indeling().reverse());
+    expect(i.ingericht()).toBe(true);
+    i.standaard();
+    expect(i.ingericht()).toBe(false);
+  });
+});
+
+describe('Wat is nieuw', () => {
+  it('toont een ronde één keer', () => {
+    const o = geheugen();
+    expect(moetWatIsNieuwTonen(o)).toBe(true);
+    markeerWatIsNieuw(o);
+    expect(o.getItem('watIsNieuwGezien')).toBe(UITGAVE);
+    expect(moetWatIsNieuwTonen(o)).toBe(false);
+  });
+});

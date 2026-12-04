@@ -1,4 +1,6 @@
 import { maakDeelkaart } from './deelkaart.js';
+import { moetWatIsNieuwTonen, toonWatIsNieuw } from './watisnieuw.js';
+import { maakInrichten, inrichtenHtml, koppelInrichten } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
 import './style.css';
@@ -1222,6 +1224,9 @@ async function toonKoboCheck() {
   });
 }
 
+const INRICHTEN = maakInrichten(localStorage);
+let actueelInrichtenOpen = false;
+
 function startHtml(boeken) {
   const nu = boeken.filter((b) => b.status === 'Bezig');
   const gelezen = boeken
@@ -1232,14 +1237,10 @@ function startHtml(boeken) {
     .filter((b) => b.status === 'Wil ik lezen')
     .sort((a, b) => b.toegevoegdOp.localeCompare(a.toegevoegdOp))
     .slice(0, 12);
-  return `
-    <section class="start">
-      ${inSafari() ? safariHtml() : ''}
-      ${moetHerinneren() ? herinneringHtml() : ''}
-      ${jaarKaartHtml(boeken)}
-      ${analyseKaartHtml(boeken)}
-      ${koboSeintjeHtml(boeken)}
-      <div class="rij-kop eerste-kop"><h2>Nu aan het lezen</h2>${nu.length > 1 ? `<span class="zacht">${nu.length} boeken</span>` : ''}</div>
+  // De blokken van Actueel; de volgorde en wat aan staat kies je zelf (Actueel inrichten).
+  const blokken = {
+    nu: (eerste) => `
+      <div class="rij-kop${eerste ? ' eerste-kop' : ' kop-ruimte'}"><h2>Nu aan het lezen</h2>${nu.length > 1 ? `<span class="zacht">${nu.length} boeken</span>` : ''}</div>
       ${
         nu.length
           ? `<div class="helden${nu.length > 1 ? ' meer' : ''}">${nu.map(heldHtml).join('')}</div>`
@@ -1249,11 +1250,34 @@ function startHtml(boeken) {
                  <span>Open een boek en kies <b>Aan het lezen</b>, dan staat het hier.</span>
                </div>
              </div>`
-      }
-      <section class="nieuws" id="nieuws-rij" hidden></section>
-      ${rijHtml('Onlangs gelezen', gelezen, 'Gelezen')}
-      <section class="rij" id="tips-rij" hidden></section>
-      ${rijHtml('Wil ik lezen', wil, 'Wil ik lezen')}
+      }`,
+    nieuws: () => '<section class="nieuws" id="nieuws-rij" hidden></section>',
+    gelezen: () => rijHtml('Onlangs gelezen', gelezen, 'Gelezen'),
+    tips: () => '<section class="rij" id="tips-rij" hidden></section>',
+    wil: () => rijHtml('Wil ik lezen', wil, 'Wil ik lezen'),
+  };
+  return `
+    <section class="start">
+      ${inSafari() ? safariHtml() : ''}
+      ${moetHerinneren() ? herinneringHtml() : ''}
+      ${jaarKaartHtml(boeken)}
+      ${analyseKaartHtml(boeken)}
+      ${koboSeintjeHtml(boeken)}
+      ${INRICHTEN.indeling()
+        .filter((b) => b.aan)
+        .map((b, i) => blokken[b.id]?.(i === 0) ?? '')
+        .join('')}
+      <div class="inrichten-onder">
+        <button class="link-knop stil-link" id="inrichten-knop" aria-expanded="${actueelInrichtenOpen}">${actueelInrichtenOpen ? 'Klaar met inrichten' : 'Actueel inrichten ›'}</button>
+        ${
+          actueelInrichtenOpen
+            ? `<div class="inrichten-vak" id="inrichten">
+                 <p class="zacht klein">Zet blokken aan of uit. Houd ⠿ vast en sleep een blok naar zijn plek.</p>
+                 ${inrichtenHtml(INRICHTEN.indeling(), veilig)}
+               </div>`
+            : ''
+        }
+      </div>
     </section>`;
 }
 
@@ -1303,6 +1327,21 @@ async function toonLijst(pagina = 'start') {
     document.querySelector('.herinnering').remove();
   });
 
+    document.getElementById('inrichten-knop')?.addEventListener('click', () => {
+      actueelInrichtenOpen = !actueelInrichtenOpen;
+      const y = window.scrollY;
+      herteken().then(() => window.scrollTo(0, y));
+    });
+    const inrichtVak = document.getElementById('inrichten');
+    if (inrichtVak) {
+      koppelInrichten(inrichtVak, INRICHTEN, (focus) => {
+        const y = window.scrollY;
+        herteken().then(() => {
+          window.scrollTo(0, y);
+          if (focus) document.querySelector(`#inrichten ${focus}`)?.focus();
+        });
+      });
+    }
     document.querySelectorAll('[data-achtergrond]').forEach((el) => {
       el.style.backgroundImage = `url(${JSON.stringify(el.dataset.achtergrond)})`;
     });
@@ -1503,6 +1542,7 @@ function overDezeAppHtml() {
   return `
     <section class="blok over-app">
       <h2>Over deze app</h2>
+      <button class="link-knop blok-link" id="wat-is-nieuw">Wat is nieuw ›</button>
       <details>
         <summary>Waar staan mijn gegevens?</summary>
         <p>Alles wat je invult staat alleen op deze telefoon, in de app op je beginscherm: je boeken, covers, sterren, recensies, je profiel en je foto. Er is geen account en geen server. Niemand anders kan erbij, ook Claude niet.</p>
@@ -3946,11 +3986,24 @@ async function wrappedOpenen() {
   location.hash = `#/wrapped/${jaar}`;
   return true;
 }
+// Wat is nieuw terugzien via Instellingen › Over deze app.
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#wat-is-nieuw')) toonWatIsNieuw(localStorage, { app: 'de boeken-app' });
+});
 // Ook als de app de hele nacht openstond en je hem op 31 december weer voor je haalt.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
 wrappedOpenen()
   .catch(() => false)
-  .then((open) => open || route());
+  .then((open) => {
+    if (!open) route();
+    // Wat is nieuw: één keer per ronde, alleen voor wie al boeken heeft, alleen op Actueel,
+    // en niet als Boeken Wrapped net vanzelf openging.
+    if (open || !moetWatIsNieuwTonen(localStorage)) return;
+    setTimeout(async () => {
+      if (!['', '#/'].includes(location.hash) || document.querySelector('.wn-laag')) return;
+      if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'de boeken-app' });
+    }, 1200);
+  });
 

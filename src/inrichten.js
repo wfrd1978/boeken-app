@@ -1,0 +1,150 @@
+// Actueel inrichten: welke blokken je op Actueel ziet, en in welke volgorde.
+// Overgenomen uit de Kijkwijzer. Bewaard op de telefoon (en in de backup) als
+// JSON-tekst [{ id, aan }]. Niets ingericht: de vaste volgorde.
+// De tegels bovenaan (Wrapped, leesmaand, backup) staan er altijd en schuiven niet mee.
+
+export const ACTUEEL_BLOKKEN = [
+  { id: 'nu', naam: 'Nu aan het lezen', uitleg: 'Het boek dat je nu leest' },
+  { id: 'nieuws', naam: 'Boekennieuws', uitleg: 'Elke ochtend vers nieuws' },
+  { id: 'gelezen', naam: 'Onlangs gelezen', uitleg: 'Je laatst gelezen boeken' },
+  { id: 'tips', naam: 'Tips voor jou', uitleg: 'Elke keer een andere greep' },
+  { id: 'wil', naam: 'Wil ik lezen', uitleg: 'Wat er nog op je wacht' },
+];
+const SLEUTEL = 'actueelBlokken';
+
+// opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
+export function maakInrichten(opslag) {
+  const lees = () => {
+    try {
+      const d = JSON.parse(opslag.getItem(SLEUTEL) || 'null');
+      return Array.isArray(d) ? d.filter((x) => ACTUEEL_BLOKKEN.some((b) => b.id === x?.id)) : null;
+    } catch {
+      return null;
+    }
+  };
+  // Alle blokken in jouw volgorde, met aan of uit. Nieuwe blokken komen achteraan, aan.
+  const indeling = () => {
+    const bewaard = lees();
+    const ids = [...(bewaard ?? []).map((x) => x.id), ...ACTUEEL_BLOKKEN.map((b) => b.id).filter((id) => !bewaard?.some((x) => x.id === id))];
+    return ids.map((id) => ({ ...ACTUEEL_BLOKKEN.find((b) => b.id === id), aan: bewaard?.find((x) => x.id === id)?.aan !== false }));
+  };
+  const bewaar = (lijst) => {
+    try {
+      opslag.setItem(SLEUTEL, JSON.stringify(lijst.map((b) => ({ id: b.id, aan: b.aan }))));
+    } catch {
+      // Geen opslag: dan blijft het zoals het was.
+    }
+  };
+  const standaard = () => {
+    try {
+      opslag.removeItem(SLEUTEL);
+    } catch {
+      // niets
+    }
+  };
+  const ingericht = () => lees() !== null;
+  return { indeling, bewaar, standaard, ingericht };
+}
+
+export function inrichtenHtml(indeling, veilig) {
+  return `<ul class="inrichten-lijst">${indeling
+    .map(
+      (b) => `
+    <li class="${b.aan ? '' : 'is-uit'}" data-blok="${b.id}">
+      <button class="inrichten-aan" data-zet="${b.id}" role="switch" aria-checked="${b.aan}" aria-label="${veilig(b.naam)} ${b.aan ? 'uitzetten' : 'aanzetten'}"><span></span></button>
+      <span class="inrichten-wat"><strong>${veilig(b.naam)}</strong><small>${veilig(b.uitleg)}</small></span>
+      <button class="inrichten-greep" data-greep="${b.id}" aria-label="${veilig(b.naam)} verschuiven: houd vast en sleep, of gebruik de pijltoetsen"><span aria-hidden="true">⠿</span></button>
+    </li>`
+    )
+    .join('')}</ul>
+    <button class="link-knop inrichten-terug" data-standaard>Terug naar de vaste indeling</button>`;
+}
+
+// Aan/uit en schuiven; na elke wijziging bewaren en (via naWijziging) opnieuw tekenen.
+// Schuiven met je vinger: houd het greepje (⠿) vast en sleep het blok naar zijn nieuwe plek.
+export function koppelInrichten(vak, inrichten, naWijziging) {
+  const volgordeInBeeld = () => [...vak.querySelectorAll('.inrichten-lijst li')].map((li) => li.dataset.blok);
+  const bewaarVolgorde = (ids) => {
+    const alle = inrichten.indeling();
+    inrichten.bewaar(ids.map((id) => alle.find((b) => b.id === id)).filter(Boolean));
+  };
+
+  vak.addEventListener('click', (e) => {
+    if (e.target.closest('[data-standaard]')) {
+      inrichten.standaard();
+      naWijziging();
+      return;
+    }
+    const zet = e.target.closest('[data-zet]');
+    if (!zet) return;
+    const alle = inrichten.indeling();
+    const b = alle.find((x) => x.id === zet.dataset.zet);
+    b.aan = !b.aan;
+    inrichten.bewaar(alle);
+    naWijziging(`[data-zet="${b.id}"]`);
+  });
+
+  // Met het toetsenbord (of een schermlezer): pijl omhoog of omlaag op het greepje.
+  vak.addEventListener('keydown', (e) => {
+    const greep = e.target.closest('[data-greep]');
+    if (!greep || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const ids = volgordeInBeeld();
+    const i = ids.indexOf(greep.dataset.greep);
+    const j = i + (e.key === 'ArrowUp' ? -1 : 1);
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    bewaarVolgorde(ids);
+    naWijziging(`[data-greep="${greep.dataset.greep}"]`);
+  });
+
+  // Slepen met de vinger (of muis).
+  let sleep = null;
+  vak.addEventListener('pointerdown', (e) => {
+    const greep = e.target.closest('[data-greep]');
+    if (!greep || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    const li = greep.closest('li');
+    const lijst = li.parentElement;
+    greep.setPointerCapture(e.pointerId);
+    sleep = { li, lijst, greep, start: e.clientY, top0: li.getBoundingClientRect().top, voor: volgordeInBeeld().join() };
+    li.classList.add('sleept');
+    lijst.classList.add('bij-slepen');
+  });
+  vak.addEventListener('pointermove', (e) => {
+    if (!sleep) return;
+    const { li, lijst } = sleep;
+    // Het blok volgt de vinger; schuift het voorbij het midden van een buur, dan wisselen ze.
+    const y = e.clientY;
+    for (const ander of lijst.children) {
+      if (ander === li) continue;
+      const r = ander.getBoundingClientRect();
+      const midden = r.top + r.height / 2;
+      const voorLi = li.compareDocumentPosition(ander) & Node.DOCUMENT_POSITION_PRECEDING;
+      if (voorLi && y < midden) {
+        lijst.insertBefore(li, ander);
+        break;
+      }
+      if (!voorLi && y > midden) {
+        lijst.insertBefore(li, ander.nextSibling);
+        break;
+      }
+    }
+    const nu = li.getBoundingClientRect().top - (parseFloat(li.style.transform.replace(/[^-\d.]/g, '')) || 0);
+    li.style.transform = `translateY(${y - sleep.start - (nu - sleep.top0)}px)`;
+  });
+  const stopSlepen = () => {
+    if (!sleep) return;
+    const { li, lijst, greep, voor } = sleep;
+    sleep = null;
+    li.style.transform = '';
+    li.classList.remove('sleept');
+    lijst.classList.remove('bij-slepen');
+    const na = volgordeInBeeld();
+    if (na.join() === voor) return;
+    bewaarVolgorde(na);
+    naWijziging(`[data-greep="${greep.dataset.greep}"]`);
+  };
+  vak.addEventListener('pointerup', stopSlepen);
+  vak.addEventListener('pointercancel', stopSlepen);
+}
