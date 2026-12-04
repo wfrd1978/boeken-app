@@ -1332,7 +1332,6 @@ async function toonLijst(pagina = 'start') {
       </a>
       <div class="kop-naam">
         <h1><span class="naam-nu">Boeken</span><span class="naam-proef">Uitgelezen</span></h1>
-        <p class="dagregel">${veilig(new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
       </div>
       <a class="profiel-icoon${foto ? ' met-foto' : ''}" href="#/profiel" aria-label="Mijn profiel">${
         foto
