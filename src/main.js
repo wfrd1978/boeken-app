@@ -2934,7 +2934,7 @@ async function tipCover(tip) {
   if (veiligeUrl(tip.coverUrl)) return veiligeUrl(tip.coverUrl);
   const cache = tipCoverCache();
   const bewaard = cache[tip.id];
-  if (typeof bewaard === 'string' && bewaard) return bewaard;
+  if (typeof bewaard === 'string' && veiligeUrl(bewaard)) return veiligeUrl(bewaard);
   if (bewaard?.mislukt && Date.now() - bewaard.mislukt < TIP_COVER_OPNIEUW) return '';
   const { coverUrl } = await zoekCover(tip, { opTitel: true });
   cache[tip.id] = coverUrl || { mislukt: Date.now() };
@@ -3274,7 +3274,7 @@ async function toonCoverKeuze(boek, bewaar, klaar) {
     return;
   }
   vak.innerHTML = `<div class="keuze-raster">${urls
-    .map((u, i) => `<button class="keuze-cover" data-i="${i}"><img src="${veilig(u)}" alt="" loading="lazy" data-bij-fout="weg" /></button>`)
+    .map((u, i) => `<button class="keuze-cover" data-i="${i}"><img src="${veilig(veiligeUrl(u))}" alt="" loading="lazy" data-bij-fout="weg" /></button>`)
     .join('')}</div>`;
   vak.addEventListener('click', async (e) => {
     const knop = e.target.closest('.keuze-cover');

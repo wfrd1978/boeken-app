@@ -66,6 +66,7 @@ function leesStatus(waarde) {
 }
 
 export async function leesExcel(bestand) {
+  if (bestand.size > 10 * 1024 * 1024) throw new Error('Dit Excel-bestand is te groot (meer dan 10 MB).');
   // SheetJS pas laden als het nodig is, zodat de app zelf snel blijft.
   let XLSX;
   try {

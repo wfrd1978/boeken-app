@@ -24,7 +24,11 @@ async function tekstNaarBlob(dataUrl) {
   // Een beschadigd plaatje wordt 'geen cover', zodat de rest van de backup gewoon terugkomt.
   try {
     const [kop, gegevens = ''] = dataUrl.split(',');
-    const type = kop.match(/^data:([^;,]+)/)?.[1] ?? 'image/jpeg';
+    const opgegeven = kop.match(/^data:([^;,]+)/)?.[1] ?? 'image/jpeg';
+    // Een SVG kan code bevatten: die nooit terugzetten. Andere soorten worden gewoon een foto,
+    // zodat covers uit oudere backups (soms zonder nette soort) niet verloren gaan.
+    if (/svg|xml|html|javascript/i.test(opgegeven)) return null;
+    const type = /^image\/[\w.+-]+$/.test(opgegeven) ? opgegeven : 'image/jpeg';
     const bytes = /;base64$/.test(kop) ? atob(gegevens) : decodeURIComponent(gegevens);
     return new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], { type });
   } catch {
@@ -163,6 +167,8 @@ export function herinnerLater() {
 
 // Leest een backupbestand en controleert of het echt een backup van deze app is.
 export async function leesBackup(bestand) {
+  // Een backup met veel covers is groot, maar boven de 300 MB is het vrijwel zeker geen backup.
+  if (bestand.size > 300 * 1024 * 1024) throw new Error('Dit bestand is te groot voor een backup.');
   let inhoud;
   try {
     inhoud = JSON.parse(await bestand.text());
