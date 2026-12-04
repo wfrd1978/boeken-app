@@ -1000,3 +1000,22 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 .verhaal-tegel .tegel-tekst { padding-right: 40px; }
 .verhaal-tegel { padding-right: 56px; }
 .tegel-later { top: 0; right: 0; }
+
+/* Tips iets voller: meer kleur uit de cover, een zachte schaduw en een duidelijker label. */
+.tip-held { border: 0; box-shadow: 0 6px 20px rgb(0 0 0 / 0.08); }
+.tip-held .held-achtergrond { opacity: 0.5; filter: blur(30px) saturate(1.8); }
+.tip-held::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--vlak) 55%, transparent) 100%);
+}
+.tip-held .held-cover { width: 84px; height: 126px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.28); }
+.tip-held .held-tekst strong { font-size: 1.22rem; }
+.tip-held .held-tekst > span:not(.status) { opacity: 0.8; }
+.tip-held .status { font-weight: 800; letter-spacing: 0.06em; }
+/* Elke tip in de kleur van zijn genre: warm, maar niet zwaar. */
+.tip-held { background: color-mix(in srgb, var(--c) 16%, var(--vlak)); }
+.tip-held .held-achtergrond { opacity: 0.35; }
+.tip-held::before { background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--c) 10%, transparent) 100%); }
+.tip-held .status { color: var(--c) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-thema="licht"]) .tip-held .status { color: color-mix(in srgb, var(--c) 55%, #fff) !important; } }
+:root[data-thema="donker"] .tip-held .status { color: color-mix(in srgb, var(--c) 55%, #fff) !important; }

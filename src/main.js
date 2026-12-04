@@ -2965,7 +2965,7 @@ async function toonTipsRij(boeken, verversen = true) {
       ${tips
         .map(
           (t) => `
-        <button class="held tip-held" data-tip="${veilig(t.id)}">
+        <button class="held tip-held" data-tip="${veilig(t.id)}" style="--c:${CATEGORIE_KLEUR[t.categorie] ?? '#2a6b52'}">
           <div class="held-achtergrond" data-tip-achter="${veilig(t.id)}"></div>
           <div class="held-cover geen-cover" data-cover-voor="${veilig(t.id)}">${veilig(t.titel.charAt(0))}</div>
           <div class="held-tekst">
@@ -3847,6 +3847,7 @@ function zoekveldErbij() {
 
 // Waar '‹ terug' naartoe gaat: naar de pagina Boeken als je daarvandaan kwam, anders naar Actueel.
 let terugNaar = { href: '#/', naam: 'Actueel' };
+let bovenaan = null;
 
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
@@ -3866,7 +3867,14 @@ async function route({ naarBoven = false } = {}) {
     // Lukt bewaren niet, dan toch verder: anders blijft de app op dit scherm hangen.
     await bewaarNog().catch(() => melding('Je recensie kon niet worden bewaard.'));
   }
-  window.scrollTo(0, 0);
+  // Pas naar boven zodra het nieuwe scherm er staat; anders zie je eerst even de bovenkant
+  // van het vorige scherm (een flits van Actueel als je op Boeken tikt).
+  bovenaan?.disconnect();
+  bovenaan = new MutationObserver(() => {
+    bovenaan.disconnect();
+    window.scrollTo(0, 0);
+  });
+  bovenaan.observe(app, { childList: true });
   const boekId = location.hash.match(/^#\/boek\/(\d+)$/);
   const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken' }[location.hash] || 'lijst';
   document.querySelectorAll('.balk a').forEach((a) => a.classList.toggle('actief', a.dataset.plek === plek));
