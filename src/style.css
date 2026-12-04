@@ -1035,7 +1035,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 :root.proef[data-thema="donker"] { --inkt: #ece8df; }
 
 /* De kop: naam links, profiel en instellingen rechts. */
-.proef .woordmerk { text-align: left; padding: 14px 108px 6px 16px; margin: 0 -16px; border-bottom: 0; }
+.proef .woordmerk { text-align: left; padding: 10px 108px 4px 16px; margin: 0 -16px; border-bottom: 0; }
 .proef .woordmerk h1 { font-size: 2.3rem; font-weight: 900; text-transform: none; letter-spacing: -0.035em; line-height: 1; color: var(--inkt); }
 .proef .woordmerk h1::after { display: none; }
 .proef .profiel-icoon { left: auto; right: 62px; }
@@ -1043,7 +1043,9 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 
 /* Rubriekskoppen: zonder lijn of gouden streepje, met wat meer ruimte ertussen. */
 .proef .rij-kop, .proef #tips-rij .rij-kop { border-top: 0; padding-top: 0; }
-.proef .rij { margin-top: 34px; }
+.proef .rij, .proef #tips-rij:not([hidden]) { margin-top: 22px; }
+.proef .rij-kop { margin-bottom: 8px; }
+.proef .nieuws-bericht { padding: 9px 0; }
 .proef .rij-kop h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.015em; font-stretch: 90%; }
 .proef .rij-kop h2::before, .proef .stat-kop::before { display: none; }
 .proef .stat-kop, .proef .blok h2 { font-weight: 750; letter-spacing: -0.015em; font-stretch: 90%; }
@@ -1072,7 +1074,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .boek-kop h2, .proef .w-jaar, .proef .w-reuze, .proef .w-groot, .proef .wn-scherm h2 { font-stretch: 80%; }
 
 /* Stap 3: covers als objecten. Groter, scherpe hoeken, een echte schaduw. */
-.proef .rij-covers { gap: 14px; padding-bottom: 12px; }
+.proef .rij-covers { gap: 12px; padding-bottom: 6px; }
 .proef .rij-boek { flex-basis: 112px; gap: 7px; }
 .proef .rij-cover { width: 112px; height: 168px; border-radius: 1px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 16px -4px rgb(0 0 0 / 0.28); }
 .proef .rij-titel { font-size: 0.88rem; font-weight: 800; letter-spacing: -0.005em; }
@@ -1092,7 +1094,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .cover-groot.tc .gc-titel { font-size: 1.7rem; }
 
 /* Nu aan het lezen als voorpagina: grotere cover en titel. */
-.proef .held:not(.tip-held) { min-height: 270px; padding: 24px 20px; }
+.proef .held:not(.tip-held) { min-height: 0; padding: 18px 18px; }
 .proef .held:not(.tip-held) .held-cover { width: 140px; height: 210px; border-radius: 1px; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 30px -8px rgb(0 0 0 / 0.55); }
 .proef .held:not(.tip-held) .held-tekst strong {
   font-size: 1.7rem; line-height: 1; overflow-wrap: break-word; text-wrap: balance;
