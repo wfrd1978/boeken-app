@@ -4074,10 +4074,24 @@ document.addEventListener('click', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
+// Startscherm (nieuw ontwerp): blijft ruim een seconde na het openen staan en vervaagt dan.
+function startschermWeg() {
+  window.startschermWeg = true;
+  window.boekenThema?.toepassen();
+  const scherm = document.getElementById('startscherm');
+  if (!scherm) return;
+  if (!proefAan()) return scherm.remove();
+  setTimeout(() => {
+    scherm.classList.add('weg');
+    setTimeout(() => scherm.remove(), 400);
+  }, Math.max(0, 1300 - performance.now()));
+}
+
 wrappedOpenen()
   .catch(() => false)
   .then((open) => {
     if (!open) route();
+    startschermWeg();
     // Wat is nieuw: één keer per ronde, alleen voor wie al boeken heeft, alleen op Actueel,
     // en niet als Boeken Wrapped net vanzelf openging.
     if (open || !moetWatIsNieuwTonen(localStorage)) return;
