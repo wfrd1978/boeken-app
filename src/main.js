@@ -4077,24 +4077,62 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
 // Startscherm (nieuw ontwerp): licht, in de achtergrondkleur van de app, zodat de overgang vanaf
-// het lege scherm van iOS niet opvalt. Blijft ruim een seconde na het openen staan en vervaagt dan rustig (0,7 s),
-// terwijl logo en naam iets omhoog zweven.
+// het lege scherm van iOS niet opvalt. Na ruim een seconde schuift de naam UITGELEZEN naar zijn
+// plek bovenin Actueel, terwijl logo, payoff en achtergrond wegvallen: het startscherm wordt de app.
+// Met de Web Animations-functie van de browser (betrouwbaarder op de iPhone dan een CSS-overgang).
 function startschermWeg() {
   const scherm = document.getElementById('startscherm');
   if (!scherm) return;
-  if (!proefAan()) return scherm.remove();
+  if (!proefAan() || !scherm.animate) return scherm.remove();
   setTimeout(() => {
-    // Twee beeldjes wachten, zodat Actueel er al helemaal staat voordat het startscherm vervaagt.
-    requestAnimationFrame(() => requestAnimationFrame(() => scherm.classList.add('weg')));
-    setTimeout(() => scherm.remove(), 800);
+    scherm.style.pointerEvents = 'none';
+    const naam = scherm.querySelector('.st-naam');
+    const doel = document.querySelector('.woordmerk .naam-proef');
+    const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const zacht = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    const duur = 700;
+    const klaar = () => {
+      if (doel) doel.style.opacity = '';
+      scherm.remove();
+    };
+    // Beide namen meten als regel tekst (niet als blok), zodat ze precies op elkaar vallen.
+    const bereik = document.createRange();
+    bereik.selectNodeContents(naam);
+    const a = bereik.getBoundingClientRect();
+    const blok = naam.getBoundingClientRect();
+    const b = doel?.getBoundingClientRect();
+    if (rustig || !b?.height || !a.height) {
+      scherm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: zacht, fill: 'forwards' }).finished.then(klaar, klaar);
+      return;
+    }
+    // De echte kop blijft even onzichtbaar; de naam van het startscherm vliegt erheen en neemt zijn plek in.
+    doel.style.opacity = '0';
+    const schaal = parseFloat(getComputedStyle(doel).fontSize) / parseFloat(getComputedStyle(naam).fontSize);
+    naam.style.transformOrigin = `${a.left - blok.left}px ${a.top - blok.top}px`;
+    naam.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${schaal})` }], {
+      duration: duur,
+      easing: zacht,
+      fill: 'forwards',
+    });
+    for (const el of scherm.querySelectorAll('.st-logo, .st-payoff')) {
+      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 300, easing: zacht, fill: 'forwards' });
+    }
+    scherm
+      .animate([{ backgroundColor: getComputedStyle(scherm).backgroundColor }, { backgroundColor: 'transparent' }], {
+        duration: duur - 150,
+        delay: 150,
+        easing: zacht,
+        fill: 'forwards',
+      })
+      .finished.then(klaar, klaar);
   }, Math.max(0, 1300 - performance.now()));
 }
 
 wrappedOpenen()
   .catch(() => false)
   .then((open) => {
-    if (!open) route();
-    startschermWeg();
+    // Het startscherm gaat pas weg als Actueel er staat (dan weet het waar de kop is).
+    Promise.resolve(open ? null : route()).finally(startschermWeg);
     // Wat is nieuw: één keer per ronde, alleen voor wie al boeken heeft, alleen op Actueel,
     // en niet als Boeken Wrapped net vanzelf openging.
     if (open || !moetWatIsNieuwTonen(localStorage)) return;
