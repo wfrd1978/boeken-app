@@ -771,3 +771,52 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 #backup-blok { padding-bottom: 14px; }
 .boek-kop-onder { margin: -2px auto 8px; max-width: 30ch; font-size: 0.95rem; line-height: 1.35; opacity: 0.75; }
 .tot-nu { text-transform: none; }
+
+/* --- Boeken Wrapped: schermvullende kaarten, zonder bewegende overgangen --- */
+.wrapped-knop { margin: 4px 0 18px; }
+.wrapped {
+  position: fixed; inset: 0; z-index: 27; color: #fff; overflow: hidden;
+  -webkit-user-select: none; user-select: none; cursor: pointer;
+}
+.w-kaart {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 60px) 28px calc(env(safe-area-inset-bottom) + 40px);
+  overflow-y: auto;
+}
+.w-voortgang {
+  position: absolute; z-index: 2; left: 12px; right: 56px; top: calc(env(safe-area-inset-top) + 14px);
+  display: flex; gap: 4px;
+}
+.w-voortgang span { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.3); }
+.w-voortgang span.vol { background: #fff; }
+.w-sluit {
+  position: absolute; z-index: 2; right: 10px; top: calc(env(safe-area-inset-top) + 2px);
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  color: #fff; text-decoration: none; font-size: 2rem; line-height: 1;
+}
+.w-klein { margin: 0 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: 0.02em; opacity: 0.85; }
+.w-ruimte { margin-top: 36px; }
+.w-groot { margin: 0 0 8px; font-family: var(--schreef); font-size: 2.2rem; font-weight: 800; line-height: 1.15; }
+.w-reuze { margin: 0; font-family: var(--schreef); font-size: 6rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.w-type { font-size: 2.8rem; color: #f3cf6e; }
+.w-tekst { margin: 8px 0 0; font-size: 1.15rem; line-height: 1.45; opacity: 0.95; }
+.w-hint { margin-top: 40px; font-size: 0.9rem; opacity: 0.7; }
+.w-lijst { list-style: none; margin: 28px 0 0; padding: 0; }
+.w-lijst li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid rgb(255 255 255 / 0.25); }
+.w-staven { display: flex; align-items: flex-end; gap: 6px; height: 160px; margin-top: 32px; }
+.w-staven div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.w-staven span { width: 100%; border-radius: 3px 3px 0 0; background: rgb(255 255 255 / 0.45); }
+.w-staven span.top { background: #f3cf6e; }
+.w-staven small { font-size: 0.75rem; opacity: 0.8; }
+.w-covers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 6px; }
+.w-cover { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); background: rgb(255 255 255 / 0.15); }
+.w-cover.geen-cover { color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; }
+.w-beeld { margin: 10px 0 16px; }
+.w-beeld img { display: block; max-height: 52vh; max-width: 100%; margin: 0 auto; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+.w-knoppen { display: flex; gap: 10px; }
+.w-knop {
+  flex: 1; border: 0; border-radius: 999px; padding: 13px; font-size: 1rem; font-weight: 700; text-align: center;
+  background: #fff; color: #111; text-decoration: none;
+}
+.w-knop:disabled { opacity: 0.5; }
+.w-knop.w-licht { background: rgb(255 255 255 / 0.18); color: #fff; }
