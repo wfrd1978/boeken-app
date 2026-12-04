@@ -1248,6 +1248,26 @@ async function toonKoboCheck() {
 
 const INRICHTEN = maakInrichten(localStorage);
 
+// Nieuw ontwerp: de titel bij Nu aan het lezen wordt kleiner tot het langste woord heel past,
+// in plaats van dat een woord als RADIOJAAR halverwege wordt afgebroken.
+function pasHeldTitels() {
+  if (!proefAan()) return;
+  const pas = () =>
+    document.querySelectorAll('.held:not(.tip-held) .held-tekst strong').forEach((el) => {
+      el.style.fontSize = '';
+      el.style.overflowWrap = '';
+      if (!el.clientWidth) return;
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 1 && px > 18) {
+        px -= 1;
+        el.style.fontSize = `${px}px`;
+      }
+      if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = 'anywhere';
+    });
+  pas();
+  document.fonts?.ready.then(pas);
+}
+
 // Proef met het nieuwe ontwerp: alleen op deze telefoon, aan en uit in Instellingen.
 const proefAan = () => document.documentElement.classList.contains('proef');
 function zetProef(aan) {
@@ -1382,6 +1402,7 @@ async function toonLijst(pagina = 'start') {
       el.style.backgroundImage = `url(${JSON.stringify(el.dataset.achtergrond)})`;
     });
     document.querySelectorAll('.held').forEach((held) => kleurVlakNaarCover(held, held.querySelector('img.held-cover')));
+    pasHeldTitels();
     // 'Alles ›' bij een rij: naar die tab op de pagina Boeken.
     document.querySelector('.start')?.addEventListener('click', (e) => {
       const knop = e.target.closest('[data-naar-tab]');

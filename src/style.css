@@ -1097,7 +1097,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .held:not(.tip-held) { min-height: 0; padding: 18px 18px; }
 .proef .held:not(.tip-held) .held-cover { width: 140px; height: 210px; border-radius: 1px; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 30px -8px rgb(0 0 0 / 0.55); }
 .proef .held:not(.tip-held) .held-tekst strong {
-  font-size: 1.7rem; line-height: 1; overflow-wrap: break-word; text-wrap: balance;
+  font-size: 1.7rem; line-height: 1; overflow-wrap: normal; text-wrap: balance;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
 
