@@ -100,5 +100,6 @@ Volgorde en keuzes bepaalt de gebruiker; bij elk idee eerst kort de opties en ko
 - ~~**Zoekveld boven het toetsenbord**~~ — getest en klaar (28 nov): tik je in het zoekveld, dan komt het bovenaan het scherm te staan in plaats van achter het toetsenbord. Ook in de deelbare app.
 - ~~Engelse synopsis en schrijverstekst vertalen~~ — niet doen (29 nov), keuze van de gebruiker: als er geen Nederlandse tekst is, blijft de Engelse staan. Overwogen: gratis vertaaldienst (MyMemory), alleen Nederlands tonen, knop 'Vertaal met Claude'.
 - ~~**Boeken Wrapped**~~ — getest en klaar (4 dec): het leesjaar als schermvullende kaarten met covers, eigen recensiezinnen, lezerstype, Wil ik lezen-plank en deelafbeelding; opent vanzelf op 31 december (of daarna in januari); tegel op het startscherm in plaats van de gele melding. Ook in de deelbare app.
+- ~~**Startpagina Actueel en pagina Boeken**~~ — getest en klaar (4 dec): balk onderin Actueel / Boeken / Toevoegen (Zoek opgegaan in Boeken); Actueel met titel, kopje 'Nu aan het lezen' en tips als kaarten. Ook in de deelbare app.
 - **Kleinere ideeën**: 'Leen bij de bibliotheek'.
 - **Lp-app** (los project, later): aparte repository `lp-app` met een eigen sessie, gestart als kopie van de basis van deze app; bron MusicBrainz + Cover Art Archive (gratis, zonder sleutel). Herinnering staat op 5 december 2026.
