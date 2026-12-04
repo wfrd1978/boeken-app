@@ -190,15 +190,40 @@ function coverSrc(boek, links = coverLinks) {
   return veiligeUrl(boek.coverUrl);
 }
 
+// Kleuren voor een boek zonder plaatje (in het nieuwe ontwerp een nette titelcover).
+const TITELCOVER_KLEUREN = ['#0f3d2e', '#5b1f2a', '#1f2f4f', '#6b4a12', '#2f3a34', '#4a2a55'];
+function titelCoverKleur(titel) {
+  let h = 0;
+  for (const t of String(titel)) h = (h * 31 + t.codePointAt(0)) >>> 0;
+  return TITELCOVER_KLEUREN[h % TITELCOVER_KLEUREN.length];
+}
+
+// Het vlak zonder plaatje: nu de beginletter; met de proef aan de titel als een eenvoudige cover.
+function leegCoverVlak(klasse, titel) {
+  const t = String(titel || '?');
+  const vlak = document.createElement('div');
+  vlak.className = `${klasse} geen-cover tc`;
+  vlak.style.setProperty('--gc', titelCoverKleur(t));
+  const letter = document.createElement('span');
+  letter.className = 'gc-letter';
+  letter.textContent = t.charAt(0);
+  const naam = document.createElement('span');
+  naam.className = 'gc-titel';
+  naam.textContent = titelDelen(t).hoofd;
+  vlak.append(letter, naam);
+  return vlak;
+}
+
 function coverHtml(boek, klasse, links = coverLinks) {
   const src = coverSrc(boek, links);
-  const letter = veilig((boek.titel || '?').charAt(0));
+  const titel = boek.titel || '?';
+  const letter = veilig(titel.charAt(0));
   // Laadt een cover niet (bijvoorbeeld offline bij een Google-cover), dan het vlak met de beginletter.
   if (src) {
     const id = Number.isInteger(boek.id) ? ` data-boek="${boek.id}"` : '';
-    return `<img class="${klasse}" src="${veilig(src)}" alt="" loading="lazy" data-letter="${letter}" data-bij-fout="letter"${id} />`;
+    return `<img class="${klasse}" src="${veilig(src)}" alt="" loading="lazy" data-letter="${letter}" data-titel="${veilig(titel)}" data-bij-fout="letter"${id} />`;
   }
-  return `<div class="${klasse} geen-cover">${letter}</div>`;
+  return leegCoverVlak(klasse, titel).outerHTML;
 }
 
 // Een tekstvak dat meegroeit met de tekst, zodat je er niet in hoeft te scrollen
@@ -280,10 +305,7 @@ document.addEventListener(
       return;
     }
     if (img.dataset.bijFout === 'letter') {
-      const vlak = document.createElement('div');
-      vlak.className = `${img.className} geen-cover`;
-      vlak.textContent = img.dataset.letter;
-      img.replaceWith(vlak);
+      img.replaceWith(leegCoverVlak(img.className, img.dataset.titel || img.dataset.letter));
     } else if (img.dataset.bijFout === 'weg') {
       (img.closest('.keuze-cover') ?? img).remove();
     }
@@ -311,10 +333,7 @@ document.addEventListener(
       });
       return;
     }
-    const vlak = document.createElement('div');
-    vlak.className = `${img.className} geen-cover`;
-    vlak.textContent = img.dataset.letter;
-    img.replaceWith(vlak);
+    img.replaceWith(leegCoverVlak(img.className, img.dataset.titel || img.dataset.letter));
   },
   true
 );
@@ -436,6 +455,7 @@ function boekRegel(b) {
         <strong>${veilig(titelDelen(b.titel).hoofd)}</strong>
         <span>${veilig(auteurTekst(b))}</span>
       </div>
+      ${b.sterren ? `<span class="sterren-rechts" aria-hidden="true">${sterrenTekst(b.sterren)}</span>` : ''}
     </a></li>`;
 }
 

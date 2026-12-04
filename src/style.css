@@ -1020,6 +1020,7 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-wrapped strong { font-family: var(--schreef); font-size: 4.5rem; line-height: 1; letter-spacing: -0.04em; }
 @media (prefers-reduced-motion: reduce) { .wn-laag, .wn-venster, .wn-opgetild { animation: none; } }
 .vertaald { font-size: 0.75rem; margin: 4px 0 0; }
+.gc-titel, .sterren-rechts { display: none; }
 
 /* ===== Proef: nieuw ontwerp 'Uitgelezen' (richting A, Zaterdagkrant) — alleen met html.proef ===== */
 @font-face {
@@ -1071,3 +1072,34 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .woordmerk h1 { font-size: 2.5rem; }
 .proef .tip-held .held-tekst strong { font-stretch: 85%; text-transform: none; }
 .proef .boek-kop h2, .proef .w-jaar, .proef .w-reuze, .proef .w-groot, .proef .wn-scherm h2 { font-stretch: 80%; }
+
+/* Stap 3: covers als objecten. Groter, scherpe hoeken, een echte schaduw. */
+.proef .rij-covers { gap: 14px; padding-bottom: 12px; }
+.proef .rij-boek { flex-basis: 112px; gap: 7px; }
+.proef .rij-cover { width: 112px; height: 168px; border-radius: 1px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 16px -4px rgb(0 0 0 / 0.28); }
+.proef .rij-titel { font-size: 0.88rem; font-weight: 800; letter-spacing: -0.005em; }
+.proef .cover-klein { width: 60px; height: 90px; border-radius: 1px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 4px 10px -3px rgb(0 0 0 / 0.25); }
+.proef .cover-groot { border-radius: 1px; }
+
+/* Geen plaatje: een nette titelcover in een vaste kleur, met de titel in smalle kapitalen. */
+.proef .tc { background: var(--gc) !important; color: #f4efe4 !important; }
+.proef .tc:is(.rij-cover, .held-cover, .cover-groot) { flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 10% 9%; text-align: left; }
+.proef .tc:is(.rij-cover, .held-cover, .cover-groot) .gc-letter { display: none; }
+.proef .tc:is(.rij-cover, .held-cover, .cover-groot) .gc-titel {
+  display: block; border-top: 2px solid currentColor; padding-top: 7%;
+  font-family: var(--schreef); font-stretch: 72%; font-weight: 800; text-transform: uppercase; line-height: 0.98; letter-spacing: 0;
+  overflow-wrap: anywhere; font-size: 1.05rem;
+}
+.proef .held-cover.tc .gc-titel { font-size: 1.35rem; }
+.proef .cover-groot.tc .gc-titel { font-size: 1.7rem; }
+
+/* Nu aan het lezen als voorpagina: grotere cover en titel. */
+.proef .held:not(.tip-held) { min-height: 270px; padding: 24px 20px; border-radius: 4px; }
+.proef .held:not(.tip-held) .held-cover { width: 140px; height: 210px; border-radius: 1px; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 30px -8px rgb(0 0 0 / 0.55); }
+.proef .held:not(.tip-held) .held-tekst strong { font-size: 2.15rem; line-height: 0.95; }
+
+/* Rustige lijst bij Boeken: één regel met status en genre, sterren rechts. */
+.proef .boek-tekst { flex: 1 1 auto; }
+.proef .boek .regel .sterren-klein { display: none; }
+.proef .sterren-rechts { display: block; flex: none; align-self: center; color: var(--goud); font-size: 0.8rem; letter-spacing: 0.04em; }
+.proef .boek-tekst strong { font-size: 1.15rem; }
