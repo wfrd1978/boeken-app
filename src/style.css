@@ -13,7 +13,6 @@
   --accent-zacht: #e8f0ec;
   --cover-leeg: #ebe6dc;
   --goud: #d9a514;
-  --tips-vlak: #edf3ef;
   --diep: #0f3d2e;
   --diep-tekst: #ffffff;
   --geel: #fff5d1;
@@ -39,7 +38,6 @@
     --accent-zacht: #1b2d27;
     --cover-leeg: #262a28;
     --goud: #e0b955;
-    --tips-vlak: #18241f;
     --diep: #1d4237;
     --diep-tekst: #f2f2f0;
     --geel: #2e2919;
@@ -59,7 +57,6 @@
     --accent-zacht: #1b2d27;
     --cover-leeg: #262a28;
     --goud: #e0b955;
-    --tips-vlak: #18241f;
     --diep: #1d4237;
     --diep-tekst: #f2f2f0;
     --geel: #2e2919;
@@ -236,11 +233,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   text-align: left; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--lijn);
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tekst);
 }
-.cover-knoppen { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -2px 0 16px; }
-.cover-knoppen .link-knop {
-  display: inline-flex; align-items: center; margin: 0; padding: 7px 14px; line-height: 1.2;
-  border: 1px solid var(--lijn); border-radius: 999px; font-size: 0.9rem; cursor: pointer; color: var(--accent);
-}
 
 .keuzes { display: flex; flex-wrap: wrap; gap: 8px; }
 .keuze { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--lijn); background: none; }
@@ -301,7 +293,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 #melding button { border: 0; background: none; color: var(--bg); font-weight: 700; padding: 0; text-decoration: underline; }
 
-
 /* --- Scannen --- */
 .scanner { position: fixed; inset: 0; z-index: 30; background: #000; }
 .scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -320,12 +311,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* --- Startscherm --- */
 .start { margin: 0 0 28px; }
-.groet {
-  margin: 14px 0 12px; font-family: var(--schreef); font-size: 1.35rem; font-weight: 700;
-  display: flex; flex-direction: column;
-}
-.groet span { font-family: var(--schreefloos); font-weight: 400; font-size: 0.9rem; color: var(--zacht); }
-.groet span::first-letter { text-transform: uppercase; }
 
 .helden { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
 .helden::-webkit-scrollbar { display: none; }
@@ -364,8 +349,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .rij-boek .sterren-klein { font-size: 0.7rem !important; }
-
-.lijst-kop { margin: 8px 0 0; padding-top: 18px; border-top: 1px solid var(--lijn); font-family: var(--schreef); font-size: 1.25rem; scroll-margin-top: 10px; }
 .rij-covers, .helden { scroll-padding-inline: 16px; }
 
 /* --- Cover kiezen --- */
@@ -421,8 +404,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .veld textarea { resize: none; overflow: hidden; min-height: 90px; font-family: var(--schreef); font-size: 17px; line-height: 1.5; }
 
 /* --- Tips --- */
-button.rij-boek { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.tip-auteur { font-size: 0.78rem; color: var(--zacht); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .tip-blad .laag-kop { margin-bottom: 16px; }
 .tip-boven { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 14px; }
 .tip-boven h2 { margin: 0 0 4px; font-family: var(--schreef); font-size: 1.4rem; line-height: 1.2; }
@@ -512,18 +493,12 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 /* --- Een vleugje kleur --- */
 
 /* Een kort gouden streepje boven elke kop, zoals in een krant. */
-.rij-kop h2, .lijst-kop, .stat-kop { position: relative; }
-.rij-kop h2::before, .lijst-kop::before, .stat-kop::before {
+.rij-kop h2, .stat-kop { position: relative; }
+.rij-kop h2::before, .stat-kop::before {
   content: ''; display: block; width: 28px; height: 3px; border-radius: 2px;
   background: var(--goud); margin-bottom: 8px;
 }
 
-/* Tips op een zacht groen vlak, zodat ze opvallen zonder te schreeuwen. */
-/* Van rand tot rand, zodat de covers van de schermrand komen en niet halverwege het vlak opduiken. */
-#tips-rij:not([hidden]) {
-  background: var(--tips-vlak); margin: 30px -16px 0; padding: 18px 16px 18px;
-}
-#tips-rij .rij-kop { border-top: 0; }
 
 /* Categorie als klein gekleurd bolletje met naam. */
 .cat { display: inline-flex !important; align-items: center; gap: 5px; color: var(--zacht) !important; font-size: 0.75rem !important; }
@@ -552,13 +527,8 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 .held-cover.geen-cover { background: rgb(255 255 255 / 0.12); color: var(--diep-tekst); }
 
 /* Koppen: het gouden streepje iets steviger. */
-.rij-kop h2::before, .lijst-kop::before, .stat-kop::before { width: 32px; height: 4px; }
+.rij-kop h2::before, .stat-kop::before { width: 32px; height: 4px; }
 
-/* Tips op een donkergroen vlak: de covers springen eruit. */
-#tips-rij:not([hidden]) { background: var(--diep); color: var(--diep-tekst); }
-#tips-rij .rij-kop h2, #tips-rij .rij-titel { color: var(--diep-tekst); }
-#tips-rij .tip-auteur { color: var(--diep-tekst); opacity: 0.7; }
-#tips-rij .rij-cover.geen-cover { background: rgb(255 255 255 / 0.12); color: var(--diep-tekst); }
 
 /* Tabjes en de balk onderin: gekozen = gevuld. */
 .tabs { gap: 8px; padding-bottom: 10px; border-bottom: 0; }
@@ -669,10 +639,9 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 /* Stijl 'strak': vette koppen, rubriekskopjes in hoofdletters, hoekigere covers. */
 .woordmerk h1 { font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.7rem; }
 .kop h1 { font-weight: 900; letter-spacing: -0.02em; }
-.rij-kop h2, .lijst-kop, .stat-kop, .blok h2 { font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; font-size: 1.05rem; }
+.rij-kop h2, .stat-kop, .blok h2 { font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; font-size: 1.05rem; }
 .boek-tekst strong, .rij-titel { font-weight: 800; letter-spacing: -0.01em; }
 .rij-cover, .cover-klein, .held-cover, .cover-groot { border-radius: 4px; }
-
 
 /* --- Kleur uit de cover --- */
 
@@ -725,12 +694,11 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 .snel-oordeel .keuze.actief { background: var(--diep); color: var(--diep-tekst); }
 
 /* --- Rustigere kopjes: gewone letters, geen goudstreep; het goud alleen nog als accent --- */
-.rij-kop h2, .lijst-kop, .stat-kop, .blok h2 {
+.rij-kop h2, .stat-kop, .blok h2 {
   font-weight: 800; text-transform: none; letter-spacing: -0.015em; font-size: 1.3rem;
 }
-.rij-kop h2::before, .lijst-kop::before, .stat-kop::before { content: none; }
+.rij-kop h2::before, .stat-kop::before { content: none; }
 .rij-kop { border-top: 0; padding-top: 4px; }
-.lijst-kop { border-top: 0; }
 .rij-kop .link-knop { color: var(--zacht); font-size: 0.9rem; text-decoration: none; }
 
 /* --- Deelkaart --- */
@@ -948,7 +916,6 @@ button.rij-boek { border: 0; background: none; padding: 0; text-align: left; fon
 /* Tips als kaarten, net als het boek dat je nu leest. */
 #tips-rij:not([hidden]) { background: none; color: inherit; margin: 26px 0 0; padding: 0; }
 #tips-rij .rij-kop { border-top: 1px solid var(--lijn); }
-#tips-rij .rij-kop h2 { color: var(--tekst); }
 .tip-held { border: 0; font: inherit; text-align: left; cursor: pointer; width: auto; min-height: 210px; align-items: flex-end; }
 .tip-held .held-cover { width: 100px; height: 150px; }
 .tip-held .held-tekst strong { font-size: 1.3rem; }
