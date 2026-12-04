@@ -1035,7 +1035,6 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 :root.proef[data-thema="donker"] { --inkt: #ece8df; }
 
 /* De kop: naam links ('Uit' in groen: een boek uit, en uitgelezen als het allerbeste), profiel en instellingen rechts. */
-.proef .woordmerk .uit { color: var(--accent); }
 .proef .woordmerk { text-align: left; padding: 10px 108px 4px 16px; margin: 0 -16px; border-bottom: 0; }
 .proef .woordmerk h1 { font-size: 2.3rem; font-weight: 900; text-transform: none; letter-spacing: -0.035em; line-height: 1; color: var(--inkt); }
 .proef .woordmerk h1::after { display: none; }
@@ -1107,3 +1106,50 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .boek .regel .sterren-klein { display: none; }
 .proef .sterren-rechts { display: block; flex: none; align-self: center; color: var(--goud); font-size: 0.8rem; letter-spacing: 0.04em; }
 .proef .boek-tekst strong { font-size: 1.15rem; }
+
+/* Groen-zwart, zoals de naam Uitgelezen: het eerste deel van een paginakop in groen. */
+.proef .kg, .proef .woordmerk .uit { color: var(--accent); }
+
+/* ===== Profiel in het nieuwe ontwerp: een lezerskaart, grote cijfers, staven in genrekleur ===== */
+.proef .profiel-kop {
+  position: relative; overflow: hidden; flex-direction: column; align-items: flex-start; gap: 14px;
+  margin: 4px 0 22px; padding: 22px 20px 18px; border-radius: 14px; background: var(--diep); color: #fff;
+}
+.proef .profiel-kop::after {
+  content: ''; position: absolute; right: 22px; top: 0; width: 16px; height: 46px; background: var(--goud);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.proef .profiel-groot { width: 88px; height: 88px; font-size: 2.4rem; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9), 0 10px 24px -8px rgb(0 0 0 / 0.5); }
+.proef .profiel-groot:not(.met-foto) { background: rgb(255 255 255 / 0.14); color: #fff; }
+.proef .profiel-kop h1 { color: #fff; font-size: 2.3rem; line-height: 0.95; overflow-wrap: anywhere; }
+.proef .profiel-kop p.zacht { color: rgb(255 255 255 / 0.78); margin-top: 6px; }
+.proef .profiel-kop .link-knop { color: var(--goud); }
+.proef .profiel-kop .link-knop.zacht { color: rgb(255 255 255 / 0.7); }
+
+.proef .statistieken > .stat-kop:first-child, .proef .leesdoel .stat-kop { margin-top: 4px; }
+.proef .stat-kop { font-size: 1.3rem; margin: 26px 0 10px; }
+.proef .tegels { gap: 8px; }
+.proef .tegel { border: 0; border-radius: 14px; padding: 14px 12px 12px; background: var(--vlak); }
+.proef .tegel strong {
+  font-family: var(--schreef); font-stretch: 72%; font-weight: 900; font-size: 2.6rem; line-height: 0.95; color: var(--accent);
+}
+.proef .tegel strong small { font-size: 1.1rem; color: var(--goud); }
+.proef .tegel span { color: var(--tekst); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+
+.proef .staven { gap: 11px; }
+.proef .staaf { height: 12px; border-radius: 6px; background: var(--vlak); overflow: hidden; }
+.proef .staaf span { border-radius: 6px; background: var(--c, var(--accent)); }
+.proef .staaf-aantal { font-family: var(--schreef); font-stretch: 80%; font-weight: 800; font-size: 1rem; }
+
+.proef .leesdoel { margin-top: 26px; padding: 18px 16px 12px; border-radius: 14px; background: var(--vlak); }
+.proef .leesdoel-stand strong { font-family: var(--schreef); font-stretch: 72%; font-weight: 900; font-size: 2.8rem; color: var(--accent); margin-right: 4px; }
+.proef .leesdoel-staaf { height: 14px; border-radius: 7px; background: var(--bg); }
+.proef .leesdoel-staaf span { border-radius: 7px; background: linear-gradient(90deg, var(--accent), var(--goud)); }
+
+.proef .analyse-maanden { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.proef .analyse-maanden a {
+  display: block; padding: 14px 14px; border: 0; border-radius: 12px; background: var(--vlak); color: var(--tekst);
+  font-family: var(--schreef); font-stretch: 85%; font-weight: 800; font-size: 1.05rem;
+}
+.proef .analyse-maanden a::after { content: ' ›'; color: var(--accent); }
+.proef .staaf-aantal .zacht { margin-left: 6px; font-weight: 600; font-stretch: 100%; font-family: var(--schreefloos); font-size: 0.85rem; }

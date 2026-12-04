@@ -842,7 +842,7 @@ async function toonAnalyse(maand) {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/profiel">‹ Profiel</a>
-      <h1>Je leesmaand</h1>
+      <h1>${tweeKleur('Je', ' leesmaand')}</h1>
     </header>
     <p class="analyse-maand">${veilig(maandNaam(maand))}</p>
     ${
@@ -923,7 +923,7 @@ async function toonJaar(jaar) {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/profiel">‹ Profiel</a>
-      <h1>Je leesjaar</h1>
+      <h1>${tweeKleur('Je', ' leesjaar')}</h1>
     </header>
     <p class="analyse-maand">${veilig(jaar)}${lopend ? ' <span class="tot-nu">tot nu toe</span>' : ''}</p>
     ${r.aantal ? `<a class="hoofdknop wrapped-knop" href="#/wrapped/${veilig(jaar)}">Bekijk je Boeken Wrapped</a>` : ''}
@@ -1203,7 +1203,7 @@ async function toonKoboCheck() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
-      <h1>Kobo-check</h1>
+      <h1>${tweeKleur('Kobo', '-check')}</h1>
     </header>
     <p class="zacht">Tik op <b>Bekijk bij Kobo</b> om het boek op kobo.com te zien. Staat er dat het bij Kobo Plus hoort, download het dan en tik hier op <b>Gedownload</b>.</p>
     <p class="zacht klein">${laatst ? `Vorige check: ${laatst.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Nog niet eerder gecontroleerd.'}</p>
@@ -1402,7 +1402,7 @@ async function toonLijst(pagina = 'start') {
 
   // De pagina Boeken: al je boeken, met zoeken, tabjes, sorteren en kiezen.
   app.innerHTML = `
-    <header class="kop boeken-kop"><h1>Boeken</h1></header>
+    <header class="kop boeken-kop"><h1><span class="naam-nu">Boeken</span><span class="naam-proef">${tweeKleur('Mijn', ' boeken')}</span></h1></header>
     ${
       boeken.length
         ? `<div class="lijst-bediening">
@@ -1637,7 +1637,7 @@ async function toonInstellingen() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
-      <h1>Instellingen</h1>
+      <h1>${tweeKleur('In', 'stellingen')}</h1>
     </header>
 
     <section class="blok" id="backup-blok">
@@ -2042,7 +2042,7 @@ function toonToevoegen() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/">‹ Terug</a>
-      <h1>Toevoegen</h1>
+      <h1>${tweeKleur('Toe', 'voegen')}</h1>
     </header>
     <div class="toevoeg-tegels">
       <button class="toevoeg-tegel hoofd" id="scan">
@@ -2094,7 +2094,7 @@ async function toonMeerdere() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/toevoegen">‹ Toevoegen</a>
-      <h1>Meerdere boeken</h1>
+      <h1>${tweeKleur('Meerdere', ' boeken')}</h1>
     </header>
     <p class="zacht">Plak of scan een rijtje titels, één per regel. "Titel – schrijver" mag ook. Scannen: tik in het vak, tik nog eens en kies Scan tekst, en richt op het bibliotheekscherm van je ereader.</p>
     <textarea id="meer-tekst" rows="7" placeholder="De vrouw in de kooi&#10;Inferno – Dan Brown">${veilig(meerdereTekst)}</textarea>
@@ -2589,6 +2589,11 @@ function avatarHtml(klasse, profiel, foto, reserve) {
 }
 
 // Een rij staafjes: label, staaf naar verhouding, aantal. De grootste staaf is vol.
+// Paginakop in twee kleuren, zoals Uitgelezen: het eerste deel groen (alleen in het nieuwe ontwerp).
+function tweeKleur(groen, rest) {
+  return `<span class="kg">${groen}</span>${rest}`;
+}
+
 function stavenHtml(rijen) {
   const max = Math.max(1, ...rijen.map((r) => r.aantal));
   return `<ul class="staven">${rijen
@@ -2596,7 +2601,7 @@ function stavenHtml(rijen) {
       (r) => `
       <li>
         <span class="staaf-label">${veilig(r.label)}</span>
-        <span class="staaf"><span style="width:${Math.max(2, Math.round((r.aantal / max) * 100))}%"></span></span>
+        <span class="staaf"><span style="width:${Math.max(2, Math.round((r.aantal / max) * 100))}%${r.kleur ? `;--c:${r.kleur}` : ''}"></span></span>
         <span class="staaf-aantal">${r.aantal}${r.extra ? ` <span class="zacht">${r.extra}</span>` : ''}</span>
       </li>`
     )
@@ -2670,7 +2675,7 @@ function statistiekenHtml(st, vanaf) {
       }
 
       <h2 class="stat-kop">Wat je leest</h2>
-      ${stavenHtml(st.perCategorie.map((c) => ({ label: c.categorie, aantal: c.aantal, extra: c.gemiddeld ? `${komma(c.gemiddeld)}★` : '' })))}
+      ${stavenHtml(st.perCategorie.map((c) => ({ label: c.categorie, aantal: c.aantal, kleur: CATEGORIE_KLEUR[c.categorie], extra: c.gemiddeld ? `${komma(c.gemiddeld)}★` : '' })))}
 
       ${
         st.perVorm.length
@@ -2951,7 +2956,7 @@ async function toonNieuwsPagina() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="${terugNaar.href}">‹ ${terugNaar.naam}</a>
-      <h1>Boekennieuws</h1>
+      <h1>${tweeKleur('Boeken', 'nieuws')}</h1>
     </header>
     ${
       berichten.length
@@ -3423,7 +3428,7 @@ async function toonCoversNalopen() {
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/instellingen">‹ Instellingen</a>
-      <h1>Covers nalopen</h1>
+      <h1>${tweeKleur('Covers', ' nalopen')}</h1>
     </header>
     <p class="zacht" id="nalopen-aantal"></p>
     ${
