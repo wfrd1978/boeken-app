@@ -1020,7 +1020,8 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-wrapped strong { font-family: var(--schreef); font-size: 4.5rem; line-height: 1; letter-spacing: -0.04em; }
 @media (prefers-reduced-motion: reduce) { .wn-laag, .wn-venster, .wn-opgetild { animation: none; } }
 .vertaald { font-size: 0.75rem; margin: 4px 0 0; }
-.gc-titel, .sterren-rechts, .payoff-blok { display: none; }
+.gc-titel, .sterren-rechts, .payoff-blok, .legger { display: none; }
+.leest-cover { display: contents; }
 
 /* ===== Proef: nieuw ontwerp 'Uitgelezen' (richting A, Zaterdagkrant) — alleen met html.proef ===== */
 @font-face {
@@ -1173,3 +1174,14 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .st-payoff { margin: 12px 0 0; font-size: 1.05rem; color: var(--zacht); animation: st-in 0.6s ease 0.25s both; }
 @keyframes st-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .proef #startscherm, .st-payoff { transition: none; animation: none; } }
+
+/* De gouden legger uit het logo, subtiel, bij de boeken die je nu leest. */
+.proef .held:not(.tip-held)::after, .proef .leest-cover .legger, .proef #cover-vak.leest::after {
+  content: ''; position: absolute; display: block; background: var(--goud);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); pointer-events: none;
+}
+.proef .held:not(.tip-held)::after { top: 0; right: 20px; width: 14px; height: 40px; }
+.proef .leest-cover { display: block; position: relative; flex: none; }
+.proef .leest-cover .legger { top: -2px; right: 8px; width: 9px; height: 24px; }
+.proef #cover-vak { position: relative; }
+.proef #cover-vak.leest::after { top: 2px; left: calc(50% + 85px - 30px); width: 14px; height: 40px; }

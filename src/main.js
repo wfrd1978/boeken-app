@@ -444,7 +444,7 @@ function boekRegel(b) {
     <li class="veeg" data-id="${b.id}">
       <button class="veeg-actie" tabindex="-1" aria-label="Verwijder">${PRULLENBAK}<span>Verwijder</span></button>
       <a class="boek" href="#/boek/${b.id}">
-      ${coverHtml(b, 'cover-klein', lijstLinks)}
+      ${b.status === 'Bezig' ? `<span class="leest-cover">${coverHtml(b, 'cover-klein', lijstLinks)}<i class="legger" aria-hidden="true"></i></span>` : coverHtml(b, 'cover-klein', lijstLinks)}
       <div class="boek-tekst">
         <span class="regel">
           <span class="status status-${STATUSSEN.indexOf(b.status)}">${veilig(statusNaam(b.status))}</span>
@@ -3761,6 +3761,8 @@ async function toonBoek(id) {
     document.querySelectorAll('#statussen .keuze').forEach((k) => k.classList.toggle('actief', k.dataset.s === boek.status));
     // Kobo en boek is alleen handig zolang je het boek nog moet lezen.
     document.getElementById('kobo-blok').hidden = boek.status === 'Gelezen';
+    // Nieuw ontwerp: een gouden legger op de cover zolang je het boek leest.
+    document.getElementById('cover-vak').classList.toggle('leest', boek.status === 'Bezig');
   };
   tekenStatus();
   document.getElementById('statussen').addEventListener('click', async (e) => {
