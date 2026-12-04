@@ -986,3 +986,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tip-held .status { color: var(--c) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-thema="licht"]) .tip-held .status { color: color-mix(in srgb, var(--c) 55%, #fff) !important; } }
 :root[data-thema="donker"] .tip-held .status { color: color-mix(in srgb, var(--c) 55%, #fff) !important; }
+
+/* Tipkaarten even hoog: titel hooguit twee regels, schrijvers op één regel (met …). */
+.tip-held { align-items: center; min-height: 168px; }
+.tip-held .held-tekst { justify-content: center; }
+.tip-held .held-tekst strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tip-held .held-tekst > span:not(.status):not(.tip-held-reden) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip-held-reden { -webkit-line-clamp: 2; }
