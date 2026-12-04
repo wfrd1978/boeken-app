@@ -1309,7 +1309,7 @@ function startHtml(boeken) {
              </div>`
       }`,
     nieuws: () => '<section class="nieuws" id="nieuws-rij" hidden></section>',
-    gelezen: () => rijHtml('Onlangs gelezen', gelezen, 'Gelezen'),
+    gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Net uit</span>', gelezen, 'Gelezen'),
     tips: () => '<section class="rij" id="tips-rij" hidden></section>',
     wil: () => rijHtml('Wil ik lezen', wil, 'Wil ik lezen'),
   };

@@ -6,7 +6,7 @@
 export const ACTUEEL_BLOKKEN = [
   { id: 'nu', naam: 'Nu aan het lezen', uitleg: 'Het boek dat je nu leest' },
   { id: 'nieuws', naam: 'Boekennieuws', uitleg: 'Elke ochtend vers nieuws' },
-  { id: 'gelezen', naam: 'Onlangs gelezen', uitleg: 'Je laatst gelezen boeken' },
+  { id: 'gelezen', naam: 'Onlangs gelezen', naamProef: 'Net uit', uitleg: 'Je laatst gelezen boeken' },
   { id: 'tips', naam: 'Tips voor jou', uitleg: 'Elke keer een andere greep' },
   { id: 'wil', naam: 'Wil ik lezen', uitleg: 'Wat er nog op je wacht' },
 ];
@@ -52,7 +52,7 @@ export function inrichtenHtml(indeling, veilig) {
       (b) => `
     <li class="${b.aan ? '' : 'is-uit'}" data-blok="${b.id}">
       <button class="inrichten-aan" data-zet="${b.id}" role="switch" aria-checked="${b.aan}" aria-label="${veilig(b.naam)} ${b.aan ? 'uitzetten' : 'aanzetten'}"><span></span></button>
-      <span class="inrichten-wat"><strong>${veilig(b.naam)}</strong><small>${veilig(b.uitleg)}</small></span>
+      <span class="inrichten-wat"><strong>${b.naamProef ? `<span class="naam-nu">${veilig(b.naam)}</span><span class="naam-proef">${veilig(b.naamProef)}</span>` : veilig(b.naam)}</strong><small>${veilig(b.uitleg)}</small></span>
       <button class="inrichten-greep" data-greep="${b.id}" aria-label="${veilig(b.naam)} verschuiven: houd vast en sleep, of gebruik de pijltoetsen"><span aria-hidden="true">⠿</span></button>
     </li>`
     )
