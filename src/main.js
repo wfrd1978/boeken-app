@@ -4077,7 +4077,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
 // Startscherm (nieuw ontwerp): licht, in de achtergrondkleur van de app, zodat de overgang vanaf
-// het lege scherm van iOS niet opvalt. Na ruim een seconde schuift de naam UITGELEZEN naar zijn
+// het lege scherm van iOS niet opvalt. De naam wordt eerst getypt; na zo'n twee seconden schuift UITGELEZEN naar zijn
 // plek bovenin Actueel, terwijl logo, payoff en achtergrond wegvallen: het startscherm wordt de app.
 // Met de Web Animations-functie van de browser (betrouwbaarder op de iPhone dan een CSS-overgang).
 function startschermWeg() {
@@ -4086,6 +4086,7 @@ function startschermWeg() {
   if (!proefAan() || !scherm.animate) return scherm.remove();
   setTimeout(() => {
     scherm.style.pointerEvents = 'none';
+    scherm.classList.add('gaat');
     const naam = scherm.querySelector('.st-naam');
     const doel = document.querySelector('.woordmerk .naam-proef');
     const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4125,7 +4126,7 @@ function startschermWeg() {
         fill: 'forwards',
       })
       .finished.then(klaar, klaar);
-  }, Math.max(0, 1300 - performance.now()));
+  }, Math.max(0, 2000 - performance.now()));
 }
 
 wrappedOpenen()
