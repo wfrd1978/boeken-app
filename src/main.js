@@ -1248,13 +1248,6 @@ async function toonKoboCheck() {
 
 const INRICHTEN = maakInrichten(localStorage);
 
-// Weeknummer (ISO), als 'nummer' van de krant in het nieuwe ontwerp.
-function weekNummer(d = new Date()) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
-}
-
 // Proef met het nieuwe ontwerp: alleen op deze telefoon, aan en uit in Instellingen.
 const proefAan = () => document.documentElement.classList.contains('proef');
 function zetProef(aan) {
@@ -1339,7 +1332,7 @@ async function toonLijst(pagina = 'start') {
       </a>
       <div class="kop-naam">
         <h1><span class="naam-nu">Boeken</span><span class="naam-proef">Uitgelezen</span></h1>
-        <p class="dagregel">Nº ${weekNummer()} · ${veilig(new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+        <p class="dagregel">${veilig(new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
       </div>
       <a class="profiel-icoon${foto ? ' met-foto' : ''}" href="#/profiel" aria-label="Mijn profiel">${
         foto
