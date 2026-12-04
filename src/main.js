@@ -138,6 +138,8 @@ vulReeksenAan().catch(() => {});
 
 // Voortgang van het ophalen van covers tonen waar dat kan.
 opVoortgang(({ soort = 'covers', klaar, totaal, gestopt, wacht, laatsteFout, googleOp }) => {
+  // Een vertaalde synopsis: stil op de achtergrond, geen meldingen.
+  if (soort === 'vertaald') return;
   const naam = soort === 'synopsis' ? 'Synopsis' : 'Gegevens';
   const code = laatsteFout ? ` (Google: fout ${laatsteFout})` : '';
   const el = document.getElementById('verrijk-status');
@@ -3486,7 +3488,8 @@ async function toonBoek(id) {
         boek.synopsis
           ? `<p class="label">Over het boek</p>
              <div class="synopsis kort" id="synopsis">${synopsisHtml(boek.synopsis)}</div>
-             <button class="link-knop meer" id="synopsis-meer">Lees meer</button>`
+             <button class="link-knop meer" id="synopsis-meer">Lees meer</button>
+             ${boek.synopsisVertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}`
           : ''
       }
 

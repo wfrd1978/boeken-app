@@ -110,3 +110,29 @@ export async function kbZoek(tekst) {
   const rijen = await vraagKB(delen.join(' UNION '));
   return rijen.map(kbNaarBoek).filter((b) => b.titel);
 }
+
+// De oorspronkelijke uitgave van een vertaald boek (de KB legt die vaak vast):
+// 'The ruthless elimination of hurry. - Waterbrook, ©2019' -> { titel: 'The ruthless elimination of hurry', taal: 'en' }.
+export function origineleTitel(label) {
+  const t = String(label ?? '').split(' - ')[0].split(' / ')[0].replace(/[.\s]+$/, '').trim();
+  return t || '';
+}
+
+export async function kbOrigineel(isbn) {
+  if (!/^\d{9}[\dX]$|^\d{13}$/.test(String(isbn ?? ''))) return null;
+  const vraag = `PREFIX schema: <http://schema.org/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?label ?taal WHERE { ?b schema:isbn ${letterlijk(isbn)} . ?b schema:translationOfWork ?w . ?w rdfs:label ?label . OPTIONAL { ?w schema:inLanguage ?taal } } LIMIT 1`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), WACHTTIJD);
+  try {
+    const res = await fetch(`${KB}?query=${encodeURIComponent(vraag)}`, { signal: ctrl.signal, headers: { Accept: 'application/sparql-results+json' } });
+    if (!res.ok) return null;
+    const rij = (await res.json())?.results?.bindings?.[0];
+    const titel = origineleTitel(rij?.label?.value);
+    return titel ? { titel, taal: rij?.taal?.value ?? '' } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -1,5 +1,5 @@
 import { vindDubbel, kaal, eersteAuteur } from './dubbel.js';
-import { kbOpIsbn, kbZoek } from './kb.js';
+import { kbOpIsbn, kbZoek, kbOrigineel } from './kb.js';
 
 // Boekgegevens ophalen bij Open Library en Google Books (gratis).
 
@@ -279,7 +279,24 @@ export async function zoekSynopsis(boek) {
     if (werkTekst && lijktNederlands(werkTekst)) return werkTekst;
     throw new TijdelijkeFout('Google weigert even', storing.status ?? 0);
   }
-  return werkTekst;
+  if (werkTekst) return werkTekst;
+  // Niets voor deze uitgave? Dan de oorspronkelijke uitgave van een vertaald boek proberen
+  // (de KB weet welke dat is). Die beschrijving is meestal Engels; de app vertaalt hem later.
+  return zoekOrigineleSynopsis(boek, auteur);
+}
+
+async function zoekOrigineleSynopsis(boek, auteur) {
+  const origineel = await kbOrigineel(boek.isbn);
+  if (!origineel || origineel.taal === 'nl') return '';
+  try {
+    const gevonden = await zoekGoogleBooks(`intitle:${origineel.titel}${auteur ? ` inauthor:${auteur}` : ''}`, false, 5);
+    const titelKaal = kaal(origineel.titel);
+    const passend = gevonden.find((k) => k.synopsis && kaal(k.titel).startsWith(titelKaal.slice(0, 20)));
+    return passend?.synopsis ?? '';
+  } catch (fout) {
+    if (tijdelijk(fout)) throw new TijdelijkeFout('Google weigert even', fout.status ?? 0);
+    return '';
+  }
 }
 
 function sleutel(boek) {

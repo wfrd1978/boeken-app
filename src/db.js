@@ -108,6 +108,8 @@ export function normaliseerBoek(b) {
     reeksVolgende: tekst(b.reeksVolgende).trim(),
     reeksZelf: b.reeksZelf === true,
     synopsis: typeof b.synopsis === 'string' ? b.synopsis : undefined,
+    synopsisVertaald: b.synopsisVertaald === true || undefined,
+    origineelGeprobeerd: b.origineelGeprobeerd === true || undefined,
     toegevoegdOp: typeof b.toegevoegdOp === 'string' && !isNaN(Date.parse(b.toegevoegdOp)) ? b.toegevoegdOp : new Date().toISOString(),
     bron: tekst(b.bron) || 'backup',
     verrijkt: b.verrijkt !== false,

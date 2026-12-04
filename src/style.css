@@ -1019,3 +1019,4 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-wrapped small { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #f3cf6e; }
 .wn-wrapped strong { font-family: var(--schreef); font-size: 4.5rem; line-height: 1; letter-spacing: -0.04em; }
 @media (prefers-reduced-motion: reduce) { .wn-laag, .wn-venster, .wn-opgetild { animation: none; } }
+.vertaald { font-size: 0.75rem; margin: 4px 0 0; }
