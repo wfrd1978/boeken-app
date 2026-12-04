@@ -1331,7 +1331,7 @@ async function toonLijst(pagina = 'start') {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" /></svg>
       </a>
       <div class="kop-naam">
-        <h1><span class="naam-nu">Boeken</span><span class="naam-proef">Uitgelezen</span></h1>
+        <h1><span class="naam-nu">Boeken</span><span class="naam-proef"><span class="uit">Uit</span>gelezen</span></h1>
       </div>
       <a class="profiel-icoon${foto ? ' met-foto' : ''}" href="#/profiel" aria-label="Mijn profiel">${
         foto

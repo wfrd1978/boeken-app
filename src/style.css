@@ -1034,7 +1034,8 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 @media (prefers-color-scheme: dark) { :root.proef:not([data-thema="licht"]) { --inkt: #ece8df; } }
 :root.proef[data-thema="donker"] { --inkt: #ece8df; }
 
-/* De kop: naam links, profiel en instellingen rechts. */
+/* De kop: naam links ('Uit' in groen: een boek uit, en uitgelezen als het allerbeste), profiel en instellingen rechts. */
+.proef .woordmerk .uit { color: var(--accent); }
 .proef .woordmerk { text-align: left; padding: 10px 108px 4px 16px; margin: 0 -16px; border-bottom: 0; }
 .proef .woordmerk h1 { font-size: 2.3rem; font-weight: 900; text-transform: none; letter-spacing: -0.035em; line-height: 1; color: var(--inkt); }
 .proef .woordmerk h1::after { display: none; }
