@@ -8,7 +8,7 @@ import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 9;
+const VERSIE = 10;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -116,11 +116,24 @@ async function wikipedia(naam) {
   }
   // Niets gevonden: misschien een schuilnaam of een naam met meerdere betekenissen
   // (zoals Arne Dahl). Wikidata kent ook schuilnamen.
+  let kort = null;
   try {
     const info = await viaWikidata(naam);
-    if (info) return info;
+    if (info && !info.kort) return info;
+    kort = info;
   } catch {
     mislukt = true;
+  }
+  // Nog geen echte tekst: de levensbeschrijving van Open Library, anders de korte omschrijving.
+  try {
+    const info = await openLibraryBio(naam);
+    if (info) return { ...info, foto: kort?.foto || '' };
+  } catch {
+    mislukt = true;
+  }
+  if (kort) {
+    delete kort.kort;
+    return kort;
   }
   return mislukt ? undefined : null;
 }
@@ -192,10 +205,17 @@ export async function mensen(ids) {
 
 async function viaWikidata(naam) {
   let id = null;
+  const namen = [];
   for (const taal of ['nl', 'en']) {
     const zoek = await haal(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(naam.trim())}&language=${taal}&uselang=${taal}&type=item&limit=7&format=json&origin=*`);
     id = kiesSchrijver(zoek?.search, naam);
     if (id) break;
+    namen.push(...kiesOpNaam(zoek?.search, naam));
+  }
+  // Geen schrijver gevonden: dan de eerste persoon met precies deze naam (een sporter, een spreker).
+  if (!id && namen.length) {
+    const echt = await mensen(namen);
+    id = namen.find((x) => echt.has(x)) ?? null;
   }
   if (!id) return null;
   const persoon = (await haal(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`))?.entities?.[id];
@@ -204,10 +224,33 @@ async function viaWikidata(naam) {
     const titel = persoon?.sitelinks?.[`${taal}wiki`]?.title;
     if (typeof titel !== 'string' || !titel) continue;
     const pagina = await haal(`https://${taal}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titel.replace(/ /g, '_'))}`).catch(() => null);
-    const info = await aanvullen(wikiNaarInfo(pagina, taal), pagina, foto);
+    const info = await aanvullen(wikiNaarInfo(pagina, taal, { mens: true }), pagina, foto);
     if (info) return info;
   }
-  return null;
+  // Geen Wikipedia-pagina: dan in elk geval de korte omschrijving van Wikidata ('Nederlands schrijver').
+  const kort = persoon?.descriptions?.nl?.value || persoon?.descriptions?.en?.value;
+  if (typeof kort !== 'string' || !kort.trim()) return null;
+  return { naam: String(persoon?.labels?.nl?.value || persoon?.labels?.en?.value || naam), tekst: `${kort.trim().replace(/^./, (c) => c.toUpperCase())}.`, foto, url: '', taal: 'nl', kort: true };
+}
+
+// De korte levensbeschrijving bij Open Library (vaak Engels), voor schrijvers zonder Wikipedia-pagina.
+export function bioUit(a) {
+  const bio = typeof a?.bio === 'string' ? a.bio : a?.bio?.value;
+  if (typeof bio !== 'string') return '';
+  // Zonder bronvermeldingen en links ('([Source][1])', '[1]: https://…').
+  return bio.replace(/\(\[[^\]]*\]\[\d+\]\)/g, '').replace(/^\s*\[\d+\]:.*$/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+}
+
+async function openLibraryBio(naam) {
+  const zoek = await haal(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(naam.trim())}&limit=10`);
+  const gezocht = kaal(naam).trim();
+  const k = (zoek?.docs ?? [])
+    .filter((d) => /^OL\d+A$/.test(d?.key ?? '') && [d.name, ...(d.alternate_names ?? [])].some((n) => typeof n === 'string' && kaal(n).trim() === gezocht))
+    .sort((a, b) => (b.work_count ?? 0) - (a.work_count ?? 0))[0];
+  if (!k) return null;
+  const tekst = bioUit(await haal(`https://openlibrary.org/authors/${k.key}.json`));
+  if (tekst.length < 40) return null;
+  return { naam, tekst: tekst.length > 900 ? `${tekst.slice(0, tekst.lastIndexOf('. ', 900) + 1) || tekst.slice(0, 900)}` : tekst, foto: '', url: `https://openlibrary.org/authors/${k.key}`, taal: 'en' };
 }
 
 // De foto (eigenschap P18) van een persoon op Wikidata, als kleine afbeelding van Commons.

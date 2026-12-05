@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -103,5 +103,13 @@ describe('ook schrijvers die geen schrijver van beroep zijn', () => {
     const d = { type: 'standard', title: 'Andre Agassi', extract: 'Andre Agassi is een Amerikaans voormalig tennisser.', description: 'Amerikaans tennisser' };
     expect(wikiNaarInfo(d, 'nl')).toBe(null);
     expect(wikiNaarInfo(d, 'nl', { mens: true })?.naam).toBe('Andre Agassi');
+  });
+});
+
+describe('bio van Open Library', () => {
+  it('haalt bronvermeldingen en links weg', () => {
+    expect(bioUit({ bio: { type: '/type/text', value: 'Jan is a [Dutch](https://x.nl) writer. ([Source][1])\n\n[1]: https://nl.wikipedia.org/' } })).toBe('Jan is a Dutch writer.');
+    expect(bioUit({ bio: 'Gewoon tekst.' })).toBe('Gewoon tekst.');
+    expect(bioUit({})).toBe('');
   });
 });

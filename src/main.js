@@ -3611,7 +3611,7 @@ async function toonSchrijver(naam) {
   if (!info) return;
   document.getElementById('sp-tekst').innerHTML = `
     <p>${veilig(info.tekst)}</p>
-    ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer op Wikipedia ↗</a>` : ''}`;
+    ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer over ${veilig(naam)} ↗</a>` : ''}`;
 }
 
 // Op de schrijverspagina: boeken van deze schrijver die nog niet in je kast staan.
@@ -5225,7 +5225,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') wrappedOpenen();
 });
 // Startscherm (nieuw ontwerp): licht, in de achtergrondkleur van de app, zodat de overgang vanaf
-// het lege scherm van iOS niet opvalt. De naam en daarna de payoff worden getypt; na zo'n 2,7 seconden schuift UITGELEZEN naar zijn
+// het lege scherm van iOS niet opvalt. De naam wordt getypt, daarna staat de payoff er in één keer; na zo'n 2 seconden schuift UITGELEZEN naar zijn
 // plek bovenin Actueel, terwijl logo, payoff en achtergrond wegvallen: het startscherm wordt de app.
 // Met de Web Animations-functie van de browser (betrouwbaarder op de iPhone dan een CSS-overgang).
 function startschermWeg() {
@@ -5274,7 +5274,7 @@ function startschermWeg() {
         fill: 'forwards',
       })
       .finished.then(klaar, klaar);
-  }, Math.max(0, 2400 - performance.now()));
+  }, Math.max(0, 2000 - performance.now()));
 }
 
 wrappedOpenen()
