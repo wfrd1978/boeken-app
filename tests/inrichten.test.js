@@ -8,10 +8,10 @@ const geheugen = () => {
 };
 
 describe('Actueel inrichten', () => {
-  it('geeft zonder keuze de vaste volgorde, alles aan', () => {
+  it('geeft zonder keuze de vaste volgorde; de profielonderdelen staan standaard uit', () => {
     const i = maakInrichten(geheugen());
     expect(i.indeling().map((b) => b.id)).toEqual(ACTUEEL_BLOKKEN.map((b) => b.id));
-    expect(i.indeling().every((b) => b.aan)).toBe(true);
+    expect(i.indeling().filter((b) => b.aan).map((b) => b.id)).toEqual(['nu', 'leesdoel', 'nieuws', 'gelezen', 'tips', 'wil']);
     expect(i.ingericht()).toBe(false);
   });
   it('bewaart volgorde en aan/uit, en zet nieuwe blokken achteraan', () => {
