@@ -1211,8 +1211,20 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .nb-vlak .nb-groot.nb-foto { width: 150px; height: 188px; border-radius: 14px; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.4); }
 .proef .nieuws-figuur figcaption { font-size: 0.75rem; color: var(--zacht); text-align: right; margin-top: 6px; }
 .proef .nieuws-figuur figcaption a { color: inherit; }
+/* Cover breed bovenaan (zoals een nieuwssite), schrijversfoto naast de tekst */
+.proef .nieuws-figuur.breed { margin: -8px -16px 18px; }
+.proef .breed .nb-vlak { position: relative; overflow: hidden; aspect-ratio: 16 / 10; padding: 0; border-radius: 0; background: var(--cover-leeg); }
+.proef .breed .nb-wazig { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(24px) saturate(1.3); opacity: 0.85; }
+.proef .breed .nb-vlak .nb-groot.nb-cover { position: relative; height: 78%; width: auto; aspect-ratio: 2 / 3; }
+.proef .breed figcaption { margin-right: 16px; }
+.proef .nieuws-artikel:has(.naast) { display: block; }
+.proef .nieuws-artikel:has(.naast) .nieuws-kop { display: block; }
+.proef .nieuws-figuur.naast { float: right; width: 112px; margin: 4px 0 8px 14px; }
+.proef .naast .nb-vlak { padding: 0; background: none; }
+.proef .naast .nb-vlak .nb-groot.nb-foto { width: 112px; height: 140px; }
+.proef .nieuws-artikel:has(.naast) .hoofdknop { display: block; clear: both; }
 .proef .nieuws-artikel h1 { font-size: 1.9rem; line-height: 1.12; letter-spacing: -0.01em; margin: 8px 0 14px; }
-.proef .nieuws-artikel h1 + p { font-size: 1.15rem; font-weight: 500; }
+.proef .nieuws-artikel h1 + p, .proef .nieuws-artikel h1 + .naast + p { font-size: 1.15rem; font-weight: 500; }
 .proef .nieuws-artikel .hoofdknop { margin-top: 14px; }
 
 /* ===== Terugknop (nieuw ontwerp): rond knopje op een eigen, hoge regel, makkelijk te raken ===== */
