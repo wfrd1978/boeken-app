@@ -7,7 +7,7 @@ import { veiligeUrl } from './veilig.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 3;
+const VERSIE = 4;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -77,15 +77,69 @@ async function wikipedia(naam) {
       mislukt = true;
       continue;
     }
-    const info = wikiNaarInfo(pagina, taal);
-    if (!info) continue;
-    if (info.tekst.length < KORT) {
-      const langer = await eersteZinnen(info.naam, taal);
-      if (langer.length > info.tekst.length) info.tekst = langer;
-    }
-    return info;
+    const info = await aanvullen(wikiNaarInfo(pagina, taal), pagina);
+    if (info) return info;
+  }
+  // Niets gevonden: misschien een schuilnaam of een naam met meerdere betekenissen
+  // (zoals Arne Dahl). Wikidata kent ook schuilnamen.
+  try {
+    const info = await viaWikidata(naam);
+    if (info) return info;
+  } catch {
+    mislukt = true;
   }
   return mislukt ? undefined : null;
+}
+
+// Een te korte tekst aanvullen en, zonder foto bij het artikel, de vrije foto van Wikidata nemen.
+async function aanvullen(info, pagina, foto = '') {
+  if (!info) return null;
+  if (info.tekst.length < KORT) {
+    const langer = await eersteZinnen(info.naam, info.taal);
+    if (langer.length > info.tekst.length) info.tekst = langer;
+  }
+  if (!info.foto) info.foto = foto || (/^Q\d+$/.test(pagina?.wikibase_item ?? '') ? await wikidataFoto(pagina.wikibase_item) : '');
+  return info;
+}
+
+// Uit de zoekresultaten van Wikidata het eerste dat een schrijver is.
+// Alleen bij precies dezelfde naam of schuilnaam, zodat 'Dahl' niet bij Roald Dahl uitkomt.
+export function kiesSchrijver(resultaten, naam) {
+  if (!Array.isArray(resultaten) || !naam) return null;
+  const gezocht = kaal(naam).trim();
+  return resultaten.find((r) => /^Q\d+$/.test(r?.id ?? '') && SCHRIJVERWOORDEN.test(r?.description ?? '')
+    && [r?.match?.text, r?.label].some((t) => typeof t === 'string' && kaal(t).trim() === gezocht))?.id ?? null;
+}
+
+async function viaWikidata(naam) {
+  let id = null;
+  for (const taal of ['nl', 'en']) {
+    const zoek = await haal(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(naam.trim())}&language=${taal}&uselang=${taal}&type=item&limit=7&format=json&origin=*`);
+    id = kiesSchrijver(zoek?.search, naam);
+    if (id) break;
+  }
+  if (!id) return null;
+  const persoon = (await haal(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`))?.entities?.[id];
+  const foto = commonsFotoUrl(persoon?.claims?.P18?.[0]?.mainsnak?.datavalue?.value);
+  for (const taal of ['nl', 'en']) {
+    const titel = persoon?.sitelinks?.[`${taal}wiki`]?.title;
+    if (typeof titel !== 'string' || !titel) continue;
+    const pagina = await haal(`https://${taal}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titel.replace(/ /g, '_'))}`).catch(() => null);
+    const info = await aanvullen(wikiNaarInfo(pagina, taal), pagina, foto);
+    if (info) return info;
+  }
+  return null;
+}
+
+// De foto (eigenschap P18) van een persoon op Wikidata, als kleine afbeelding van Commons.
+export function commonsFotoUrl(bestand) {
+  if (typeof bestand !== 'string' || !bestand.trim()) return '';
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(bestand.trim().replace(/ /g, '_'))}?width=400`;
+}
+
+async function wikidataFoto(id) {
+  const d = await haal(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`).catch(() => null);
+  return commonsFotoUrl(d?.entities?.[id]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value);
 }
 
 // Films en series op basis van werken van deze schrijver, met de titels van het boek (nl en en).

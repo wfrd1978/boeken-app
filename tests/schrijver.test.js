@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -31,5 +31,23 @@ describe('Langere tekst over de schrijver', () => {
     );
     expect(zinnenUitExtract('Eerste zin.\n== Leven ==\nTweede zin.')).toBe('Eerste zin. Tweede zin.');
     expect(zinnenUitExtract(undefined)).toBe('');
+  });
+});
+
+describe('Foto van de schrijver', () => {
+  it('maakt van een foto op Wikidata een kleine afbeelding van Commons', () => {
+    expect(commonsFotoUrl('Lee Child, Bouchercon 2010.jpg')).toBe('https://commons.wikimedia.org/wiki/Special:FilePath/Lee_Child%2C_Bouchercon_2010.jpg?width=400');
+    expect(commonsFotoUrl(undefined)).toBe('');
+  });
+
+  it('kiest bij een schuilnaam de schrijver uit de zoekresultaten', () => {
+    const resultaten = [
+      { id: 'Q4794550', label: 'Arne Dahl', description: 'Wikimedia-doorverwijspagina', match: { type: 'label', text: 'Arne Dahl' } },
+      { id: 'Q123', label: 'Arne Dahl', description: 'Noors voetballer', match: { type: 'label', text: 'Arne Dahl' } },
+      { id: 'Q1680532', label: 'Jan Arnald', description: 'Zweeds schrijver', match: { type: 'alias', text: 'Arne Dahl' } },
+    ];
+    expect(kiesSchrijver(resultaten, 'Arne Dahl')).toBe('Q1680532');
+    expect(kiesSchrijver([{ id: 'Q25161', label: 'Roald Dahl', description: 'Brits schrijver', match: { type: 'label', text: 'Roald Dahl' } }], 'Dahl')).toBe(null);
+    expect(kiesSchrijver(undefined, 'Arne Dahl')).toBe(null);
   });
 });
