@@ -1384,7 +1384,7 @@ function startHtml(boeken, profiel = {}) {
              </div>`
       }`,
     nieuws: () => '<section class="nieuws" id="nieuws-rij" hidden></section>',
-    gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Net uit</span>', gelezen, 'Gelezen'),
+    gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Gelezen</span>', gelezen, 'Gelezen'),
     tips: () => '<section class="rij" id="tips-rij" hidden></section>',
     wil: () => rijHtml('Wil ik lezen', wil, 'Wil ik lezen'),
     // Onderdelen van het profiel, naar keuze ook hier.

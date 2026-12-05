@@ -11,7 +11,7 @@ describe('Actueel inrichten', () => {
   it('geeft zonder keuze de vaste volgorde; de profielonderdelen staan standaard uit', () => {
     const i = maakInrichten(geheugen());
     expect(i.indeling().map((b) => b.id)).toEqual(ACTUEEL_BLOKKEN.map((b) => b.id));
-    expect(i.indeling().filter((b) => b.aan).map((b) => b.id)).toEqual(['nu', 'leesdoel', 'nieuws', 'gelezen', 'tips', 'wil']);
+    expect(i.indeling().filter((b) => b.aan).map((b) => b.id)).toEqual(['nu', 'nieuws', 'gelezen', 'tips', 'wil']);
     expect(i.ingericht()).toBe(false);
   });
   it('bewaart volgorde en aan/uit, en zet nieuwe blokken achteraan', () => {

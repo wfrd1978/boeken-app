@@ -11,7 +11,7 @@ export const SCHERMEN = [
   {
     label: 'Nieuw ontwerp',
     titel: 'Boeken heet nu Uitgelezen',
-    tekst: 'Een nieuwe naam en een eigen gezicht: stoere koppen, covers als echte boeken en een gouden legger bij wat je nu leest. Het nieuws heeft beeld, je laatst gelezen boeken heten <b>Net uit</b> en terug gaat met een groot rond knopje linksboven.',
+    tekst: 'Een nieuwe naam en een eigen gezicht: stoere koppen, covers als echte boeken en een gouden legger bij wat je nu leest. Het nieuws heeft beeld en terug gaat met een groot rond knopje linksboven.',
     waar: 'Overal in de app',
     beeld: `
       <div class="wn-schets wn-merk">
