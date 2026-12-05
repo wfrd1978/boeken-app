@@ -718,6 +718,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* --- Compacte instellingen en profiel --- */
 .blok-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .blok-kop h2 { margin: 0; }
+/* Backup: één brede knop, status eronder mag afbreken, terugzetten als rustige link. */
+#backup-blok h2 { margin: 0 0 2px; }
+.backup-regel { margin: 0 0 12px; color: var(--zacht); font-size: 0.9rem; overflow-wrap: anywhere; }
+.backup-knop { display: block; width: 100%; white-space: normal; }
+.backup-terug { display: block; width: 100%; text-align: center; margin: 10px 0 0; padding: 6px 0; cursor: pointer; }
+#backup-blok .uitleg { margin-top: 8px; }
+#backup-blok .uitleg p, #terugzet-vak { overflow-wrap: anywhere; }
 .knoppen-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .knoppen-rij > * { margin: 0 !important; width: 100%; }
 .uitleg { margin-top: 12px; }

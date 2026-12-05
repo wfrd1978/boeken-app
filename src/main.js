@@ -1832,7 +1832,7 @@ function backupTekst() {
   if (!laatste) return 'Nog geen backup';
   const dagen = dagenSindsBackup();
   const wanneer = dagen === 0 ? 'vandaag' : dagen === 1 ? 'gisteren' : `${dagen} dagen geleden`;
-  return `Laatste: ${wanneer}`;
+  return `Laatste backup: ${wanneer}`;
 }
 
 // Licht of donker. Het wisselen zelf gebeurt in thema.js, dat al laadt vóór de app.
@@ -1925,13 +1925,12 @@ async function toonInstellingen() {
     </a>
 
     <section class="blok" id="backup-blok">
-      <div class="blok-kop"><h2>Backup</h2><span class="zacht" id="backup-status">${backupTekst()}</span></div>
-      <div class="knoppen-rij">
-        <button class="hoofdknop" id="backup-maken"${aantal ? '' : ' disabled'}>Backup maken</button>
-        <label class="tweede-knop bestand-knop">Terugzetten
-          <input type="file" id="backup-bestand" accept="application/json,.json" hidden />
-        </label>
-      </div>
+      <h2>Backup</h2>
+      <p class="backup-regel"><span id="backup-status">${backupTekst()}</span>${aantal ? ` · ${aantal === 1 ? '1 boek' : `${aantal} boeken`}` : ''}</p>
+      <button class="hoofdknop backup-knop" id="backup-maken"${aantal ? '' : ' disabled'}>Backup maken</button>
+      <label class="link-knop backup-terug">Backup terugzetten
+        <input type="file" id="backup-bestand" accept="application/json,.json" hidden />
+      </label>
       <div id="terugzet-vak"></div>
       <details class="uitleg">
         <summary>Hoe werkt het en wat zit erin?</summary>
@@ -2073,7 +2072,7 @@ async function toonInstellingen() {
         melding('Backup klaarmaken lukte niet. Probeer het nog eens.');
         return;
       }
-      maakKnop.textContent = `Bewaar backup (${aantal} ${aantal === 1 ? 'boek' : 'boeken'})`;
+      maakKnop.textContent = 'Bewaar backup';
       return;
     }
     try {
