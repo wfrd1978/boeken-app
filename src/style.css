@@ -1331,3 +1331,39 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .wn-vinkjes { display: flex; flex-direction: column; gap: 8px; width: 180px; }
 .wn-vinkjes i { display: flex; align-items: center; height: 28px; padding-left: 10px; border-radius: 8px; background: rgb(255 255 255 / 0.18); color: #f3cf6e; font-style: normal; font-weight: 900; }
 .wn-vinkjes i:empty { opacity: 0.6; }
+
+/* ===== Aantekeningen ===== */
+.aantekeningen { display: flex; flex-direction: column; gap: 10px; }
+.aantekening { margin: 0; padding: 12px 14px 10px 16px; border-left: 3px solid var(--goud); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--goud) 8%, var(--bg)); }
+.aantekening p { margin: 0; white-space: pre-wrap; line-height: 1.55; font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; font-style: italic; }
+.aantekening footer { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 0.78rem; color: var(--zacht); }
+.aantekening footer span { flex: 1; }
+.aantekening footer .link-knop { padding: 4px 0; font-size: 0.82rem; }
+.aant-leeg { margin: 0; }
+.aant-nieuw { margin-top: 10px; }
+.aant-formulier { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.aant-formulier textarea { font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; }
+.aant-pagina { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--zacht); }
+.aant-pagina input { width: 130px; }
+.aant-formulier .knoppen-rij { margin: 0; }
+.aant-tegel { display: flex; align-items: center; gap: 14px; margin: 6px 0 20px; padding: 14px 16px; border-radius: 18px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #8a6a24, #2b1f08); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
+.aant-tegel i { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: rgb(255 255 255 / 0.14); color: #f3cf6e; font-style: normal; font-family: Georgia, serif; font-size: 1.7rem; }
+.aant-tegel span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.aant-tegel strong { font-family: var(--schreef); font-size: 1.15rem; font-weight: 800; }
+.aant-tegel small { font-size: 0.85rem; opacity: 0.85; }
+.aant-tegel b { font-size: 1.5rem; opacity: 0.7; }
+.aant-intro { margin: -4px 0 16px; }
+.aant-boek { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.aant-boekkop { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.aant-boekkop .aant-cover { width: 44px; height: 66px; flex: none; border-radius: 2px; object-fit: cover; box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 12px -4px rgb(0 0 0 / 0.3); }
+.aant-boekkop span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.aant-boekkop strong { font-family: var(--schreef); font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+.aant-boekkop small { color: var(--zacht); }
+.aant-boekkop b { color: var(--zacht); font-size: 1.3rem; }
+.aant-leegpagina { padding: 40px 10px; text-align: center; color: var(--zacht); }
+.aant-groot { margin: 0; font-family: Georgia, serif; font-size: 4rem; line-height: 1; color: var(--goud); }
+.aant-boekkop .aant-cover.geen-cover { display: grid; place-items: center; overflow: hidden; }
+.aant-boekkop .aant-cover .gc-titel { display: none; }
+.aant-boekkop .aant-cover .gc-letter { font-family: var(--schreef); font-size: 1.4rem; font-weight: 800; }
+.aant-formulier .aant-pagina { flex-direction: row; justify-content: flex-start; text-align: left; margin: 0; }
+.aant-formulier .aant-pagina input { flex: 0 0 140px; width: 140px; }

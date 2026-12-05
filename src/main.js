@@ -29,6 +29,7 @@ import {
   bewaarProfiel,
   haalProfielFoto,
   bewaarProfielFoto,
+  nieuwAantekeningId,
 } from './db.js';
 import {
   MIN_COVER_BREEDTE,
@@ -2782,6 +2783,67 @@ function statistiekenHtml(st, vanaf) {
     </section>`;
 }
 
+// --- Aantekeningen ---
+
+// In leesvolgorde: op bladzijde, dan wanneer je ze schreef.
+function gesorteerdeAantekeningen(lijst) {
+  return [...(lijst ?? [])].sort((a, b) => (a.pagina ?? Infinity) - (b.pagina ?? Infinity) || a.op.localeCompare(b.op));
+}
+function aantekeningHtml(a, bewerkbaar) {
+  const wanneer = new Date(a.op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `
+    <blockquote class="aantekening">
+      <p>${veilig(a.tekst)}</p>
+      <footer>
+        <span>${a.pagina ? `blz. ${a.pagina} · ` : ''}${wanneer}</span>
+        ${bewerkbaar ? `<button class="link-knop" data-aant="${a.id}" data-doe="wijzig">Wijzig</button><button class="link-knop zacht" data-aant="${a.id}" data-doe="weg">Verwijder</button>` : ''}
+      </footer>
+    </blockquote>`;
+}
+function aantekeningenTegel(boeken) {
+  const met = boeken.filter((b) => b.aantekeningen?.length);
+  const aantal = met.reduce((n, b) => n + b.aantekeningen.length, 0);
+  return `
+    <a class="aant-tegel" href="#/aantekeningen">
+      <i aria-hidden="true">❝</i>
+      <span><strong>Mijn aantekeningen</strong><small>${
+        aantal ? `${aantal === 1 ? '1 aantekening' : `${aantal} aantekeningen`} uit ${met.length === 1 ? '1 boek' : `${met.length} boeken`}` : 'Mooie passages en wijze lessen, per boek'
+      }</small></span>
+      <b aria-hidden="true">›</b>
+    </a>`;
+}
+async function toonAantekeningen() {
+  const nr = schermNr;
+  ruimCoversOp();
+  const boeken = await alleBoeken();
+  if (nr !== schermNr) return;
+  const laatste = (b) => b.aantekeningen.reduce((m, a) => (a.op > m ? a.op : m), '');
+  const met = boeken.filter((b) => b.aantekeningen?.length).sort((a, b) => laatste(b).localeCompare(laatste(a)));
+  app.innerHTML = `
+    <header class="kop">
+      <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
+      <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
+    </header>
+    ${
+      met.length
+        ? `<p class="zacht aant-intro">Per boek, het boek met je nieuwste aantekening bovenaan.</p>
+           ${met
+             .map(
+               (b) => `
+           <section class="aant-boek">
+             <a class="aant-boekkop" href="#/boek/${b.id}">
+               ${coverHtml(b, 'aant-cover')}
+               <span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}</small></span>
+               <b aria-hidden="true">›</b>
+             </a>
+             ${gesorteerdeAantekeningen(b.aantekeningen).map((a) => aantekeningHtml(a, false)).join('')}
+           </section>`
+             )
+             .join('')}`
+        : `<div class="aant-leegpagina"><p class="aant-groot">❝</p><p>Nog geen aantekeningen. Open een boek en tik op <b>+ Aantekening</b> om een mooie passage of wijze les te bewaren.</p></div>`
+    }`;
+}
+
 async function toonProfiel() {
   const nr = schermNr;
   ruimCoversOp();
@@ -2829,6 +2891,7 @@ async function toonProfiel() {
         </div>
       </div>
 
+      ${aantekeningenTegel(boeken)}
       ${statistiekenHtml(berekenStatistieken(boeken, profiel.statsVanaf), profiel.statsVanaf)}
       ${leesdoelHtml(boeken, profiel)}
       ${(() => {
@@ -3750,6 +3813,11 @@ async function toonBoek(id) {
         <p class="opgeslagen" id="opgeslagen">&nbsp;</p>
       </div>
 
+      <p class="label">Aantekeningen</p>
+      <div class="aantekeningen" id="aantekeningen"></div>
+      <div id="aant-vak"></div>
+      <button class="keuze aant-nieuw" id="aant-nieuw">+ Aantekening</button>
+
       <p class="label">Gelezen als</p>
       <div class="keuzes" id="leesvorm">
         ${Object.entries(LEESVORMEN).map(([k, naam]) => `<button class="keuze" data-vorm="${k}">${naam}</button>`).join('')}
@@ -4036,6 +4104,61 @@ async function toonBoek(id) {
   recensie.addEventListener('blur', bewaarRecensie);
   toonBoek.bewaarOpenstaand = bewaarRecensie;
 
+  // Aantekeningen: mooie passages en wijze lessen, los van de recensie.
+  const aantLijst = document.getElementById('aantekeningen');
+  const aantVak = document.getElementById('aant-vak');
+  const aantNieuw = document.getElementById('aant-nieuw');
+  const tekenAantekeningen = () => {
+    const lijst = gesorteerdeAantekeningen(boek.aantekeningen);
+    aantLijst.innerHTML = lijst.length
+      ? lijst.map((a) => aantekeningHtml(a, true)).join('')
+      : '<p class="zacht klein aant-leeg">Bewaar hier mooie passages of wijze lessen uit het boek. Je recensie is je oordeel; dit is wat je wilt onthouden.</p>';
+  };
+  const aantFormulier = (a) => {
+    aantNieuw.hidden = true;
+    aantVak.innerHTML = `
+      <div class="aant-formulier">
+        <textarea id="aant-tekst" rows="5" placeholder="Een mooie passage of wijze les…">${veilig(a?.tekst)}</textarea>
+        <label class="aant-pagina">Bladzijde <input id="aant-pagina" type="number" inputmode="numeric" min="1" value="${a?.pagina ?? ''}" placeholder="niet verplicht" /></label>
+        <div class="knoppen-rij">
+          <button class="hoofdknop" id="aant-bewaar">Bewaren</button>
+          <button class="tweede-knop" id="aant-annuleer">Annuleren</button>
+        </div>
+      </div>`;
+    const veld = document.getElementById('aant-tekst');
+    laatMeegroeien(veld);
+    veld.focus();
+    const sluit = () => {
+      aantVak.innerHTML = '';
+      aantNieuw.hidden = false;
+    };
+    document.getElementById('aant-annuleer').addEventListener('click', sluit);
+    document.getElementById('aant-bewaar').addEventListener('click', async () => {
+      const tekst = veld.value.trim();
+      if (!tekst) return veld.focus();
+      const pagina = Number.parseInt(document.getElementById('aant-pagina').value, 10);
+      const nieuw = { id: a?.id ?? nieuwAantekeningId(), tekst, pagina: pagina > 0 ? pagina : null, op: a?.op ?? new Date().toISOString() };
+      const lijst = (boek.aantekeningen ?? []).filter((x) => x.id !== nieuw.id);
+      await bewaar({ aantekeningen: [...lijst, nieuw] });
+      sluit();
+      tekenAantekeningen();
+      melding('Aantekening bewaard');
+    });
+  };
+  aantNieuw.addEventListener('click', () => aantFormulier(null));
+  aantLijst.addEventListener('click', async (e) => {
+    const knop = e.target.closest('[data-aant]');
+    if (!knop) return;
+    const a = (boek.aantekeningen ?? []).find((x) => x.id === knop.dataset.aant);
+    if (!a) return;
+    if (knop.dataset.doe === 'wijzig') aantFormulier(a);
+    if (knop.dataset.doe === 'weg' && confirm('Deze aantekening verwijderen?')) {
+      await bewaar({ aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
+      tekenAantekeningen();
+    }
+  });
+  tekenAantekeningen();
+
   document.getElementById('recensie-hulp').addEventListener('click', async () => {
     await bewaarRecensie();
     toonRecensieHulp(boek, async (tekst) => {
@@ -4133,7 +4256,8 @@ let bovenaan = null;
 
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
-  if (['#/boeken', '#/zoek'].includes(vorigeHash)) terugNaar = { href: '#/boeken', naam: 'Boeken' };
+  if (vorigeHash === '#/aantekeningen' && /^#\/boek\/\d+$/.test(location.hash)) terugNaar = { href: '#/aantekeningen', naam: 'Aantekeningen' };
+  else if (['#/boeken', '#/zoek'].includes(vorigeHash)) terugNaar = { href: '#/boeken', naam: 'Boeken' };
   else if (!/^#\/boek\/\d+$/.test(vorigeHash) && vorigeHash !== location.hash) terugNaar = { href: '#/', naam: 'Actueel' };
   scrollPlekken[vorigeHash] = window.scrollY;
   const vanBoek = Number(vorigeHash.match(/^#\/boek\/(\d+)$/)?.[1]) || 0;
@@ -4168,6 +4292,7 @@ async function route({ naarBoven = false } = {}) {
   else if (location.hash === '#/covers') toonCoversNalopen();
   else if (location.hash === '#/nieuws') toonNieuwsPagina();
   else if (location.hash === '#/watisnieuw') toonWatIsNieuwPagina();
+  else if (location.hash === '#/aantekeningen') toonAantekeningen();
   else if (location.hash === '#/kobo') toonKoboCheck();
   else if (geldigeMaand(location.hash.slice('#/analyse/'.length)) && location.hash.startsWith('#/analyse/')) toonAnalyse(location.hash.slice('#/analyse/'.length));
   else if (location.hash.startsWith('#/jaar/') && geldigJaar(location.hash.slice('#/jaar/'.length))) toonJaar(location.hash.slice('#/jaar/'.length));

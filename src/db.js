@@ -73,6 +73,24 @@ export function echteDatum(d) {
 
 // Controleert een boek uit een backup en zet het in de vaste vorm. Onbekende velden
 // vallen weg, verkeerde soorten gegevens worden leeg. Zonder titel: een fout.
+// Aantekeningen bij een boek: mooie passages en wijze lessen, los van de recensie.
+// Elk: { id, tekst, pagina (of null), op (datum en tijd) }.
+export function nieuwAantekeningId() {
+  return `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+export function schoneAantekeningen(lijst) {
+  if (!Array.isArray(lijst)) return [];
+  return lijst
+    .filter((a) => a && typeof a.tekst === 'string' && a.tekst.trim())
+    .slice(0, 1000)
+    .map((a) => ({
+      id: typeof a.id === 'string' && /^[\w-]{1,40}$/.test(a.id) ? a.id : nieuwAantekeningId(),
+      tekst: a.tekst.trim().slice(0, 5000),
+      pagina: Number.isInteger(a.pagina) && a.pagina > 0 && a.pagina < 50000 ? a.pagina : null,
+      op: typeof a.op === 'string' && !isNaN(Date.parse(a.op)) ? a.op : new Date().toISOString(),
+    }));
+}
+
 export function normaliseerBoek(b) {
   if (!b || typeof b !== 'object') throw new Error('Ongeldig boek in de backup.');
   const titel = typeof b.titel === 'string' ? b.titel.trim() : '';
@@ -96,6 +114,7 @@ export function normaliseerBoek(b) {
     sterren: getal(b.sterren, 1, 5),
     leesdata: Array.isArray(b.leesdata) ? b.leesdata.filter(echteDatum) : [],
     recensie: tekst(b.recensie),
+    aantekeningen: schoneAantekeningen(b.aantekeningen),
     opmerking: tekst(b.opmerking),
     koboWacht: b.koboWacht === true,
     koboGedownload: b.koboGedownload === true,
