@@ -2,7 +2,7 @@
 // zoals in de Kijkwijzer. Hooguit één ronde per maand, en alleen als er echt iets nieuws is:
 // verander dan UITGAVE (jjjj-mm) en de schermen. Wie de vorige ronde al zag, krijgt de nieuwe
 // één keer. Nieuwe gebruikers (nog geen boeken) krijgen hem niet. Altijd terug te zien via
-// Instellingen › Wat is nieuw.
+// Instellingen › Wat is nieuw, met alle eerdere rondes.
 export const UITGAVE = '2026-12';
 const SLEUTEL = 'watIsNieuwGezien';
 
@@ -64,7 +64,161 @@ export const SCHERMEN = [
     beeld: '<div class="wn-schets wn-wrapped"><small>Boeken Wrapped</small><strong>2026</strong></div>',
     kleur: ['#6e4710', '#1b1204'],
   },
+  {
+    label: 'Boeken Wrapped',
+    titel: 'Wrapped is rijker',
+    tekst: 'Nieuwe kaarten: hoe hoog je boeken <b>opgestapeld</b> zijn, je eerste en laatste boek, de <b>genre-race</b> door het jaar, hoe oud je boeken gemiddeld zijn en een <b>quiz</b>: welk boek gaf je de meeste sterren?',
+    waar: 'In Boeken Wrapped',
+    beeld: symbool('<span class="wn-stapel"><i style="--c:#8e3b46"></i><i style="--c:#2f6f8f"></i><i style="--c:#7a6440"></i><i style="--c:#5f7f4f"></i></span>', 'Bijna zo hoog als een voordeur'),
+    kleur: ['#7a3d2a', '#22100a'],
+  },
+  {
+    label: 'Boekennieuws',
+    titel: 'Nieuws met beeld',
+    tekst: 'Gaat een bericht over één boek, dan staat de <b>cover breed bovenaan</b>, zoals op een nieuwssite. Anders zie je een foto van de schrijver naast de tekst. Het nieuws komt uit veel meer bronnen.',
+    waar: 'Op Actueel, bij Boekennieuws',
+    beeld: symbool('<span class="wn-krant"><i></i><b></b><b></b><b></b></span>', 'Elke ochtend vers'),
+    kleur: ['#34505e', '#0f1a20'],
+  },
 ];
+
+// Een eenvoudige schets: een tekening of teken in het midden, met een regel eronder.
+function symbool(teken, regel) {
+  return `<div class="wn-schets wn-symbool"><div class="wn-teken">${teken}</div>${regel ? `<small>${regel}</small>` : ''}</div>`;
+}
+
+// Alle eerdere rondes, nieuwste eerst, om terug te lezen via Instellingen › Wat is nieuw.
+// 'eigen: true' = alleen in de app van de eigenaar (de deelbare app had het vanaf het begin, of niet).
+export const ARCHIEF = [
+  { uitgave: '2026-12', schermen: SCHERMEN },
+  {
+    uitgave: '2026-11',
+    schermen: [
+      {
+        label: 'Je boeken',
+        titel: 'Niet uitgelezen',
+        tekst: 'Gestopt met een boek? Kies <b>Niet uitgelezen</b>. Het telt niet mee als gelezen, en de tips leren ervan wat je minder ligt.',
+        waar: 'Bij de status van een boek',
+        beeld: symbool('<span class="wn-pil">Niet uitgelezen</span>', ''),
+        kleur: ['#6b5b4b', '#1e1813'],
+      },
+      {
+        label: 'Delen',
+        titel: 'Deel een boek als kaart',
+        tekst: 'Deel een gelezen boek als <b>mooie afbeelding</b>: cover, sterren en een zin uit je recensie, klaar voor WhatsApp of Instagram.',
+        waar: 'Op de pagina van een boek, knop Deel',
+        beeld: symbool('<span class="wn-kaartje"><i></i><b>★★★★★</b></span>', ''),
+        kleur: ['#2f6f8f', '#0e2230'],
+      },
+      {
+        label: 'Terugblikken',
+        titel: 'Je leesmaand en leesjaar',
+        tekst: 'Elke maand een <b>leesanalyse</b>: hoeveel je las, welke genres en je hoogtepunten. In december een terugblik op je jaar, en een <b>zacht leesdoel</b> zonder meldingen of druk.',
+        waar: 'Op Actueel en bij Profiel',
+        beeld: symbool('<span class="wn-staafjes"><i style="--h:40%"></i><i style="--h:70%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i style="--h:65%"></i></span>', ''),
+        kleur: ['#5a3f7d', '#1b1229'],
+      },
+      {
+        label: 'Ontwerp',
+        titel: 'Kleur uit de cover',
+        tekst: 'De bovenkant van een boekpagina krijgt de <b>kleur van de cover</b>. Plus een nieuw logo: een open boek met een gouden legger.',
+        waar: 'Op de pagina van een boek',
+        beeld: symbool('<span class="wn-boekje"></span>', ''),
+        kleur: ['#8a5a2b', '#24170a'],
+      },
+      {
+        label: 'Toevoegen',
+        titel: 'Sneller toevoegen',
+        tekst: 'Bij Wil ik lezen en Aan het lezen kies je meteen <b>Wacht op Kobo Plus</b>, <b>Gedownload in Kobo</b> of <b>Papieren boek gekocht</b>. Ondertitels staan apart, en het zoekveld schuift boven het toetsenbord.',
+        waar: 'Bij Toevoegen en Boeken',
+        beeld: symbool('<span class="wn-plus">+</span>', ''),
+        kleur: ['#2a6b52', '#0b2219'],
+      },
+    ],
+  },
+  {
+    uitgave: '2026-10',
+    eigen: true,
+    schermen: [
+      {
+        label: 'Tips',
+        titel: 'Tips voor jou',
+        tekst: 'Elke week <b>nieuwe boekentips</b> die passen bij wat je leest. Tik op Wil ik lezen, Al gelezen of Niet voor mij.',
+        waar: 'Op Actueel',
+        beeld: symbool('<span class="wn-tips"><span class="wn-tip" style="--c:#8e3b46"><i></i><span></span></span></span>', ''),
+        kleur: ['#8e3b46', '#3a1218'],
+      },
+      {
+        label: 'Boekennieuws',
+        titel: 'Elke ochtend boekennieuws',
+        tekst: 'Nieuwe boeken van je schrijvers, prijzen en verfilmingen, <b>in de app te lezen</b> in eigen woorden, met een link naar het hele bericht.',
+        waar: 'Op Actueel',
+        beeld: symbool('<span class="wn-krant"><i></i><b></b><b></b><b></b></span>', ''),
+        kleur: ['#34505e', '#0f1a20'],
+      },
+      {
+        label: 'Je boeken',
+        titel: 'Reeksen, schrijvers en films',
+        tekst: 'De app weet welk deel van een <b>reeks</b> je hebt en wat het volgende is. Bij een boek lees je over de <b>schrijver</b> en zie je of het verfilmd is.',
+        waar: 'Op de pagina van een boek',
+        beeld: symbool('<span class="wn-reeks"><i>1</i><i>2</i><i class="leeg">3</i></span>', ''),
+        kleur: ['#3c4f7d', '#141c31'],
+      },
+      {
+        label: 'Toevoegen',
+        titel: 'Meerdere boeken tegelijk',
+        tekst: 'Plak een lijstje titels of <b>scan een stuk tekst</b>, vink aan wat klopt, en alles staat in één keer in je lijst.',
+        waar: 'Bij Toevoegen',
+        beeld: symbool('<span class="wn-vinkjes"><i>✓</i><i>✓</i><i></i></span>', ''),
+        kleur: ['#2a6b52', '#0b2219'],
+      },
+      {
+        label: 'Profiel',
+        titel: 'Categorieën en statistieken',
+        tekst: 'Elk boek heeft een <b>categorie</b>. Op je profiel zie je hoeveel je per jaar en per genre leest, en je gemiddelde sterren.',
+        waar: 'Bij Profiel',
+        beeld: symbool('<span class="wn-staafjes"><i style="--h:80%"></i><i style="--h:50%"></i><i style="--h:65%"></i><i style="--h:35%"></i></span>', ''),
+        kleur: ['#5f7f4f', '#1a2414'],
+      },
+    ],
+  },
+];
+
+// Het archief voor deze app: in de deelbare app zonder de rondes van vóór zijn start.
+export function archief({ deelbaar = false } = {}) {
+  return ARCHIEF.filter((r) => !(deelbaar && r.eigen));
+}
+
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+export function uitgaveNaam(uitgave) {
+  const [j, m] = uitgave.split('-');
+  return `${MAANDEN[Number(m) - 1]} ${j}`;
+}
+
+// De pagina Wat is nieuw: per maand een kaart; tik op de kaart of op een onderdeel om door te bladeren.
+export function archiefHtml(opties) {
+  return archief(opties)
+    .map(
+      (r) => `
+    <section class="wn-maand">
+      <button class="wn-maandkop" data-wn-maand="${r.uitgave}" data-wn-start="0" style="--van:${r.schermen[0].kleur[0]};--tot:${r.schermen[0].kleur[1]}">
+        <span class="wn-maandlabel">${r.uitgave === UITGAVE ? 'Nieuwste' : 'Eerder'}</span>
+        <strong>${uitgaveNaam(r.uitgave)}</strong>
+        <span class="wn-maandaantal">${r.schermen.length} vernieuwingen · bekijk ›</span>
+      </button>
+      <ol class="wn-lijst">${r.schermen
+        .map(
+          (sch, i) => `
+        <li><button data-wn-maand="${r.uitgave}" data-wn-start="${i}">
+          <i style="--van:${sch.kleur[0]};--tot:${sch.kleur[1]}"></i>
+          <span><small>${sch.label}</small>${sch.titel}</span><b aria-hidden="true">›</b>
+        </button></li>`
+        )
+        .join('')}</ol>
+    </section>`
+    )
+    .join('');
+}
 
 // opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
 export function moetWatIsNieuwTonen(opslag) {
@@ -83,14 +237,13 @@ export function markeerWatIsNieuw(opslag) {
 }
 
 // Toont het venster. Sluiten (Klaar, Overslaan, Escape of buiten tikken) markeert hem als gezien.
-export function toonWatIsNieuw(opslag, { app = 'Boeken' } = {}) {
+export function toonWatIsNieuw(opslag, { app = 'Boeken', schermen = SCHERMEN, start = 0, kop = '' } = {}) {
   if (document.querySelector('.wn-laag')) return;
-  const schermen = SCHERMEN;
   const laag = document.createElement('div');
   laag.className = 'wn-laag';
   laag.innerHTML = `
     <div class="wn-venster" role="dialog" aria-modal="true" aria-labelledby="wn-titel-0">
-      <div class="wn-boven"><span class="wn-nieuw">Nieuw in ${app}</span><button class="wn-sluit" aria-label="Sluiten">✕</button></div>
+      <div class="wn-boven"><span class="wn-nieuw">${kop || `Nieuw in ${app}`}</span><button class="wn-sluit" aria-label="Sluiten">✕</button></div>
       <div class="wn-schermen" tabindex="-1">${schermen
         .map(
           (s, i) => `
@@ -136,5 +289,12 @@ export function toonWatIsNieuw(opslag, { app = 'Boeken' } = {}) {
   verder.addEventListener('click', () => (nu() >= schermen.length - 1 ? sluit() : rij.scrollTo({ left: (nu() + 1) * rij.clientWidth, behavior: 'smooth' })));
   laag.querySelector('.wn-sluit').addEventListener('click', sluit);
   laag.addEventListener('click', (e) => e.target === laag && sluit());
+  if (start > 0) {
+    // Meteen op het gekozen onderdeel beginnen, zonder te schuiven.
+    requestAnimationFrame(() => {
+      rij.scrollLeft = start * rij.clientWidth;
+      bij();
+    });
+  }
   verder.focus();
 }

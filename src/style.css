@@ -1281,3 +1281,53 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .w-quiz.klaar .winnaar .w-cover { outline-color: #f3cf6e; }
 .w-quiz .gekozen:not(.winnaar) .w-cover { outline-color: rgb(255 255 255 / 0.5); }
 .w-quiz-uitslag { min-height: 1.5em; font-weight: 600; }
+
+/* ===== Wat is nieuw: ingang in Instellingen en pagina met alle rondes ===== */
+.wn-ingang { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; padding: 14px 16px; border-radius: 18px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #1d5a43, #0b2219); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
+.wn-ingang i { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: rgb(255 255 255 / 0.14); color: var(--goud); font-style: normal; font-size: 1.3rem; }
+.wn-ingang span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.wn-ingang strong { font-family: var(--schreef); font-size: 1.15rem; font-weight: 800; }
+.wn-ingang small { font-size: 0.85rem; opacity: 0.8; }
+.wn-ingang b { font-size: 1.5rem; opacity: 0.7; }
+.wn-intro { margin: -4px 0 16px; }
+.wn-maand { margin-bottom: 26px; }
+.wn-maandkop { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 22px 20px; border: 0; border-radius: 20px; color: #fff; text-align: left; font: inherit; cursor: pointer; background: linear-gradient(135deg, var(--van), var(--tot)); box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55); }
+.wn-maandlabel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #f3cf6e; }
+.wn-maandkop strong { font-family: var(--schreef); font-weight: 900; font-size: 2rem; line-height: 1.05; text-transform: capitalize; }
+.proef .wn-maandkop strong { font-stretch: 80%; text-transform: uppercase; }
+.wn-maandaantal { margin-top: 6px; font-size: 0.85rem; opacity: 0.85; }
+.wn-lijst { list-style: none; margin: 6px 0 0; padding: 0; }
+.wn-lijst li + li { border-top: 1px solid var(--lijn); }
+.wn-lijst button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 2px; border: 0; background: none; color: var(--tekst); font: inherit; text-align: left; cursor: pointer; }
+.wn-lijst i { width: 34px; height: 34px; flex: none; border-radius: 10px; background: linear-gradient(135deg, var(--van), var(--tot)); }
+.wn-lijst span { flex: 1; display: flex; flex-direction: column; font-weight: 700; line-height: 1.25; }
+.wn-lijst small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--zacht); }
+.wn-lijst b { color: var(--zacht); font-size: 1.3rem; }
+/* Schetsen voor de oudere rondes */
+.wn-symbool { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.wn-symbool small { font-size: 0.8rem; font-weight: 600; opacity: 0.85; }
+.wn-teken { display: flex; justify-content: center; }
+.wn-stapel { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.wn-stapel i { display: block; width: 120px; height: 18px; border-radius: 2px; background: var(--c); box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 3px 8px rgb(0 0 0 / 0.3); }
+.wn-stapel i:nth-child(2) { transform: translateX(8px); width: 108px; }
+.wn-stapel i:nth-child(3) { transform: translateX(-6px); width: 126px; }
+.wn-krant { display: grid; grid-template-columns: 70px 110px; grid-template-rows: repeat(3, 12px); gap: 8px 12px; padding: 14px; border-radius: 12px; background: rgb(255 255 255 / 0.14); }
+.wn-krant i { grid-row: 1 / span 3; border-radius: 4px; background: rgb(255 255 255 / 0.85); }
+.wn-krant b { border-radius: 4px; background: rgb(255 255 255 / 0.5); }
+.wn-krant b:first-of-type { background: #fff; }
+.wn-pil { padding: 10px 18px; border-radius: 999px; background: #fff; color: var(--tot); font-weight: 800; box-shadow: 0 8px 20px rgb(0 0 0 / 0.3); }
+.wn-kaartje { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 14px; background: rgb(255 255 255 / 0.95); color: #c79a2b; transform: rotate(-3deg); box-shadow: 0 12px 26px rgb(0 0 0 / 0.35); }
+.wn-kaartje i { width: 56px; height: 84px; border-radius: 3px; background: linear-gradient(160deg, var(--van), var(--tot)); }
+.wn-kaartje b { font-size: 0.85rem; letter-spacing: 0.08em; }
+.wn-staafjes { display: flex; align-items: flex-end; gap: 10px; height: 110px; }
+.wn-staafjes i { width: 24px; height: var(--h); border-radius: 6px 6px 2px 2px; background: rgb(255 255 255 / 0.85); }
+.wn-staafjes i:nth-child(even) { background: #f3cf6e; }
+.wn-boekje { position: relative; width: 120px; height: 84px; border-radius: 4px 4px 8px 8px; background: linear-gradient(90deg, #fff 49%, #e8e2d6 50%, #fff 51%); box-shadow: 0 12px 26px rgb(0 0 0 / 0.35); }
+.wn-boekje::after { content: ''; position: absolute; left: 50%; top: 0; width: 10px; height: 104px; margin-left: 8px; background: #d9a92e; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
+.wn-plus { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #fff; color: var(--tot); font-size: 3rem; font-weight: 300; box-shadow: 0 12px 26px rgb(0 0 0 / 0.35); }
+.wn-reeks { display: flex; gap: 10px; }
+.wn-reeks i { display: grid; place-items: center; width: 52px; height: 78px; border-radius: 3px; background: rgb(255 255 255 / 0.9); color: var(--tot); font-style: normal; font-weight: 900; font-size: 1.4rem; box-shadow: 0 8px 18px rgb(0 0 0 / 0.3); }
+.wn-reeks i.leeg { background: transparent; color: #fff; border: 2px dashed rgb(255 255 255 / 0.6); box-shadow: none; }
+.wn-vinkjes { display: flex; flex-direction: column; gap: 8px; width: 180px; }
+.wn-vinkjes i { display: flex; align-items: center; height: 28px; padding-left: 10px; border-radius: 8px; background: rgb(255 255 255 / 0.18); color: #f3cf6e; font-style: normal; font-weight: 900; }
+.wn-vinkjes i:empty { opacity: 0.6; }
