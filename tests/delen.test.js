@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deelTekst, bolZoekUrl, OPENING } from '../src/delen.js';
+import { deelTekst, bolZoekUrl, OPENING, tipBericht, passageBericht } from '../src/delen.js';
 
 describe('boek delen', () => {
   const pelgrim = {
@@ -38,5 +38,14 @@ describe('boek delen', () => {
 
   it('zoekt bij bol.com op titel en auteur als er geen ISBN is', () => {
     expect(bolZoekUrl({ titel: 'Vaderland', auteurs: ['Robert Harris'] })).toBe('https://www.bol.com/nl/nl/s/?searchtext=Vaderland%20Robert%20Harris');
+  });
+
+  it('bijschrift bij de deelkaart: een korte tip met links', () => {
+    expect(tipBericht({ ...pelgrim, status: 'Bezig' })).toBe(
+      'Hier een leuke tip, ik lees nu Ik ben Pelgrim van Terry Hayes.\n\nKobo: https://www.kobo.com/nl/nl/search?query=Ik%20ben%20Pelgrim%20Terry%20Hayes\nBol.com: https://www.bol.com/nl/nl/s/?searchtext=9789021807140'
+    );
+    expect(tipBericht(pelgrim).startsWith('Hier een leuke tip, ik heb net Ik ben Pelgrim van Terry Hayes uitgelezen. ★★★★☆\n\nKobo:')).toBe(true);
+    expect(tipBericht({ ...pelgrim, status: 'Wil ik lezen' }).startsWith('Hier een leuke tip, Ik ben Pelgrim van Terry Hayes staat op mijn leeslijst.')).toBe(true);
+    expect(passageBericht(pelgrim)).toContain('Een mooie passage uit Ik ben Pelgrim van Terry Hayes.\n\nKobo:');
   });
 });

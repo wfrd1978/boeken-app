@@ -672,6 +672,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rij-kop .link-knop { color: var(--zacht); font-size: 0.9rem; text-decoration: none; }
 
 /* --- Deelkaart --- */
+.deel-uitleg { margin: 6px 0 12px; text-align: center; }
 .deelkaart-vak { display: grid; place-items: center; min-height: 200px; margin-bottom: 14px; }
 .deelkaart { width: 100%; max-width: 300px; aspect-ratio: 4 / 5; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); display: block; }
 #deel-laag .hoofdknop, #deel-laag .tweede-knop { width: 100%; }
@@ -1170,20 +1171,28 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .st-logo { width: 84px; height: 84px; margin-bottom: 22px; filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.18)); }
 .st-naam { margin: 0; font-family: 'Archivo', -apple-system, system-ui, sans-serif; font-stretch: 72%; font-weight: 900; text-transform: uppercase; font-size: 3rem; line-height: 1; letter-spacing: -0.005em; }
 .st-naam span { color: var(--accent); }
-.st-payoff { margin: 12px 0 0; font-size: 1.05rem; color: var(--zacht); animation: st-in 0.5s ease 0.95s both; }
+.st-payoff { margin: 12px 0 0; font-size: 1.05rem; color: var(--zacht); }
 /* De naam wordt 'getypt': letter voor letter, met een groen cursorstreepje dat meeloopt en aan het eind knippert. */
 .st-naam i { position: relative; font-style: normal; opacity: 0; animation: st-letter 1ms linear calc(0.2s + var(--i) * 70ms) forwards; }
 .st-naam i::after {
   content: ''; position: absolute; top: 6%; bottom: 6%; right: -5px; width: 3px; background: var(--accent); opacity: 0;
   animation: st-cursor 70ms steps(1) calc(0.2s + var(--i) * 70ms);
 }
-.st-naam i.laatst::after { animation: st-knipper 0.9s steps(1) calc(0.2s + var(--i) * 70ms) infinite; }
+.st-naam i.laatst::after { animation: st-cursor 0.3s steps(1) calc(0.2s + var(--i) * 70ms); }
+/* Daarna wordt de payoff getypt, iets sneller en met een dunner streepje dat aan het eind blijft knipperen. */
+.st-payoff i { position: relative; font-style: normal; opacity: 0; animation: st-letter 1ms linear calc(1.1s + var(--j) * 38ms) forwards; }
+.st-payoff i::after {
+  content: ''; position: absolute; top: 8%; bottom: 4%; right: -3px; width: 2px; background: var(--accent); opacity: 0;
+  animation: st-cursor 38ms steps(1) calc(1.1s + var(--j) * 38ms);
+}
+.st-payoff i.laatst::after { animation: st-knipper 0.9s steps(1) calc(1.1s + var(--j) * 38ms) infinite; }
+.gaat .st-payoff i::after { display: none; }
 .gaat .st-naam i::after { display: none; }
 @keyframes st-letter { to { opacity: 1; } }
 @keyframes st-cursor { from, to { opacity: 1; } }
 @keyframes st-knipper { 0% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes st-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .st-payoff, .st-naam i { animation: none; opacity: 1; } .st-naam i::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .st-payoff i, .st-naam i { animation: none; opacity: 1; } .st-naam i::after, .st-payoff i::after { display: none; } }
 
 /* De gouden legger uit het logo, subtiel, bij de boeken die je nu leest. */
 .proef .held:not(.tip-held)::after, .proef .leest-cover .legger, .proef #cover-vak.leest::after {

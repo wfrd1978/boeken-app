@@ -37,8 +37,50 @@ export function deelTekst(boek, recensieMetOpmaak = boek.recensie) {
   if (mijn) blokken.push(`Wat ik ervan vond:\n"${mijn}"`);
   const synopsis = inkorten(boek.synopsis, 350);
   if (synopsis) blokken.push(`Waar het over gaat:\n${synopsis}`);
-  blokken.push(`Kobo: ${koboZoekUrl(boek)}\nBol.com: ${bolZoekUrl(boek)}`);
+  blokken.push(winkels(boek));
   return blokken.join('\n\n');
+}
+
+// Het korte bijschrift bij een deelkaart: één zin als tip, en waar je het boek vindt.
+export function tipBericht(boek) {
+  const auteurs = (boek.auteurs ?? []).join(' & ');
+  const t = auteurs ? `${boek.titel} van ${auteurs}` : boek.titel;
+  const sterren = boek.sterren ? ` ${'★'.repeat(boek.sterren)}${'☆'.repeat(5 - boek.sterren)}` : '';
+  const zin =
+    boek.status === 'Bezig'
+      ? `Hier een leuke tip, ik lees nu ${t}.`
+      : boek.status === 'Gelezen'
+        ? `Hier een leuke tip, ik heb net ${t} uitgelezen.${sterren}`
+        : boek.status === 'Wil ik lezen'
+          ? `Hier een leuke tip, ${t} staat op mijn leeslijst.`
+          : `Hier een leuke tip: ${t}.`;
+  return `${zin}\n\n${winkels(boek)}`;
+}
+
+// Bij een aantekening: waar de passage vandaan komt, en waar je het boek vindt.
+export function passageBericht(boek) {
+  const auteurs = (boek.auteurs ?? []).join(' & ');
+  return `Een mooie passage uit ${auteurs ? `${boek.titel} van ${auteurs}` : boek.titel}.\n\n${winkels(boek)}`;
+}
+
+function winkels(boek) {
+  return `Kobo: ${koboZoekUrl(boek)}\nBol.com: ${bolZoekUrl(boek)}`;
+}
+
+// Een deelkaart delen, met het bijschrift erbij. Sommige apps (zoals WhatsApp) laten de tekst
+// bij een foto weg; daarom staat het bijschrift ook op het klembord, om zelf te plakken.
+// Geeft 'gedeeld', 'geannuleerd' of 'kan niet'.
+export async function deelBeeld(bestand, bijschrift = '') {
+  if (!navigator.canShare?.({ files: [bestand] })) return 'kan niet';
+  if (bijschrift) await navigator.clipboard?.writeText(bijschrift).catch(() => {});
+  const metTekst = bijschrift && navigator.canShare({ text: bijschrift, files: [bestand] });
+  try {
+    await navigator.share(metTekst ? { text: bijschrift, files: [bestand] } : { files: [bestand] });
+    return 'gedeeld';
+  } catch (e) {
+    if (e.name === 'AbortError') return 'geannuleerd';
+    throw e;
+  }
 }
 
 // Geeft 'gedeeld', 'gekopieerd' of 'geannuleerd'.
