@@ -658,3 +658,43 @@ export async function coverUitKlembord() {
   }
   return { cover: null, gevonden };
 }
+
+// --- Andere boeken van een schrijver (voor de schrijverspagina) ---
+// Eerst Nederlandse uitgaven bij Google Books; zijn dat er weinig, dan alle talen, en lukt Google
+// niet (daglimiet), dan Open Library. Bundels en boxen vallen weg, net als dubbele titels.
+const BUNDEL = /\b(omnibus|box ?set|boxset|verzamel|bundel|collection|trilogie|trilogy|\d\s*-?\s*in\s*-?\s*1|deel \d+\s*(t\/m|-)\s*\d+|books? \d+\s*-\s*\d+)\b/i;
+
+export function boekenVanSchrijver(resultaten, naam, eigen = []) {
+  const gezocht = kaal(naam).trim();
+  const kort = (t) => kaal(String(t ?? '').split(/[:(]/)[0]).trim();
+  const eigenTitels = new Set(eigen.map((b) => kort(b.titel)).filter(Boolean));
+  const gezien = new Map();
+  for (const b of resultaten) {
+    if (!b?.titel || BUNDEL.test(b.titel)) continue;
+    if (!(b.auteurs ?? []).some((a) => kaal(a).trim() === gezocht)) continue;
+    const k = kort(b.titel);
+    if (!k || eigenTitels.has(k) || vindDubbel(b, eigen)) continue;
+    const eerder = gezien.get(k);
+    if (!eerder) gezien.set(k, { ...b });
+    else for (const veld of ['coverUrl', 'isbn', 'jaar', 'synopsis']) if (!eerder[veld] && b[veld]) eerder[veld] = b[veld];
+  }
+  // Met cover eerst, daarna het nieuwste boek bovenaan.
+  return [...gezien.values()].sort((a, b) => Boolean(b.coverUrl) - Boolean(a.coverUrl) || (b.jaar ?? 0) - (a.jaar ?? 0));
+}
+
+export async function zoekVanSchrijver(naam, eigen = []) {
+  const vraag = `inauthor:"${naam.trim()}"`;
+  let lijst = [];
+  try {
+    lijst = boekenVanSchrijver(await zoekGoogleBooks(vraag, true, 40), naam, eigen);
+    if (lijst.length < 4) lijst = boekenVanSchrijver([...lijst, ...(await zoekGoogleBooks(vraag, false, 40))], naam, eigen);
+  } catch {
+    // Google lukt niet: dan Open Library.
+  }
+  if (lijst.length < 4) {
+    const ol = await zoekOpenLibrary(`author:"${naam.trim()}"`, 30).catch(() => []);
+    lijst = boekenVanSchrijver([...lijst, ...ol], naam, eigen);
+  }
+  for (const b of lijst) if (!b.coverUrl && b.isbn) b.coverUrl = biblionCoverUrl(b.isbn);
+  return lijst.slice(0, 30);
+}

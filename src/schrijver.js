@@ -4,10 +4,11 @@
 import { db } from './db.js';
 import { kaal, titelKern as kern } from './dubbel.js';
 import { veiligeUrl } from './veilig.js';
+import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 5;
+const VERSIE = 6;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -15,7 +16,15 @@ const KORT = 220;
 const WACHTTIJD = 20000;
 
 // Is dit een pagina over een schrijver? Anders liever niets dan de verkeerde persoon.
-const SCHRIJVERWOORDEN = /schrijver|schrijfster|auteur|romancier|journalist|columnist|dichter|biograaf|writer|novelist|author|journalist/i;
+// Ook in andere talen (omschrijvingen van Wikidata) en beroepen van schrijvers van non-fictie.
+const SCHRIJVERWOORDEN = new RegExp(
+  [
+    'schrijver', 'schrijfster', 'auteur', 'romancier', 'journalist', 'columnist', 'dichter', 'biograaf', 'writer', 'novelist', 'author', 'poet',
+    'schriftsteller', 'autor', 'écrivain', 'ecrivain', 'romancière', 'författare', 'forfatter', 'forfattar', 'kirjailija', 'escritor', 'scrittore', 'scrittrice',
+    'theoloog', 'theologian', 'predikant', 'pastor', 'dominee', 'historicus', 'historian', 'filosoof', 'philosopher', 'essayist', 'publicist', 'presentator',
+  ].join('|'),
+  'i'
+);
 
 async function haal(url, poging = 1) {
   const ctrl = new AbortController();
@@ -157,6 +166,45 @@ async function wikidataFoto(id) {
   return commonsFotoUrl(d?.entities?.[id]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value);
 }
 
+// Een foto bij Open Library: de schrijver met precies deze naam (bij meerdere: met de meeste
+// boeken). Geen foto daar, maar wel een koppeling naar Wikidata, dan de foto van Wikidata.
+async function openLibraryFoto(naam) {
+  const zoek = await haal(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(naam.trim())}&limit=10`);
+  const gezocht = kaal(naam).trim();
+  const kandidaten = (zoek?.docs ?? [])
+    .filter((d) => /^OL\d+A$/.test(d?.key ?? '') && [d.name, ...(d.alternate_names ?? [])].some((n) => typeof n === 'string' && kaal(n).trim() === gezocht))
+    .sort((a, b) => (b.work_count ?? 0) - (a.work_count ?? 0))
+    .slice(0, 2);
+  for (const k of kandidaten) {
+    const a = await haal(`https://openlibrary.org/authors/${k.key}.json`);
+    const id = (a?.photos ?? []).find((x) => Number.isInteger(x) && x > 0);
+    if (id) return `https://covers.openlibrary.org/a/id/${id}-M.jpg`;
+    const wd = a?.remote_ids?.wikidata;
+    if (/^Q\d+$/.test(wd ?? '')) {
+      const foto = await wikidataFoto(wd);
+      if (foto) return foto;
+    }
+  }
+  return '';
+}
+
+// Uiterste poging voor één schrijver zonder foto: Wikidata (ook schuilnamen), dan Open Library.
+// Geeft '' als er echt niets is; gooit een fout als het ophalen mislukte (dan later opnieuw).
+export async function extraFoto(naam, { wikidata = true } = {}) {
+  if (wikidata) {
+    for (const taal of ['nl', 'en']) {
+      const zoek = await haal(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(naam.trim())}&language=${taal}&uselang=${taal}&type=item&limit=7&format=json&origin=*`);
+      const id = kiesSchrijver(zoek?.search, naam);
+      if (id) {
+        const foto = await wikidataFoto(id);
+        if (foto) return foto;
+        break;
+      }
+    }
+  }
+  return openLibraryFoto(naam);
+}
+
 // Films en series op basis van werken van deze schrijver, met de titels van het boek (nl en en).
 async function wikidata(naam) {
   const letterlijk = JSON.stringify(naam.trim());
@@ -221,12 +269,24 @@ export async function schrijverGegevens(naam) {
   const filmsMislukt = films === null;
   // Mislukt allebei (geen verbinding), dan niets bewaren: de volgende keer opnieuw proberen.
   if (infoMislukt && filmsMislukt && !bewaard) return null;
+  // Geen foto bij Wikipedia: dan Open Library (en bij geen Wikipedia-pagina ook Wikidata).
+  let foto = info?.foto || '';
+  let extraMislukt = false;
+  if (!foto && !infoMislukt) {
+    try {
+      foto = await extraFoto(naam, { wikidata: false });
+    } catch {
+      extraMislukt = true;
+    }
+  }
+  if (!foto && bewaard?.foto) foto = bewaard.foto;
   const nieuw = {
     v: VERSIE,
     op: new Date().toISOString(),
+    foto,
     info: infoMislukt ? (bewaard?.info ?? null) : info,
     films: filmsMislukt ? (bewaard?.films ?? []) : films,
-    onvolledig: infoMislukt || filmsMislukt || fotoMislukt,
+    onvolledig: infoMislukt || filmsMislukt || fotoMislukt || extraMislukt,
   };
   // Opnieuw lezen vlak voor het schrijven (een ander boek kan intussen een schrijver hebben
   // bewaard), en wat ouder is dan de bewaartijd weggooien, zodat de lijst niet blijft groeien.
@@ -241,7 +301,9 @@ export async function schrijverGegevens(naam) {
 // Per vijftig namen één vraag aan Wikipedia (eerst Nederlands, dan Engels), zodat een grote
 // kast niet tegen de grens van het aantal vragen per minuut loopt. Alleen een foto als de
 // korte omschrijving zegt dat het om een schrijver gaat. Per naam een maand bewaard.
-const FOTOS = 'schrijverFotos';
+const FOTOS = 'schrijverFotos2';
+const OUDE_FOTOS = 'schrijverFotos';
+const TALEN = ['nl', 'en', 'de', 'sv', 'no', 'da', 'fr'];
 const PER_KEER = 50;
 
 export function fotosUitAntwoord(d, namen) {
@@ -270,7 +332,7 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
   const zoek = [];
   for (const naam of namen) {
     const k = kaal(naam).trim();
-    const uitPagina = gegevens[k]?.info?.foto;
+    const uitPagina = gegevens[k]?.foto || gegevens[k]?.info?.foto;
     if (uitPagina) uit.set(naam, uitPagina);
     else if (bewaard[k] && vers(bewaard[k].op)) {
       if (bewaard[k].foto) uit.set(naam, bewaard[k].foto);
@@ -280,8 +342,9 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
 
   const gevonden = new Map();
   let mislukt = false;
-  for (const taal of ['nl', 'en']) {
+  for (const taal of TALEN) {
     const open = zoek.filter((n) => !gevonden.has(n));
+    if (!open.length) break;
     for (let i = 0; i < open.length; i += PER_KEER) {
       const groep = open.slice(i, i + PER_KEER);
       try {
@@ -298,11 +361,57 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
       tussendoor(new Map(uit));
     }
   }
+  // Nog steeds niets: per schrijver Wikidata en Open Library, twee tegelijk.
+  const rest = zoek.filter((n) => !gevonden.has(n));
+  const misluktPer = new Set();
+  let volgende = 0;
+  const werker = async () => {
+    while (volgende < rest.length) {
+      const n = rest[volgende++];
+      try {
+        const f = await extraFoto(n);
+        if (f) {
+          gevonden.set(n, f);
+          uit.set(n, f);
+          tussendoor(new Map(uit));
+        }
+      } catch {
+        misluktPer.add(n);
+      }
+    }
+  };
+  await Promise.all([werker(), werker()]);
+
   // Bewaren: gevonden foto's altijd, 'geen foto' alleen als niets mislukte (anders later opnieuw).
   const nu = (await db.instellingen.get(FOTOS))?.waarde ?? {};
   for (const [k, v] of Object.entries(nu)) if (!vers(v?.op)) delete nu[k];
   const op = new Date().toISOString();
-  for (const n of zoek) if (gevonden.has(n) || !mislukt) nu[kaal(n).trim()] = { foto: gevonden.get(n) ?? '', op };
+  for (const n of zoek) if (gevonden.has(n) || (!mislukt && !misluktPer.has(n))) nu[kaal(n).trim()] = { foto: gevonden.get(n) ?? '', op };
   await db.instellingen.put({ sleutel: FOTOS, waarde: nu });
+  // De oude lijst (van voor de extra bronnen) opruimen.
+  await db.instellingen.delete(OUDE_FOTOS).catch(() => {});
   return uit;
+}
+
+// --- Andere boeken van de schrijver, die nog niet in je kast staan ---
+// De zoekresultaten twee weken bewaard (per schrijver, niet in de backup); je eigen boeken
+// gaan er bij het tonen af, zodat een boek dat je net toevoegde meteen verdwijnt.
+const ANDERE = 'schrijverBoeken';
+const ANDERE_DAGEN = 14;
+
+export async function andereBoeken(naam, eigen = []) {
+  const sleutel = kaal(naam).trim();
+  const alle = (await db.instellingen.get(ANDERE))?.waarde ?? {};
+  let lijst = alle[sleutel];
+  if (!(lijst && Date.now() - Date.parse(lijst.op) < ANDERE_DAGEN * 86400000)) {
+    if (!navigator.onLine) return boekenVanSchrijver(lijst?.boeken ?? [], naam, eigen).slice(0, 12);
+    const boeken = await zoekVanSchrijver(naam, []);
+    if (!boeken.length) return boekenVanSchrijver(lijst?.boeken ?? [], naam, eigen).slice(0, 12);
+    lijst = { op: new Date().toISOString(), boeken: boeken.map(({ onderwerpen, werk, ...b }) => b) };
+    const nu = (await db.instellingen.get(ANDERE))?.waarde ?? {};
+    for (const [k, v] of Object.entries(nu)) if (!(Date.now() - Date.parse(v?.op) < ANDERE_DAGEN * 86400000)) delete nu[k];
+    nu[sleutel] = lijst;
+    await db.instellingen.put({ sleutel: ANDERE, waarde: nu });
+  }
+  return boekenVanSchrijver(lijst.boeken, naam, eigen).slice(0, 12);
 }

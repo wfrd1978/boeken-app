@@ -58,7 +58,7 @@ import { deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './de
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, schrijverGegevens, schrijverFotos } from './schrijver.js';
+import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -3554,7 +3554,7 @@ async function toonSchrijver(naam) {
     </header>
     <section class="schrijver-pagina">
       <div class="sp-kop">
-        <div class="sp-foto" id="sp-foto">${veilig(naam.charAt(0))}</div>
+        <div class="sp-foto" id="sp-foto">${veilig(initialen(naam))}</div>
         <div>
           <p class="lezer-label">Schrijver</p>
           <h1>${veilig(naam)}</h1>
@@ -3564,16 +3564,69 @@ async function toonSchrijver(naam) {
       <div class="sp-tekst" id="sp-tekst"></div>
       <h2 class="stat-kop">In je kast</h2>
     </section>
-    <ul class="lijst">${boeken.map(boekRegel).join('')}</ul>`;
-  const info = (await schrijverGegevens(naam).catch(() => null))?.info;
-  if (!info || nr !== schermNr) return;
-  if (info.foto) document.getElementById('sp-foto').outerHTML = `<img class="sp-foto" src="${veilig(info.foto)}" alt="" data-bij-fout="weg" />`;
+    <ul class="lijst">${boeken.map(boekRegel).join('')}</ul>
+    <section class="sp-meer" id="sp-meer" hidden>
+      <h2 class="stat-kop">Nog niet in je kast</h2>
+      <p class="zacht klein">Andere boeken van ${veilig(naam)}. Ze staan nog niet op je lijst; met <b>+ Wil ik lezen</b> zet je er een op je leeslijst.</p>
+      <div class="sp-meer-rij" id="sp-meer-rij"></div>
+    </section>`;
+  toonAndereBoeken(naam, boeken, nr);
+  const gegevens = await schrijverGegevens(naam).catch(() => null);
+  if (!gegevens || nr !== schermNr) return;
+  const info = gegevens.info;
+  const foto = gegevens.foto || info?.foto;
+  // De initialen blijven eronder staan: laadt de foto niet, dan haalt de app hem weg.
+  if (foto) document.getElementById('sp-foto').insertAdjacentHTML('beforeend', `<img src="${veilig(foto)}" alt="" data-bij-fout="weg" />`);
+  if (!info) return;
   document.getElementById('sp-tekst').innerHTML = `
     <p>${veilig(info.tekst)}</p>
     ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer op Wikipedia ↗</a>` : ''}`;
 }
 
+// Op de schrijverspagina: boeken van deze schrijver die nog niet in je kast staan.
+async function toonAndereBoeken(naam, eigen, nr) {
+  const lijst = await andereBoeken(naam, eigen).catch(() => []);
+  const vak = document.getElementById('sp-meer');
+  if (!lijst.length || nr !== schermNr || !vak) return;
+  document.getElementById('sp-meer-rij').innerHTML = lijst
+    .map(
+      (b, i) => `<div class="sp-meer-boek">
+        <span class="sp-meer-label">Niet in je kast</span>
+        ${coverHtml(b, 'sp-meer-cover', lijstLinks)}
+        <strong>${veilig(titelDelen(b.titel).hoofd)}</strong>
+        ${b.jaar ? `<small>${veilig(b.jaar)}</small>` : ''}
+        <button class="keuze sp-plus" data-i="${i}">+ Wil ik lezen</button>
+      </div>`
+    )
+    .join('');
+  vak.hidden = false;
+  vak.addEventListener('click', async (e) => {
+    const knop = e.target.closest('.sp-plus');
+    if (!knop || knop.disabled) return;
+    knop.disabled = true;
+    const b = lijst[Number(knop.dataset.i)];
+    const mijn = await alleBoeken();
+    const al = vindDubbel(b, mijn);
+    if (!al) {
+      await boekToevoegen({ ...b, status: 'Wil ik lezen', categorie: raadCategorie(b, mijn), bron: 'schrijver', verrijkt: false });
+      verrijkAlles();
+    }
+    knop.textContent = al ? 'Staat al in je lijst' : '✓ Op je leeslijst';
+    knop.closest('.sp-meer-boek').classList.add('toegevoegd');
+    melding(al ? 'Dat boek staat al in je lijst' : `"${titelDelen(b.titel).hoofd}" op je leeslijst gezet`);
+  });
+}
+
 // --- Alle schrijvers: een tweede kijk op je kast (bereikbaar via de keuze bovenaan Boeken) ---
+
+// Initialen van een schrijver voor het bolletje zonder foto: 'John Mark Comer' → JC.
+function initialen(naam) {
+  const woorden = String(naam ?? '').trim().split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  if (!woorden.length) return '?';
+  const eerste = woorden[0].match(/\p{L}/u)[0];
+  const laatste = woorden.length > 1 ? woorden.at(-1).match(/\p{L}/u)[0] : '';
+  return (eerste + laatste).toUpperCase();
+}
 
 function weergaveKeuze(actief) {
   return `<nav class="weergave" aria-label="Kies wat je ziet">
@@ -3597,7 +3650,7 @@ function schrijverRegel(s) {
   if (s.gelezen && s.gelezen !== s.boeken) delen.push(`${s.gelezen} gelezen`);
   if (s.sterren) delen.push(`${s.sterren.toLocaleString('nl-NL', { maximumFractionDigits: 1 })} <span class="klein-ster">★</span>`);
   return `<li><a class="schrijver-regel" href="${schrijverHref(s.naam)}">
-    <span class="sr-foto" data-sleutel="${veilig(s.sleutel)}">${veilig(s.naam.charAt(0).toUpperCase())}</span>
+    <span class="sr-foto" data-sleutel="${veilig(s.sleutel)}">${veilig(initialen(s.naam))}</span>
     <span class="sr-tekst"><strong>${veilig(s.naam)}</strong><small>${delen.join(' · ')}</small></span>
     <span class="sr-pijl" aria-hidden="true">›</span>
   </a></li>`;
@@ -4620,11 +4673,12 @@ async function toonBoek(id) {
     }
     const info = gegevens.info;
     if (!info) return;
+    const foto = gegevens.foto || info.foto;
     const vak = document.getElementById('schrijver');
     vak.innerHTML = `
       <p class="label">Over de schrijver</p>
       <div class="schrijver-kaart">
-        ${info.foto ? `<img class="schrijver-foto" src="${veilig(info.foto)}" alt="" loading="lazy" data-bij-fout="weg" />` : ''}
+        <span class="schrijver-foto">${veilig(initialen(info.naam))}${foto ? `<img src="${veilig(foto)}" alt="" loading="lazy" data-bij-fout="weg" />` : ''}</span>
         <div>
           <strong>${veilig(info.naam)}</strong>
           <p class="schrijver-tekst">${veilig(info.tekst)}</p>

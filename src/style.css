@@ -554,7 +554,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Over de schrijver: kleine ronde foto en een paar regels, geen lap tekst. */
 .verfilming { text-align: center; margin: 6px 0 0; }
 .schrijver-kaart { display: flex; gap: 12px; align-items: flex-start; }
-.schrijver-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; background: var(--lijn); }
+.schrijver-foto { position: relative; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none; }
 .schrijver-kaart strong { display: block; margin-bottom: 2px; }
 .schrijver-tekst { margin: 0 0 4px; color: var(--zacht); font-size: 0.9rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -1597,3 +1597,32 @@ div.erbij-cover .gc-titel { display: none; }
 .sr-tekst strong { font-family: var(--schreef); font-weight: 750; font-size: 1.05rem; line-height: 1.2; }
 .sr-tekst small { color: var(--zacht); font-size: 0.85rem; }
 .sr-pijl { color: var(--zacht); font-size: 1.4rem; }
+
+/* Schrijver zonder foto: een groen bolletje met gouden initialen. De foto ligt er, als hij er is, bovenop. */
+.sr-foto, .sp-foto, .schrijver-foto {
+  display: grid; place-items: center; background: #0f3d2e; color: #e3b23c;
+  font-family: var(--schreef); font-weight: 800; letter-spacing: 0.02em; line-height: 1;
+}
+.sr-foto { font-size: 1.1rem; }
+.schrijver-foto { font-size: 1.15rem; }
+.sp-foto { position: relative; overflow: hidden; font-size: 2rem; background: #0f3d2e; }
+.sp-foto img, .schrijver-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+
+/* Schrijverspagina: boeken die nog niet in je kast staan, duidelijk apart (stippellijn, label). */
+.sp-meer { margin-top: 26px; }
+.sp-meer > p { margin: 0 0 12px; }
+.sp-meer-rij { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+.sp-meer-boek {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1.5px dashed var(--lijn); border-radius: 12px;
+}
+.sp-meer-label {
+  position: absolute; top: 4px; left: 4px; z-index: 1; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700;
+  background: var(--bg); color: var(--zacht); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+.sp-meer-cover { width: 100%; aspect-ratio: 2 / 3; height: auto; object-fit: cover; border-radius: 4px; opacity: 0.8; filter: saturate(0.7); }
+.sp-meer-boek strong { font-size: 0.82rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-meer-boek small { color: var(--zacht); font-size: 0.75rem; }
+.sp-plus { margin-top: auto; padding: 6px 4px; font-size: 0.78rem; }
+.sp-meer-boek.toegevoegd { border-style: solid; border-color: var(--accent); }
+.sp-meer-boek.toegevoegd .sp-meer-label { display: none; }
+.sp-meer-boek.toegevoegd .sp-meer-cover { opacity: 1; filter: none; }
