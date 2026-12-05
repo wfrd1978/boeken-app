@@ -5,6 +5,7 @@ import { db } from './db.js';
 import { kaal, titelKern as kern } from './dubbel.js';
 import { veiligeUrl } from './veilig.js';
 import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
+import { vertaalNaarNl, lijktEngels } from './vertalen.js';
 
 const BEWAARDAGEN = 30;
 // Niets gevonden (geen tekst of geen foto): na een week opnieuw zoeken, want Wikipedia,
@@ -387,6 +388,37 @@ export async function schrijversAanvullen(namen, { max = 12, pauze = 2500 } = {}
     await new Promise((k) => setTimeout(k, pauze));
   }
   return gedaan;
+}
+
+// Opmaaktekens van Open Library ('*Titel*', '_Titel_') weg.
+export function schoneTekst(tekst) {
+  return String(tekst ?? '').replace(/\*\*?([^*]+?)\*\*?/g, '$1').replace(/(^|\s)_([^_]+)_(?=[\s.,;:!?]|$)/g, '$1$2').trim();
+}
+
+// De tekst over de schrijver in het Nederlands. Engelse tekst (Engelse Wikipedia, Open Library)
+// wordt pas vertaald als je hem bekijkt, één keer, en de vertaling wordt bewaard. Lukt vertalen
+// even niet (daglimiet van de gratis dienst), dan de Engelse tekst; later opnieuw.
+// Geeft { tekst, vertaald }.
+export async function nederlandseTekst(naam, info, opslag) {
+  const schoon = schoneTekst(info?.tekst);
+  if (!schoon) return { tekst: '', vertaald: false };
+  if (info.tekstNl) return { tekst: info.tekstNl, vertaald: true };
+  if (info.taal === 'nl' || !lijktEngels(schoon)) return { tekst: schoon, vertaald: false };
+  // Hooguit zo'n 900 tekens (twee vragen aan de vertaaldienst), afgekapt op een zinseinde.
+  const kort = schoon.length > 900 ? schoon.slice(0, schoon.lastIndexOf('. ', 900) + 1 || 900) : schoon;
+  let nl;
+  try {
+    nl = await vertaalNaarNl(kort, opslag);
+  } catch {
+    return { tekst: schoon, vertaald: false };
+  }
+  const sleutel = kaal(naam).trim();
+  const alle = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+  if (alle[sleutel]?.info) {
+    alle[sleutel].info.tekstNl = nl;
+    await db.instellingen.put({ sleutel: 'schrijvers', waarde: alle });
+  }
+  return { tekst: nl, vertaald: true };
 }
 
 export async function schrijverGegevens(naam) {

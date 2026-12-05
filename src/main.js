@@ -59,7 +59,7 @@ import { deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './de
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen } from './schrijver.js';
+import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, nederlandseTekst } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -3624,8 +3624,11 @@ async function toonSchrijver(naam) {
   // De initialen blijven eronder staan: laadt de foto niet, dan haalt de app hem weg.
   if (foto) document.getElementById('sp-foto').insertAdjacentHTML('beforeend', `<img src="${veilig(foto)}" alt="" data-bij-fout="weg" />`);
   if (!info) return;
+  const tekst = await nederlandseTekst(naam, info, localStorage);
+  if (nr !== schermNr) return;
   document.getElementById('sp-tekst').innerHTML = `
-    <p>${veilig(info.tekst)}</p>
+    <p>${veilig(tekst.tekst)}</p>
+    ${tekst.vertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}
     ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer over ${veilig(naam)} ↗</a>` : ''}`;
 }
 
@@ -4720,15 +4723,17 @@ async function toonBoek(id) {
     }
     const info = gegevens.info;
     if (!info) return;
+    const tekst = await nederlandseTekst(naam, info, localStorage);
     const foto = gegevens.foto || info.foto;
     const vak = document.getElementById('schrijver');
+    if (!vak) return;
     vak.innerHTML = `
       <p class="label">Over de schrijver</p>
       <div class="schrijver-kaart">
         <span class="schrijver-foto">${veilig(initialen(info.naam))}${foto ? `<img src="${veilig(foto)}" alt="" loading="lazy" data-bij-fout="weg" />` : ''}</span>
         <div>
           <strong>${veilig(info.naam)}</strong>
-          <p class="schrijver-tekst">${veilig(info.tekst)}</p>
+          <p class="schrijver-tekst">${veilig(tekst.tekst)}</p>
           <a class="link-knop" href="${schrijverHref(naam)}">Alles van deze schrijver ›</a>
         </div>
       </div>`;

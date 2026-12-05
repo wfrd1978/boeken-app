@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, verlopen, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, verlopen, schoneTekst, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -127,5 +127,13 @@ describe('opnieuw zoeken', () => {
     expect(verlopen({ v, op: op(8), info: null, foto: '' }, nu)).toBe(true);
     expect(verlopen({ v, op: op(8), info: { tekst: 'x' }, foto: '' }, nu)).toBe(true);
     expect(verlopen({ v: 1, op: op(1), info: { tekst: 'x' }, foto: 'f' }, nu)).toBe(true);
+  });
+});
+
+describe('schone tekst', () => {
+  it('haalt opmaaktekens weg', () => {
+    expect(schoneTekst('*Gewoon Estavana* is his debut book.')).toBe('Gewoon Estavana is his debut book.');
+    expect(schoneTekst('Het boek _Open_ verscheen.')).toBe('Het boek Open verscheen.');
+    expect(schoneTekst('Prijs 3 * 4')).toBe('Prijs 3 * 4');
   });
 });
