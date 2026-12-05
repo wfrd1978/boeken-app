@@ -1550,3 +1550,8 @@ div.erbij-cover .gc-titel { display: none; }
 .ld-aanmoediging { margin: 2px 0 0; font-family: Georgia, 'Times New Roman', serif; font-style: italic; color: var(--accent); }
 .analyse-deel { margin: 10px 0 4px; }
 .bieb-blok .blok-kop { display: flex; justify-content: space-between; align-items: center; }
+
+/* Aantekeningen: aantal en sorteerkeuze op één regel, kopjes per schrijver of serie. */
+.aant-bediening { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
+.aant-bediening .aant-telling { margin: 0; }
+.aant-groep { margin: 22px 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--zacht); }

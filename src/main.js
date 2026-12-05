@@ -3030,23 +3030,45 @@ function profielTegels(profiel, boeken) {
       </a>
     </div>`;
 }
+// Sortering van het aantekeningen-overzicht, bewaard op de telefoon.
+const AANT_SORTERINGEN = { datum: 'Nieuwste eerst', schrijver: 'Schrijver', serie: 'Serie', alfabet: 'Titel (A-Z)' };
+let aantSortering = 'datum';
+try {
+  aantSortering = localStorage.getItem('aantSortering') || aantSortering;
+} catch {
+  // Zonder opslag gewoon de standaard.
+}
+
+// Boeken met aantekeningen in de gekozen volgorde; bij schrijver en serie met een kopje per groep.
+function sorteerAantekeningBoeken(boeken, keuze) {
+  const laatste = (b) => b.aantekeningen.reduce((m, a) => (a.op > m ? a.op : m), '');
+  const opTitel = (a, b) => kaal(a.titel).localeCompare(kaal(b.titel), 'nl');
+  const auteurs = (b) => (b.auteurs ?? []).join(' & ') || 'Onbekende schrijver';
+  const regels = {
+    datum: (a, b) => laatste(b).localeCompare(laatste(a)),
+    alfabet: opTitel,
+    schrijver: (a, b) => achternaam(a).localeCompare(achternaam(b), 'nl') || auteurs(a).localeCompare(auteurs(b), 'nl') || (a.reeks && a.reeks === b.reeks ? (a.reeksDeel ?? 0) - (b.reeksDeel ?? 0) : 0) || opTitel(a, b),
+    // Boeken zonder serie achteraan.
+    serie: (a, b) => (a.reeks ? 0 : 1) - (b.reeks ? 0 : 1) || (a.reeks ?? '').localeCompare(b.reeks ?? '', 'nl') || (a.reeksDeel ?? 0) - (b.reeksDeel ?? 0) || opTitel(a, b),
+  };
+  const groepVan = { schrijver: auteurs, serie: (b) => b.reeks || 'Geen serie' }[keuze];
+  let vorige = null;
+  return [...boeken].sort(regels[keuze] || regels.datum).map((b) => {
+    const g = groepVan ? groepVan(b) : null;
+    const groep = g !== vorige ? g : null;
+    vorige = g;
+    return { b, groep };
+  });
+}
+
 async function toonAantekeningen() {
   const nr = schermNr;
   ruimCoversOp();
   const boeken = await alleBoeken();
   if (nr !== schermNr) return;
-  const laatste = (b) => b.aantekeningen.reduce((m, a) => (a.op > m ? a.op : m), '');
-  const met = boeken.filter((b) => b.aantekeningen?.length).sort((a, b) => laatste(b).localeCompare(laatste(a)));
+  const met = boeken.filter((b) => b.aantekeningen?.length);
   const alle = met.flatMap((b) => b.aantekeningen.map((a) => ({ a, b })));
-  // Uitgelicht: elke dag een andere aantekening, zodat je oude passages weer tegenkomt.
-  const dag = Math.floor(Date.now() / 86400000);
-  const kies = (stap) => alle[(dag + stap) % alle.length];
-  const uitgelichtHtml = ({ a, b }) => `
-    <a class="aant-uitgelicht" href="#/boek/${b.id}">
-      <span class="au-label">Om te onthouden</span>
-      <span class="au-tekst">${opmaakHtml(a.tekst)}</span>
-      <span class="au-bron">${coverHtml(b, 'au-cover')}<span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}${a.pagina ? ` · blz. ${a.pagina}` : ''}</small></span></span>
-    </a>`;
+  const keuze = AANT_SORTERINGEN[aantSortering] ? aantSortering : 'datum';
   const n = (x, een, meer) => `${x} ${x === 1 ? een : meer}`;
   app.innerHTML = `
     <header class="kop">
@@ -3055,13 +3077,16 @@ async function toonAantekeningen() {
     </header>
     ${
       met.length
-        ? `<p class="aant-telling">${n(alle.length, 'aantekening', 'aantekeningen')} uit ${n(met.length, 'boek', 'boeken')}</p>
-           <div id="aant-uitgelicht">${uitgelichtHtml(kies(0))}</div>
-           ${alle.length > 1 ? '<button class="link-knop au-ander" id="au-ander">Een andere ›</button>' : ''}
+        ? `<div class="aant-bediening">
+             <p class="aant-telling">${n(alle.length, 'aantekening', 'aantekeningen')} uit ${n(met.length, 'boek', 'boeken')}</p>
+             ${met.length > 1 ? `<label class="sorteer">Sorteer
+               <select id="aant-sorteer">${Object.entries(AANT_SORTERINGEN).map(([k, v]) => `<option value="${k}"${k === keuze ? ' selected' : ''}>${v}</option>`).join('')}</select>
+             </label>` : ''}
+           </div>
            ${alle.length >= 8 ? '<input type="search" class="aant-zoek" id="aant-zoek" placeholder="Zoek in je aantekeningen" enterkeyhint="search" />' : ''}
-           ${met
+           ${sorteerAantekeningBoeken(met, keuze)
              .map(
-               (b) => `
+               ({ b, groep }) => `${groep ? `<h2 class="aant-groep">${veilig(groep)}</h2>` : ''}
            <section class="aant-boek" data-boek="${b.id}">
              <a class="aant-boekkop" href="#/boek/${b.id}">
                ${coverHtml(b, 'aant-cover')}
@@ -3077,10 +3102,14 @@ async function toonAantekeningen() {
     }`;
   // De kopstrook van elk boek in de kleur van zijn cover.
   app.querySelectorAll('.aant-boekkop').forEach((kop) => kleurVlakNaarCover(kop, kop.querySelector('img.aant-cover')));
-  let stap = 0;
-  document.getElementById('au-ander')?.addEventListener('click', () => {
-    stap += 1;
-    document.getElementById('aant-uitgelicht').innerHTML = uitgelichtHtml(kies(stap));
+  document.getElementById('aant-sorteer')?.addEventListener('change', (e) => {
+    aantSortering = e.target.value;
+    try {
+      localStorage.setItem('aantSortering', aantSortering);
+    } catch {
+      // Niet erg; dan geldt de keuze alleen nu.
+    }
+    toonAantekeningen();
   });
   // Zoeken: alleen de aantekeningen (en boeken) die het woord bevatten.
   document.getElementById('aant-zoek')?.addEventListener('input', (e) => {
@@ -3099,6 +3128,16 @@ async function toonAantekeningen() {
       if (zichtbaar) iets = true;
     });
     document.getElementById('aant-geen').hidden = iets;
+    // Een kopje (schrijver of serie) alleen tonen als er iets onder staat.
+    app.querySelectorAll('.aant-groep').forEach((kop) => {
+      let el = kop.nextElementSibling;
+      let zichtbaar = false;
+      while (el && !el.classList.contains('aant-groep')) {
+        if (el.classList.contains('aant-boek') && !el.hidden) zichtbaar = true;
+        el = el.nextElementSibling;
+      }
+      kop.hidden = !zichtbaar;
+    });
   });
   // Meteen bewerken in het overzicht: Wijzig zet het vak op zijn plek open, Verwijder vraagt het eerst.
   const opnieuw = async () => {
