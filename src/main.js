@@ -475,7 +475,7 @@ function maakVeegbaar(lijst, onVerwijder) {
   let frame = 0;
 
   const zet = (li, x, animeer) => {
-    const a = li.querySelector('.boek');
+    const a = li.querySelector('.veeg-deel, .boek');
     li.classList.add('veegt');
     a.style.transition = animeer ? 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
     a.style.transform = x ? `translate3d(${x}px, 0, 0)` : '';
@@ -3005,16 +3005,24 @@ function statVanafHtml(vanaf) {
 function gesorteerdeAantekeningen(lijst) {
   return [...(lijst ?? [])].sort((a, b) => (a.pagina ?? Infinity) - (b.pagina ?? Infinity) || a.op.localeCompare(b.op));
 }
+const DEEL_ICOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>';
+const POTLOOD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+
+// Een aantekening; bewerkbaar met rondjes Deel en Wijzig, en naar links vegen om te verwijderen.
+// Zonder touchscreen (computer) staat er een prullenbakje bij.
 function aantekeningHtml(a, bewerkbaar) {
   const wanneer = new Date(a.op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
-  return `
-    <blockquote class="aantekening">
+  const kaart = `
+    <blockquote class="aantekening${bewerkbaar ? ' veeg-deel' : ''}">
       <p>${opmaakHtml(a.tekst)}</p>
       <footer>
         <span>${a.pagina ? `blz. ${a.pagina} · ` : ''}${wanneer}</span>
-        ${bewerkbaar ? `<button class="link-knop" data-aant="${a.id}" data-doe="deel">Deel</button><button class="link-knop" data-aant="${a.id}" data-doe="wijzig">Wijzig</button><button class="link-knop zacht" data-aant="${a.id}" data-doe="weg">Verwijder</button>` : ''}
+        ${bewerkbaar ? `<button class="aant-icoon" data-aant="${a.id}" data-doe="deel" aria-label="Deel">${DEEL_ICOON}</button><button class="aant-icoon" data-aant="${a.id}" data-doe="wijzig" aria-label="Wijzig">${POTLOOD}</button><button class="aant-icoon aant-weg-knop" data-aant="${a.id}" data-doe="weg" aria-label="Verwijder">${PRULLENBAK}</button>` : ''}
       </footer>
     </blockquote>`;
+  return bewerkbaar
+    ? `<div class="veeg aant-veeg" data-aant-id="${a.id}"><button class="veeg-actie" tabindex="-1" aria-label="Verwijder">${PRULLENBAK}<span>Verwijder</span></button>${kaart}</div>`
+    : kaart;
 }
 function profielTegels(profiel, boeken) {
   const met = boeken.filter((b) => b.aantekeningen?.length);
@@ -3154,6 +3162,21 @@ async function toonAantekeningen() {
   app.querySelectorAll('.aant-boek').forEach((vak) => {
     const id = Number(vak.dataset.boek);
     const boek = met.find((b) => b.id === id);
+    maakVeegbaar(vak.querySelector('.aant-kaarten'), async (kaart) => {
+      const a = boek?.aantekeningen.find((x) => x.id === kaart.dataset.aantId);
+      if (!a) return;
+      await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
+      kaart.classList.add('weg');
+      setTimeout(opnieuw, 250);
+      melding('Aantekening verwijderd', {
+        tekst: 'Ongedaan maken',
+        actie: async () => {
+          const nu = (await haalBoek(id))?.aantekeningen ?? [];
+          await boekBijwerken(id, { aantekeningen: [...nu.filter((x) => x.id !== a.id), a] });
+          if (location.hash === '#/aantekeningen') opnieuw();
+        },
+      });
+    });
     vak.addEventListener('click', async (e) => {
       const knop = e.target.closest('[data-aant]');
       if (!knop || !boek) return;
@@ -3165,7 +3188,7 @@ async function toonAantekeningen() {
         await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
         return opnieuw();
       }
-      const kaart = knop.closest('.aantekening');
+      const kaart = knop.closest('.aant-veeg') ?? knop.closest('.aantekening');
       const vorm = document.createElement('div');
       vorm.className = 'aant-formulier';
       vorm.innerHTML = `
@@ -4719,6 +4742,21 @@ async function toonBoek(id) {
     });
   };
   aantNieuw.addEventListener('click', () => aantFormulier(null));
+  maakVeegbaar(aantLijst, async (vak) => {
+    const a = (boek.aantekeningen ?? []).find((x) => x.id === vak.dataset.aantId);
+    if (!a) return;
+    const voor = boek.aantekeningen;
+    await bewaar({ aantekeningen: voor.filter((x) => x.id !== a.id) });
+    vak.classList.add('weg');
+    setTimeout(tekenAantekeningen, 250);
+    melding('Aantekening verwijderd', {
+      tekst: 'Ongedaan maken',
+      actie: async () => {
+        await bewaar({ aantekeningen: [...(boek.aantekeningen ?? []).filter((x) => x.id !== a.id), a] });
+        tekenAantekeningen();
+      },
+    });
+  });
   aantLijst.addEventListener('click', async (e) => {
     const knop = e.target.closest('[data-aant]');
     if (!knop) return;

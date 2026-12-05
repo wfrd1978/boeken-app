@@ -1556,3 +1556,15 @@ div.erbij-cover .gc-titel { display: none; }
 .aant-groep { margin: 22px 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--zacht); }
 .bieb-regel { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .bieb-regel p { flex: 1; margin: 0; }
+
+/* Aantekeningen: rondjes Deel en Wijzig; verwijderen door naar links te vegen (prullenbakje alleen op een computer). */
+.aantekening footer .aant-icoon { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--lijn); border-radius: 50%; background: var(--bg); color: var(--accent); cursor: pointer; }
+.aantekening footer { gap: 8px; }
+.aant-icoon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aant-icoon:active { transform: scale(0.94); }
+.aant-weg-knop { color: var(--zacht) !important; }
+@media (pointer: coarse) { .aant-weg-knop { display: none !important; } }
+.veeg .veeg-deel { position: relative; touch-action: pan-y; }
+.aant-kaarten .aant-veeg + .aant-veeg { margin-top: 0; border-top: 1px solid var(--lijn); }
+.aant-kaarten .veeg .aantekening { background: color-mix(in srgb, var(--goud) 6%, var(--bg)); }
+.aant-veeg .veeg-actie { height: min(72px, calc(100% - 16px)); }
