@@ -2895,6 +2895,17 @@ async function toonAantekeningen() {
   if (nr !== schermNr) return;
   const laatste = (b) => b.aantekeningen.reduce((m, a) => (a.op > m ? a.op : m), '');
   const met = boeken.filter((b) => b.aantekeningen?.length).sort((a, b) => laatste(b).localeCompare(laatste(a)));
+  const alle = met.flatMap((b) => b.aantekeningen.map((a) => ({ a, b })));
+  // Uitgelicht: elke dag een andere aantekening, zodat je oude passages weer tegenkomt.
+  const dag = Math.floor(Date.now() / 86400000);
+  const kies = (stap) => alle[(dag + stap) % alle.length];
+  const uitgelichtHtml = ({ a, b }) => `
+    <a class="aant-uitgelicht" href="#/boek/${b.id}">
+      <span class="au-label">Om te onthouden</span>
+      <span class="au-tekst">${opmaakHtml(a.tekst)}</span>
+      <span class="au-bron">${coverHtml(b, 'au-cover')}<span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}${a.pagina ? ` · blz. ${a.pagina}` : ''}</small></span></span>
+    </a>`;
+  const n = (x, een, meer) => `${x} ${x === 1 ? een : meer}`;
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
@@ -2902,22 +2913,51 @@ async function toonAantekeningen() {
     </header>
     ${
       met.length
-        ? `<p class="zacht aant-intro">Per boek, het boek met je nieuwste aantekening bovenaan. Tik op Wijzig om meteen te bewerken.</p>
+        ? `<p class="aant-telling">${n(alle.length, 'aantekening', 'aantekeningen')} uit ${n(met.length, 'boek', 'boeken')}</p>
+           <div id="aant-uitgelicht">${uitgelichtHtml(kies(0))}</div>
+           ${alle.length > 1 ? '<button class="link-knop au-ander" id="au-ander">Een andere ›</button>' : ''}
+           ${alle.length >= 8 ? '<input type="search" class="aant-zoek" id="aant-zoek" placeholder="Zoek in je aantekeningen" enterkeyhint="search" />' : ''}
            ${met
              .map(
                (b) => `
            <section class="aant-boek" data-boek="${b.id}">
              <a class="aant-boekkop" href="#/boek/${b.id}">
                ${coverHtml(b, 'aant-cover')}
-               <span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}</small></span>
+               <span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}</small><em>${n(b.aantekeningen.length, 'aantekening', 'aantekeningen')}</em></span>
                <b aria-hidden="true">›</b>
              </a>
-             ${gesorteerdeAantekeningen(b.aantekeningen).map((a) => aantekeningHtml(a, true)).join('')}
+             <div class="aant-kaarten">${gesorteerdeAantekeningen(b.aantekeningen).map((a) => aantekeningHtml(a, true)).join('')}</div>
            </section>`
              )
-             .join('')}`
-        : `<div class="aant-leegpagina"><p class="aant-groot">❝</p><p>Nog geen aantekeningen. Open een boek en tik op <b>+ Aantekening</b> om een mooie passage of wijze les te bewaren.</p></div>`
+             .join('')}
+           <p class="zacht aant-geen" id="aant-geen" hidden>Niets gevonden.</p>`
+        : `<div class="aant-leegpagina"><p class="aant-groot">❝</p><p>Nog geen aantekeningen. Open een boek en tik op <b>Aantekening toevoegen</b> om een mooie passage of wijze les te bewaren.</p></div>`
     }`;
+  // De kopstrook van elk boek in de kleur van zijn cover.
+  app.querySelectorAll('.aant-boekkop').forEach((kop) => kleurVlakNaarCover(kop, kop.querySelector('img.aant-cover')));
+  let stap = 0;
+  document.getElementById('au-ander')?.addEventListener('click', () => {
+    stap += 1;
+    document.getElementById('aant-uitgelicht').innerHTML = uitgelichtHtml(kies(stap));
+  });
+  // Zoeken: alleen de aantekeningen (en boeken) die het woord bevatten.
+  document.getElementById('aant-zoek')?.addEventListener('input', (e) => {
+    const woorden = kaal(e.target.value).split(/\s+/).filter(Boolean);
+    let iets = false;
+    app.querySelectorAll('.aant-boek').forEach((vak) => {
+      const titel = kaal(vak.querySelector('.aant-boekkop').textContent);
+      let zichtbaar = 0;
+      vak.querySelectorAll('.aantekening').forEach((k) => {
+        const tekst = `${titel} ${kaal(k.textContent)}`;
+        const past = woorden.every((w) => tekst.includes(w));
+        k.hidden = !past;
+        if (past) zichtbaar += 1;
+      });
+      vak.hidden = !zichtbaar;
+      if (zichtbaar) iets = true;
+    });
+    document.getElementById('aant-geen').hidden = iets;
+  });
   // Meteen bewerken in het overzicht: Wijzig zet het vak op zijn plek open, Verwijder vraagt het eerst.
   const opnieuw = async () => {
     const y = window.scrollY;

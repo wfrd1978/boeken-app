@@ -1482,3 +1482,32 @@ html.typt .balk { display: none !important; }
 .leesdoel.op-actueel { margin-top: 30px; }
 .actueel-terugblik .analyse-maanden { margin-top: 10px; }
 .ld-kop a.link-knop, .actueel-cijfers .rij-kop a.link-knop { text-decoration: none; }
+
+/* ===== Aantekeningen-overzicht: uitgelicht, boeken met een kopstrook in de kleur van de cover ===== */
+.aant-telling { margin: -6px 0 14px; color: var(--zacht); font-size: 0.92rem; }
+.aant-uitgelicht { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 18px; border-radius: 18px; background: linear-gradient(150deg, #1d5a43, #0b2219); color: #fff; text-decoration: none; overflow: hidden; box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.6); }
+.aant-uitgelicht::before { content: '❝'; position: absolute; right: 14px; top: -14px; font: 900 120px/1 Georgia, serif; color: rgb(243 207 110 / 0.22); pointer-events: none; }
+.au-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #f3cf6e; }
+.au-tekst { font-family: Georgia, 'Times New Roman', serif; font-size: 1.32rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.au-bron { display: flex; align-items: center; gap: 10px; }
+.au-bron > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.au-bron strong { font-size: 0.92rem; }
+.au-bron small { font-size: 0.8rem; opacity: 0.75; }
+.au-cover { width: 30px; height: 45px; flex: none; object-fit: cover; border-radius: 2px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
+div.au-cover { display: grid; place-items: center; font-family: var(--schreef); font-weight: 800; overflow: hidden; }
+div.au-cover .gc-titel { display: none; }
+.au-ander { display: block; margin: 8px 0 0 auto; padding: 4px 0; font-size: 0.88rem; }
+.aant-zoek { display: block; width: 100%; margin: 18px 0 4px; padding: 11px 14px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); color: var(--tekst); font: inherit; font-size: 16px; }
+.aant-boek { gap: 0; margin: 26px 0 0; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--goud) 6%, var(--bg)); border: 1px solid var(--lijn); }
+.aant-boek[hidden] { display: none; }
+.aant-boekkop { padding: 14px 14px 14px 16px; background: linear-gradient(150deg, #2a6b52, #0b2219); color: #fff; }
+.aant-boekkop.gekleurd { background: linear-gradient(150deg, var(--kleur-licht), var(--kleur-donker)); }
+.aant-boekkop .aant-cover { width: 52px; height: 78px; }
+.aant-boekkop small, .aant-boekkop b { color: rgb(255 255 255 / 0.75); }
+.aant-boekkop em { margin-top: 4px; font-style: normal; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f3cf6e; }
+.aant-kaarten { display: flex; flex-direction: column; }
+.aant-kaarten .aantekening { border-left: 0; border-radius: 0; background: none; padding: 16px 16px 12px 40px; position: relative; }
+.aant-kaarten .aantekening + .aantekening { border-top: 1px solid var(--lijn); }
+.aant-kaarten .aantekening::before { content: '❝'; position: absolute; left: 14px; top: 12px; font: 900 22px/1 Georgia, serif; color: var(--goud); }
+.aant-kaarten .aant-formulier { padding: 14px 16px; }
+.aant-geen { margin-top: 20px; text-align: center; }
