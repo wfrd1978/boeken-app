@@ -83,7 +83,59 @@ export function opmaakVeldHtml(id, tekst, plaatshouder, klasse = '') {
 
 // Eén keer instellen: knoppen doen hun werk zonder dat het toetsenbord verdwijnt,
 // en plakken gebeurt als gewone tekst (geen vreemde opmaak van andere apps).
+// Op een telefoon staan de knoppen in een zwevend balkje net boven het toetsenbord,
+// zodat ze ook bij een lange tekst in beeld blijven en niet botsen met het menu Knip/Kopieer.
+const KNOPPEN = `
+  <button type="button" data-opmaak="bold" aria-label="Vet"><b>B</b></button>
+  <button type="button" data-opmaak="italic" aria-label="Cursief"><i>I</i></button>
+  <button type="button" data-opmaak="underline" aria-label="Onderstreept"><u>U</u></button>`;
+let zweef = null;
+let actiefVak = null;
+const opTelefoon = () => window.matchMedia?.('(pointer: coarse)').matches;
+
+function plaatsZweef() {
+  if (!zweef || zweef.hidden) return;
+  const vv = window.visualViewport;
+  const onder = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  zweef.style.top = `${Math.round(onder - zweef.offsetHeight - 8)}px`;
+}
+
+// Typ je onderaan, dan schuift de pagina een stukje zodat de cursor niet achter het balkje valt.
+function cursorInBeeld() {
+  if (!zweef || zweef.hidden) return;
+  const sel = window.getSelection();
+  if (!sel?.rangeCount || !sel.isCollapsed) return;
+  const r = sel.getRangeAt(0).getClientRects()[0];
+  if (!r) return;
+  const grens = zweef.getBoundingClientRect().top - 10;
+  if (r.bottom > grens) window.scrollBy(0, r.bottom - grens);
+}
+
 export function startOpmaak() {
+  zweef = document.createElement('div');
+  zweef.className = 'opmaak-zweef';
+  zweef.setAttribute('role', 'toolbar');
+  zweef.setAttribute('aria-label', 'Opmaak');
+  zweef.hidden = true;
+  zweef.innerHTML = KNOPPEN;
+  document.body.append(zweef);
+  window.visualViewport?.addEventListener('resize', plaatsZweef);
+  window.visualViewport?.addEventListener('scroll', plaatsZweef);
+  document.addEventListener('focusin', (e) => {
+    const vak = e.target.closest?.('.opmaak-tekst');
+    if (!vak) return;
+    actiefVak = vak;
+    if (!opTelefoon()) return;
+    zweef.hidden = false;
+    plaatsZweef();
+    // Het toetsenbord komt in stapjes omhoog; nog even meeschuiven.
+    for (const t of [150, 400, 800]) setTimeout(plaatsZweef, t);
+  });
+  document.addEventListener('focusout', () =>
+    setTimeout(() => {
+      if (!document.activeElement?.closest?.('.opmaak-tekst')) zweef.hidden = true;
+    }, 50)
+  );
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest('[data-opmaak]')) e.preventDefault();
   });
@@ -93,7 +145,8 @@ export function startOpmaak() {
   document.addEventListener('click', (e) => {
     const knop = e.target.closest('[data-opmaak]');
     if (!knop) return;
-    const vak = knop.closest('.opmaak-veld').querySelector('.opmaak-tekst');
+    const vak = knop.closest('.opmaak-veld')?.querySelector('.opmaak-tekst') ?? actiefVak;
+    if (!vak?.isConnected) return;
     if (document.activeElement !== vak) vak.focus();
     document.execCommand(knop.dataset.opmaak, false);
     vak.dispatchEvent(new Event('input', { bubbles: true }));
@@ -107,16 +160,19 @@ export function startOpmaak() {
     document.execCommand('insertText', false, tekst);
   });
   document.addEventListener('selectionchange', werkKnoppenBij);
+  document.addEventListener('input', (e) => {
+    if (e.target.closest?.('.opmaak-tekst')) requestAnimationFrame(cursorInBeeld);
+  });
   document.addEventListener('focusout', (e) => {
     const veld = e.target.closest?.('.opmaak-veld');
-    if (veld) for (const knop of veld.querySelectorAll('[data-opmaak]')) knop.classList.remove('aan');
+    if (veld) for (const knop of [...veld.querySelectorAll('[data-opmaak]'), ...zweef.querySelectorAll('[data-opmaak]')]) knop.classList.remove('aan');
   });
 }
 
 function werkKnoppenBij() {
   const vak = document.activeElement?.closest?.('.opmaak-tekst');
   if (!vak) return;
-  for (const knop of vak.closest('.opmaak-veld').querySelectorAll('[data-opmaak]')) {
+  for (const knop of [...vak.closest('.opmaak-veld').querySelectorAll('[data-opmaak]'), ...(zweef?.querySelectorAll('[data-opmaak]') ?? [])]) {
     let aan = false;
     try {
       aan = document.queryCommandState(knop.dataset.opmaak);

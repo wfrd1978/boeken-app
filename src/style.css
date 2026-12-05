@@ -1465,3 +1465,15 @@ div.ld-cover > :not(:first-child) { display: none; }
 .over-veld .opmaak-tekst { min-height: 90px; }
 .profiel-veld .opmaak-tekst { min-height: 240px; }
 .lezer-klaar { width: 100%; margin-top: 8px; }
+
+/* Typen: de balk onderin weg, zodat hij niet boven het toetsenbord in beeld schuift. */
+html:has(:is(textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"])):focus) .balk { display: none; }
+/* Op een telefoon: B/I/U zwevend boven het toetsenbord in plaats van boven het vak. */
+.opmaak-zweef { position: fixed; left: 50%; top: 0; z-index: 60; display: flex; gap: 8px; padding: 6px; transform: translateX(-50%); border-radius: 14px; background: var(--bg); border: 1px solid var(--lijn); box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35); }
+.opmaak-zweef[hidden] { display: none; }
+.opmaak-zweef button { width: 56px; height: 42px; border: 1px solid var(--lijn); border-radius: 10px; background: var(--vlak); color: var(--tekst); font: inherit; font-size: 1.1rem; }
+.opmaak-zweef button b { font-weight: 900; }
+.opmaak-zweef button i { font-family: Georgia, serif; font-size: 1.2rem; }
+.opmaak-zweef button.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+@media (pointer: coarse) { .opmaak-balk { display: none; } }
+@media (pointer: coarse) { html:has(.opmaak-tekst:focus) #app { padding-bottom: 90px; } }
