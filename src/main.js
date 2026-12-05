@@ -3239,20 +3239,9 @@ async function toonNieuwsBericht(id) {
       if (!beeld || !fig || nr !== schermNr) return;
       const bron = beeld.soort === 'foto' ? (veiligeUrl(beeld.url) ? `<a href="${veilig(veiligeUrl(beeld.url))}" target="_blank" rel="noopener">Foto: Wikipedia</a>` : 'Foto: Wikipedia') : '';
       fig.innerHTML = `<div class="nb-vlak">${nieuwsBeeldHtml(beeld, true)}</div>${bron ? `<figcaption>${bron}</figcaption>` : ''}`;
-      if (beeld.soort === 'foto') {
-        // Een schrijversfoto is klein en staand: naast de eerste alinea, de tekst loopt eromheen.
-        fig.classList.add('naast');
-        fig.parentElement.querySelector('h1 + p')?.before(fig);
-      } else {
-        // Een cover: breed over het hele scherm, scherp op een vervaagde achtergrond van dezelfde cover.
-        fig.classList.add('breed');
-        const img = fig.querySelector('img');
-        const wazig = img.cloneNode();
-        wazig.className = 'nb-wazig';
-        wazig.alt = '';
-        wazig.setAttribute('aria-hidden', 'true');
-        img.before(wazig);
-      }
+      // Cover of schrijversfoto: klein naast de eerste alinea, de tekst loopt eromheen.
+      fig.classList.add('naast');
+      fig.parentElement.querySelector('h1 + p')?.before(fig);
       fig.hidden = false;
     });
   }

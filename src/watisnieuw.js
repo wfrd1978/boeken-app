@@ -75,7 +75,7 @@ export const SCHERMEN = [
   {
     label: 'Boekennieuws',
     titel: 'Nieuws met beeld',
-    tekst: 'Gaat een bericht over één boek, dan staat de <b>cover breed bovenaan</b>, zoals op een nieuwssite. Anders zie je een foto van de schrijver naast de tekst. Het nieuws komt uit veel meer bronnen.',
+    tekst: 'Bij elk bericht staat een beeld <b>naast de tekst</b>: de cover als het over één boek gaat, anders een foto van de schrijver. Het nieuws komt uit <b>veel meer bronnen</b>.',
     waar: 'Op Actueel, bij Boekennieuws',
     beeld: symbool('<span class="wn-krant"><i></i><b></b><b></b><b></b></span>', 'Elke ochtend vers'),
     kleur: ['#34505e', '#0f1a20'],

@@ -1222,6 +1222,8 @@ html.wn-open, html.wn-open body { overflow: hidden; }
 .proef .nieuws-figuur.naast { float: right; width: 112px; margin: 4px 0 8px 14px; }
 .proef .naast .nb-vlak { padding: 0; background: none; }
 .proef .naast .nb-vlak .nb-groot.nb-foto { width: 112px; height: 140px; }
+.proef .naast .nb-vlak .nb-groot.nb-cover { width: 104px; height: 156px; }
+.proef .nieuws-figuur.naast:has(.nb-cover) { width: 104px; }
 .proef .nieuws-artikel:has(.naast) .hoofdknop { display: block; clear: both; }
 .proef .nieuws-artikel h1 { font-size: 1.9rem; line-height: 1.12; letter-spacing: -0.01em; margin: 8px 0 14px; }
 .proef .nieuws-artikel h1 + p, .proef .nieuws-artikel h1 + .naast + p { font-size: 1.15rem; font-weight: 500; }
