@@ -7,7 +7,7 @@ import { veiligeUrl } from './veilig.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 4;
+const VERSIE = 5;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -17,18 +17,25 @@ const WACHTTIJD = 20000;
 // Is dit een pagina over een schrijver? Anders liever niets dan de verkeerde persoon.
 const SCHRIJVERWOORDEN = /schrijver|schrijfster|auteur|romancier|journalist|columnist|dichter|biograaf|writer|novelist|author|journalist/i;
 
-async function haal(url) {
+async function haal(url, poging = 1) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), WACHTTIJD);
+  let res;
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+    res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
     // Niet gevonden is een antwoord; elke andere fout (te druk, storing) telt als 'mislukt'.
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`fout ${res.status}`);
-    return await res.json();
+    if (res.ok) return await res.json();
   } finally {
     clearTimeout(timer);
   }
+  // 'Te druk' (Wikipedia beperkt het aantal vragen per minuut): even wachten en één keer opnieuw.
+  if ((res.status === 429 || res.status === 503) && poging === 1) {
+    const wacht = Math.min(8, Math.max(2, Number(res.headers.get('Retry-After')) || 3));
+    await new Promise((k) => setTimeout(k, wacht * 1000));
+    return haal(url, 2);
+  }
+  throw new Error(`fout ${res.status}`);
 }
 
 export function wikiNaarInfo(d, taal) {
@@ -98,7 +105,15 @@ async function aanvullen(info, pagina, foto = '') {
     const langer = await eersteZinnen(info.naam, info.taal);
     if (langer.length > info.tekst.length) info.tekst = langer;
   }
-  if (!info.foto) info.foto = foto || (/^Q\d+$/.test(pagina?.wikibase_item ?? '') ? await wikidataFoto(pagina.wikibase_item) : '');
+  if (!info.foto && foto) info.foto = foto;
+  if (!info.foto && /^Q\d+$/.test(pagina?.wikibase_item ?? '')) {
+    try {
+      info.foto = await wikidataFoto(pagina.wikibase_item);
+    } catch {
+      // Foto ophalen mislukte: dan straks opnieuw proberen in plaats van een maand zonder foto.
+      info.fotoMislukt = true;
+    }
+  }
   return info;
 }
 
@@ -138,7 +153,7 @@ export function commonsFotoUrl(bestand) {
 }
 
 async function wikidataFoto(id) {
-  const d = await haal(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`).catch(() => null);
+  const d = await haal(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`);
   return commonsFotoUrl(d?.entities?.[id]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value);
 }
 
@@ -199,6 +214,9 @@ export async function schrijverGegevens(naam) {
   if (bewaard?.v === VERSIE && Date.now() - Date.parse(bewaard.op) < houdbaar) return bewaard;
   if (!navigator.onLine) return bewaard ?? null;
   const [info, films] = await Promise.all([wikipedia(naam).catch(() => undefined), wikidata(naam).catch(() => null)]);
+  const fotoMislukt = Boolean(info?.fotoMislukt);
+  if (info) delete info.fotoMislukt;
+  if (fotoMislukt && bewaard?.info?.foto) info.foto = bewaard.info.foto;
   const infoMislukt = info === undefined;
   const filmsMislukt = films === null;
   // Mislukt allebei (geen verbinding), dan niets bewaren: de volgende keer opnieuw proberen.
@@ -208,7 +226,7 @@ export async function schrijverGegevens(naam) {
     op: new Date().toISOString(),
     info: infoMislukt ? (bewaard?.info ?? null) : info,
     films: filmsMislukt ? (bewaard?.films ?? []) : films,
-    onvolledig: infoMislukt || filmsMislukt,
+    onvolledig: infoMislukt || filmsMislukt || fotoMislukt,
   };
   // Opnieuw lezen vlak voor het schrijven (een ander boek kan intussen een schrijver hebben
   // bewaard), en wat ouder is dan de bewaartijd weggooien, zodat de lijst niet blijft groeien.
