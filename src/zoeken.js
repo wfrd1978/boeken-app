@@ -683,14 +683,36 @@ export function boekenVanSchrijver(resultaten, naam, eigen = []) {
   return [...gezien.values()].sort((a, b) => voorkeur(a) - voorkeur(b) || Boolean(b.coverUrl) - Boolean(a.coverUrl) || (b.jaar ?? 0) - (a.jaar ?? 0));
 }
 
+// Vertalingen van hetzelfde boek maar één keer tonen. `origineel` koppelt een ISBN aan de
+// oorspronkelijke titel (van de KB). Een Nederlandse vertaling van een boek dat je al hebt
+// (in welke taal ook) valt weg, en een Engelse uitgave valt weg als de Nederlandse er al staat.
+export function zonderVertalingen(lijst, eigen = [], origineel = {}) {
+  const kort = (t) => kaal(String(t ?? '').split(/[:(]/)[0]).replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const bezet = new Set();
+  for (const b of eigen) {
+    if (kort(b.titel)) bezet.add(kort(b.titel));
+    if (origineel[b.isbn]) bezet.add(kort(origineel[b.isbn]));
+  }
+  const weg = new Set();
+  for (const b of lijst) {
+    const o = origineel[b.isbn];
+    if (!o) continue;
+    if (bezet.has(kort(o))) weg.add(b);
+    else bezet.add(kort(o));
+  }
+  return lijst.filter((b) => !weg.has(b) && (origineel[b.isbn] || !bezet.has(kort(b.titel))));
+}
+
 export async function zoekVanSchrijver(naam, eigen = []) {
   const vraag = `inauthor:"${naam.trim()}"`;
   let lijst = [];
   // Voorkeur voor Nederlandse uitgaven. Pas als die er (bijna) niet zijn, ook andere talen,
   // en dan alleen Engels: Duitse of Franse uitgaven zijn voor een Nederlandse lezer ruis.
-  const nlOfEn = (b) => !b.taal || b.taal === 'nl' || b.taal === 'en';
+  const nlOfEn = (b) => b.taal === 'nl' || b.taal === 'en';
   try {
-    lijst = boekenVanSchrijver((await zoekGoogleBooks(vraag, true, 40)).map((b) => ({ ...b, taal: b.taal || 'nl' })), naam, eigen);
+    // Google houdt zich niet altijd aan de taalkeuze: daarom zelf nog eens op taal filteren.
+    const nl = (await zoekGoogleBooks(vraag, true, 40)).map((b) => ({ ...b, taal: b.taal || 'nl' })).filter((b) => b.taal === 'nl');
+    lijst = boekenVanSchrijver(nl, naam, eigen);
     if (lijst.length < 4) lijst = boekenVanSchrijver([...lijst, ...(await zoekGoogleBooks(vraag, false, 40)).filter(nlOfEn)], naam, eigen);
   } catch {
     // Google lukt niet: dan Open Library.

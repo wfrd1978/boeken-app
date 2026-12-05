@@ -4,7 +4,8 @@
 import { db } from './db.js';
 import { kaal, titelKern as kern } from './dubbel.js';
 import { veiligeUrl } from './veilig.js';
-import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
+import { zoekVanSchrijver, boekenVanSchrijver, zonderVertalingen } from './zoeken.js';
+import { kbOrigineel } from './kb.js';
 import { vertaalNaarNl, lijktEngels } from './vertalen.js';
 
 const BEWAARDAGEN = 30;
@@ -607,8 +608,8 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
 // --- Andere boeken van de schrijver, die nog niet in je kast staan ---
 // De zoekresultaten twee weken bewaard (per schrijver, niet in de backup); je eigen boeken
 // gaan er bij het tonen af, zodat een boek dat je net toevoegde meteen verdwijnt.
-const ANDERE = 'schrijverBoeken2';
-const OUD_ANDERE = 'schrijverBoeken';
+const ANDERE = 'schrijverBoeken3';
+const OUD_ANDERE = ['schrijverBoeken', 'schrijverBoeken2'];
 const ANDERE_DAGEN = 14;
 
 export async function andereBoeken(naam, eigen = []) {
@@ -616,16 +617,43 @@ export async function andereBoeken(naam, eigen = []) {
   const alle = (await db.instellingen.get(ANDERE))?.waarde ?? {};
   let lijst = alle[sleutel];
   if (!(lijst && Date.now() - Date.parse(lijst.op) < ANDERE_DAGEN * 86400000)) {
-    if (!navigator.onLine) return boekenVanSchrijver(lijst?.boeken ?? [], naam, eigen).slice(0, 12);
-    const boeken = await zoekVanSchrijver(naam, []);
-    if (!boeken.length) return boekenVanSchrijver(lijst?.boeken ?? [], naam, eigen).slice(0, 12);
-    lijst = { op: new Date().toISOString(), boeken: boeken.map(({ onderwerpen, werk, ...b }) => b) };
-    const nu = (await db.instellingen.get(ANDERE))?.waarde ?? {};
-    for (const [k, v] of Object.entries(nu)) if (!(Date.now() - Date.parse(v?.op) < ANDERE_DAGEN * 86400000)) delete nu[k];
-    nu[sleutel] = lijst;
-    await db.instellingen.put({ sleutel: ANDERE, waarde: nu });
-    // De oude lijst (van vóór de voorkeur voor Nederlands) opruimen.
-    await db.instellingen.delete(OUD_ANDERE).catch(() => {});
+    const boeken = navigator.onLine ? await zoekVanSchrijver(naam, []).catch(() => []) : [];
+    if (boeken.length) {
+      lijst = { op: new Date().toISOString(), boeken: boeken.map(({ onderwerpen, werk, ...b }) => b) };
+      const nu = (await db.instellingen.get(ANDERE))?.waarde ?? {};
+      for (const [k, v] of Object.entries(nu)) if (!(Date.now() - Date.parse(v?.op) < ANDERE_DAGEN * 86400000)) delete nu[k];
+      nu[sleutel] = lijst;
+      await db.instellingen.put({ sleutel: ANDERE, waarde: nu });
+      // Oude lijsten (van vóór Nederlands eerst en zonder vertalingen) opruimen.
+      await db.instellingen.bulkDelete(OUD_ANDERE).catch(() => {});
+    }
   }
-  return boekenVanSchrijver(lijst.boeken, naam, eigen).slice(0, 12);
+  const kandidaten = boekenVanSchrijver(lijst?.boeken ?? [], naam, eigen);
+  // Vertalingen eruit: de KB weet van een Nederlandse uitgave wat het origineel is.
+  const teVragen = [...eigen, ...kandidaten.filter((b) => b.taal === 'nl')].map((b) => b.isbn).filter(Boolean);
+  const origineel = await origineleTitels(teVragen).catch(() => ({}));
+  return zonderVertalingen(kandidaten, eigen, origineel).slice(0, 12);
+}
+
+// Oorspronkelijke titels per ISBN, voorgoed bewaard ('' = geen vertaling of onbekend).
+const ORIGINEEL = 'origineleTitels';
+async function origineleTitels(isbns) {
+  const bewaard = (await db.instellingen.get(ORIGINEEL))?.waarde ?? {};
+  const nieuw = [...new Set(isbns)].filter((i) => !(i in bewaard)).slice(0, 40);
+  if (nieuw.length && navigator.onLine) {
+    // Vier tegelijk; bij een storing niets bewaren voor dat boek, dan volgende keer opnieuw.
+    const werker = async () => {
+      while (nieuw.length) {
+        const isbn = nieuw.shift();
+        try {
+          bewaard[isbn] = (await kbOrigineel(isbn, { streng: true }))?.titel ?? '';
+        } catch {
+          // Later opnieuw.
+        }
+      }
+    };
+    await Promise.all([werker(), werker(), werker(), werker()]);
+    await db.instellingen.put({ sleutel: ORIGINEEL, waarde: bewaard });
+  }
+  return Object.fromEntries(Object.entries(bewaard).filter(([, t]) => t));
 }

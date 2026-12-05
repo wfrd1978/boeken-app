@@ -118,7 +118,8 @@ export function origineleTitel(label) {
   return t || '';
 }
 
-export async function kbOrigineel(isbn) {
+// Met `streng` gooit hij bij een storing, zodat de vraag later opnieuw kan.
+export async function kbOrigineel(isbn, { streng = false } = {}) {
   if (!/^\d{9}[\dX]$|^\d{13}$/.test(String(isbn ?? ''))) return null;
   const vraag = `PREFIX schema: <http://schema.org/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?label ?taal WHERE { ?b schema:isbn ${letterlijk(isbn)} . ?b schema:translationOfWork ?w . ?w rdfs:label ?label . OPTIONAL { ?w schema:inLanguage ?taal } } LIMIT 1`;
@@ -126,11 +127,15 @@ SELECT ?label ?taal WHERE { ?b schema:isbn ${letterlijk(isbn)} . ?b schema:trans
   const timer = setTimeout(() => ctrl.abort(), WACHTTIJD);
   try {
     const res = await fetch(`${KB}?query=${encodeURIComponent(vraag)}`, { signal: ctrl.signal, headers: { Accept: 'application/sparql-results+json' } });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (streng) throw new Error(`KB ${res.status}`);
+      return null;
+    }
     const rij = (await res.json())?.results?.bindings?.[0];
     const titel = origineleTitel(rij?.label?.value);
     return titel ? { titel, taal: rij?.taal?.value ?? '' } : null;
-  } catch {
+  } catch (fout) {
+    if (streng) throw fout;
     return null;
   } finally {
     clearTimeout(timer);

@@ -48,14 +48,16 @@ import {
   vierkanteFoto,
   googleAfbeeldingenUrl,
   coverUitKlembord,
+  zoekSynopsis,
 } from './zoeken.js';
+import { vertaalNaarNl, lijktEngels } from './vertalen.js';
 import { startScanner, geldigIsbn13 } from './scanner.js';
 import { kaal, achternaam, eersteAuteur, vindDubbel, titelDelen } from './dubbel.js';
 import { letterVan, maakAlfabet, haalAlfabetWeg } from './alfabet.js';
 import { koboZoekUrl } from './kobo.js';
 import { raadCategorie } from './categorie.js';
 import { leesRegels, ordenOpPassend } from './meerdere.js';
-import { deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './delen.js';
+import { bolZoekUrl, deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './delen.js';
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
@@ -3613,7 +3615,7 @@ async function toonSchrijver(naam) {
     }
     <section class="sp-meer" id="sp-meer" hidden>
       <h2 class="stat-kop">Nog niet in je kast</h2>
-      <p class="zacht klein">Andere boeken van ${veilig(naam)}. Ze staan nog niet op je lijst; met <b>+ Wil ik lezen</b> zet je er een op je leeslijst.</p>
+      <p class="zacht klein">Andere boeken van ${veilig(naam)}. Ze staan nog niet op je lijst; tik op een boek voor meer informatie, of zet het met <b>+ Wil ik lezen</b> op je leeslijst.</p>
       <div class="sp-meer-rij" id="sp-meer-rij"></div>
     </section>`;
   toonAndereBoeken(naam, boeken, nr);
@@ -3639,7 +3641,7 @@ async function toonAndereBoeken(naam, eigen, nr) {
   if (!lijst.length || nr !== schermNr || !vak) return;
   document.getElementById('sp-meer-rij').innerHTML = lijst
     .map(
-      (b, i) => `<div class="sp-meer-boek">
+      (b, i) => `<div class="sp-meer-boek" data-boek="${i}" role="button" tabindex="0">
         <span class="sp-meer-label">Niet in je kast</span>
         ${coverHtml(b, 'sp-meer-cover', lijstLinks)}
         <strong>${veilig(titelDelen(b.titel).hoofd)}</strong>
@@ -3649,21 +3651,105 @@ async function toonAndereBoeken(naam, eigen, nr) {
     )
     .join('');
   vak.hidden = false;
-  vak.addEventListener('click', async (e) => {
-    const knop = e.target.closest('.sp-plus');
-    if (!knop || knop.disabled) return;
-    knop.disabled = true;
-    const b = lijst[Number(knop.dataset.i)];
+  // Op je leeslijst zetten, vanaf de kaart of vanuit het venster met meer informatie.
+  const opLeeslijst = async (i) => {
+    const b = lijst[i];
+    const knop = vak.querySelector(`.sp-plus[data-i="${i}"]`);
+    if (knop) knop.disabled = true;
     const mijn = await alleBoeken();
     const al = vindDubbel(b, mijn);
     if (!al) {
       await boekToevoegen({ ...b, status: 'Wil ik lezen', categorie: raadCategorie(b, mijn), bron: 'schrijver', verrijkt: false });
       verrijkAlles();
     }
-    knop.textContent = al ? 'Staat al in je lijst' : '✓ Op je leeslijst';
-    knop.closest('.sp-meer-boek').classList.add('toegevoegd');
+    if (knop) {
+      knop.textContent = al ? 'Staat al in je lijst' : '✓ Op je leeslijst';
+      knop.closest('.sp-meer-boek').classList.add('toegevoegd');
+    }
     melding(al ? 'Dat boek staat al in je lijst' : `"${titelDelen(b.titel).hoofd}" op je leeslijst gezet`);
+  };
+  vak.addEventListener('click', (e) => {
+    const knop = e.target.closest('.sp-plus');
+    if (knop) {
+      if (!knop.disabled) opLeeslijst(Number(knop.dataset.i));
+      return;
+    }
+    const kaart = e.target.closest('[data-boek]');
+    if (kaart) toonSuggestie(lijst[Number(kaart.dataset.boek)], naam, kaart.classList.contains('toegevoegd'), () => opLeeslijst(Number(kaart.dataset.boek)));
   });
+  vak.addEventListener('keydown', (e) => {
+    const kaart = e.target.closest?.('[data-boek]');
+    if (kaart && e.target === kaart && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      kaart.click();
+    }
+  });
+}
+
+// Meer informatie over een boek dat nog niet in je kast staat: cover, gegevens en waar het over gaat.
+function toonSuggestie(b, naam, alToegevoegd, opLeeslijst) {
+  document.getElementById('suggestie-laag')?.remove();
+  const { hoofd, onder } = titelDelen(b.titel);
+  const cover = veiligeUrl(b.coverUrl);
+  const gegevens = [b.jaar, b.uitgever, b.paginas ? `${b.paginas} blz.` : '', b.taal === 'en' ? 'Engelstalig' : ''].filter(Boolean).map(veilig).join(' · ');
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div class="laag" id="suggestie-laag">
+       <div class="laag-blad tip-blad">
+         <div class="laag-kop"><span class="status status-1">Niet in je kast</span><button class="link-knop" id="laag-sluit">Sluiten</button></div>
+         <div class="tip-boven">
+           ${cover ? `<img class="held-cover" src="${veilig(cover)}" alt="" data-letter="${veilig(hoofd.charAt(0))}" data-bij-fout="letter" />` : `<div class="held-cover geen-cover">${veilig(hoofd.charAt(0))}</div>`}
+           <div>
+             <h2>${veilig(hoofd)}</h2>
+             ${onder ? `<p class="tip-onder">${veilig(onder)}</p>` : ''}
+             <p class="zacht">${veilig(naam)}${gegevens ? `<br />${gegevens}` : ''}</p>
+           </div>
+         </div>
+         <div class="synopsis" id="suggestie-tekst"><p class="zacht">Even kijken waar het over gaat…</p></div>
+         <button class="hoofdknop" id="suggestie-wil"${alToegevoegd ? ' disabled' : ''}>${alToegevoegd ? '✓ Op je leeslijst' : '+ Wil ik lezen'}</button>
+         <a class="link-knop tip-kobo" href="${bolZoekUrl(b)}" target="_blank" rel="noopener">Bekijk bij bol.com ↗</a>
+         <a class="link-knop tip-kobo" href="${koboZoekUrl(b)}" target="_blank" rel="noopener">Zoek bij Kobo ↗</a>
+       </div>
+     </div>`
+  );
+  const laag = document.getElementById('suggestie-laag');
+  const sluit = () => laag.remove();
+  document.getElementById('laag-sluit').addEventListener('click', sluit);
+  laag.addEventListener('click', (e) => {
+    if (e.target === laag) sluit();
+  });
+  window.addEventListener('hashchange', sluit, { once: true });
+  document.getElementById('suggestie-wil').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    await opLeeslijst();
+    sluit();
+  });
+  vulSuggestieTekst(b);
+}
+
+async function vulSuggestieTekst(b) {
+  let tekst = b.synopsis || '';
+  if (!tekst) tekst = await zoekSynopsis(b).catch(() => '');
+  if (tekst) b.synopsis = tekst;
+  let vertaald = false;
+  if (tekst && lijktEngels(tekst)) {
+    if (b.synopsisNl) [tekst, vertaald] = [b.synopsisNl, true];
+    else {
+      try {
+        // Hooguit zo'n 1000 tekens, tot een hele zin: de vertaaldienst heeft een daglimiet.
+        const stuk = tekst.length > 1000 ? tekst.slice(0, tekst.lastIndexOf('. ', 1000) + 1 || 1000) : tekst;
+        b.synopsisNl = await vertaalNaarNl(stuk, localStorage);
+        [tekst, vertaald] = [b.synopsisNl, true];
+      } catch {
+        // Dan maar de Engelse tekst.
+      }
+    }
+  }
+  const vak = document.getElementById('suggestie-tekst');
+  if (!vak) return;
+  vak.innerHTML = tekst
+    ? `${synopsisHtml(tekst)}${vertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}`
+    : '<p class="zacht">Er is (nog) geen beschrijving van dit boek gevonden.</p>';
 }
 
 // --- Alle schrijvers: een tweede kijk op je kast (bereikbaar via de keuze bovenaan Boeken) ---

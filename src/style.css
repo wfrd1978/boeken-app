@@ -388,6 +388,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tip-boven { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 14px; }
 .tip-boven h2 { margin: 0 0 4px; font-family: var(--schreef); font-size: 1.4rem; line-height: 1.2; }
 .tip-boven p { margin: 0; }
+.tip-boven .tip-onder { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.3; }
+.sp-meer-boek[data-boek] { cursor: pointer; }
+#suggestie-laag .tip-kobo + .tip-kobo { margin-top: 4px; }
 .tip-reden { font-family: var(--schreef); font-size: 1.05rem; font-style: italic; margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--accent); }
 .tip-blad .synopsis { font-size: 0.95rem; color: var(--zacht); }
 .tip-blad .hoofdknop { margin-top: 18px; }
