@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -49,5 +49,28 @@ describe('Foto van de schrijver', () => {
     expect(kiesSchrijver(resultaten, 'Arne Dahl')).toBe('Q1680532');
     expect(kiesSchrijver([{ id: 'Q25161', label: 'Roald Dahl', description: 'Brits schrijver', match: { type: 'label', text: 'Roald Dahl' } }], 'Dahl')).toBe(null);
     expect(kiesSchrijver(undefined, 'Arne Dahl')).toBe(null);
+  });
+});
+
+describe('foto\'s voor het schrijversoverzicht', () => {
+  const antwoord = {
+    query: {
+      normalized: [{ from: 'jo nesbø', to: 'Jo nesbø' }],
+      redirects: [{ from: 'Jo nesbø', to: 'Jo Nesbø' }],
+      pages: [
+        { title: 'Jo Nesbø', thumbnail: { source: 'https://thumb.wikimedia.org/a.jpg' }, description: 'Noors schrijver' },
+        { title: 'Arne Dahl', description: 'Wikimedia-doorverwijspagina' },
+        { title: 'Peter Jansen', thumbnail: { source: 'https://thumb.wikimedia.org/b.jpg' }, description: 'Nederlands voetballer' },
+        { title: 'Onbekend', missing: true },
+      ],
+    },
+  };
+  it('volgt doorverwijzingen en neemt alleen schrijvers met een foto', () => {
+    const uit = fotosUitAntwoord(antwoord, ['jo nesbø', 'Arne Dahl', 'Peter Jansen', 'Onbekend']);
+    expect([...uit]).toEqual([['jo nesbø', 'https://thumb.wikimedia.org/a.jpg']]);
+  });
+  it('kan tegen een leeg of vreemd antwoord', () => {
+    expect(fotosUitAntwoord(null, ['X']).size).toBe(0);
+    expect(fotosUitAntwoord({ query: { pages: 'x' } }, ['X']).size).toBe(0);
   });
 });

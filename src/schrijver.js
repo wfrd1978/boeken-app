@@ -236,3 +236,73 @@ export async function schrijverGegevens(naam) {
   await db.instellingen.put({ sleutel: 'schrijvers', waarde: nu });
   return nieuw;
 }
+
+// --- Foto's voor het overzicht van alle schrijvers ---
+// Per vijftig namen één vraag aan Wikipedia (eerst Nederlands, dan Engels), zodat een grote
+// kast niet tegen de grens van het aantal vragen per minuut loopt. Alleen een foto als de
+// korte omschrijving zegt dat het om een schrijver gaat. Per naam een maand bewaard.
+const FOTOS = 'schrijverFotos';
+const PER_KEER = 50;
+
+export function fotosUitAntwoord(d, namen) {
+  const q = d?.query ?? {};
+  const naar = new Map();
+  for (const x of [...(q.normalized ?? []), ...(q.redirects ?? [])]) if (typeof x?.from === 'string' && typeof x?.to === 'string') naar.set(x.from, x.to);
+  const paginas = new Map((Array.isArray(q.pages) ? q.pages : []).map((p) => [p?.title, p]));
+  const uit = new Map();
+  for (const naam of namen) {
+    let titel = naam;
+    for (let i = 0; i < 3 && naar.has(titel); i++) titel = naar.get(titel);
+    const p = paginas.get(titel);
+    if (!p || p.missing) continue;
+    const foto = veiligeUrl(p.thumbnail?.source);
+    if (foto.startsWith('https://') && SCHRIJVERWOORDEN.test(p.description ?? '')) uit.set(naam, foto);
+  }
+  return uit;
+}
+
+// Geeft een Map naam → foto. `tussendoor` krijgt na elk groepje wat er al is, om meteen te tonen.
+export async function schrijverFotos(namen, tussendoor = () => {}) {
+  const gegevens = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+  const bewaard = (await db.instellingen.get(FOTOS))?.waarde ?? {};
+  const vers = (op) => Date.now() - Date.parse(op) < BEWAARDAGEN * 86400000;
+  const uit = new Map();
+  const zoek = [];
+  for (const naam of namen) {
+    const k = kaal(naam).trim();
+    const uitPagina = gegevens[k]?.info?.foto;
+    if (uitPagina) uit.set(naam, uitPagina);
+    else if (bewaard[k] && vers(bewaard[k].op)) {
+      if (bewaard[k].foto) uit.set(naam, bewaard[k].foto);
+    } else if (naam && !naam.includes('|')) zoek.push(naam);
+  }
+  if (!zoek.length || !navigator.onLine) return uit;
+
+  const gevonden = new Map();
+  let mislukt = false;
+  for (const taal of ['nl', 'en']) {
+    const open = zoek.filter((n) => !gevonden.has(n));
+    for (let i = 0; i < open.length; i += PER_KEER) {
+      const groep = open.slice(i, i + PER_KEER);
+      try {
+        const d = await haal(
+          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(groep.join('|'))}`
+        );
+        for (const [n, f] of fotosUitAntwoord(d, groep)) {
+          gevonden.set(n, f);
+          uit.set(n, f);
+        }
+      } catch {
+        mislukt = true;
+      }
+      tussendoor(new Map(uit));
+    }
+  }
+  // Bewaren: gevonden foto's altijd, 'geen foto' alleen als niets mislukte (anders later opnieuw).
+  const nu = (await db.instellingen.get(FOTOS))?.waarde ?? {};
+  for (const [k, v] of Object.entries(nu)) if (!vers(v?.op)) delete nu[k];
+  const op = new Date().toISOString();
+  for (const n of zoek) if (gevonden.has(n) || !mislukt) nu[kaal(n).trim()] = { foto: gevonden.get(n) ?? '', op };
+  await db.instellingen.put({ sleutel: FOTOS, waarde: nu });
+  return uit;
+}

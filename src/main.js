@@ -58,7 +58,8 @@ import { deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './de
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, schrijverGegevens } from './schrijver.js';
+import { filmsVoorBoek, schrijverGegevens, schrijverFotos } from './schrijver.js';
+import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
@@ -1643,7 +1644,7 @@ async function toonLijst(pagina = 'start') {
 
   // De pagina Boeken: al je boeken, met zoeken, tabjes, sorteren en kiezen.
   app.innerHTML = `
-    <header class="kop boeken-kop"><h1><span class="naam-nu">Boeken</span><span class="naam-proef">${tweeKleur('Mijn', ' boeken')}</span></h1></header>
+    <header class="kop boeken-kop"><h1><span class="naam-nu">Boeken</span><span class="naam-proef">${tweeKleur('Mijn', ' boeken')}</span></h1>${boeken.length ? weergaveKeuze('boeken') : ''}</header>
     ${
       boeken.length
         ? `<div class="lijst-bediening">
@@ -2984,7 +2985,8 @@ function statistiekenHtml(st, vanaf) {
       ${
         st.schrijvers.length
           ? `<details class="stat-inklap"><summary><span class="inklap-kop"><h2 class="stat-kop">Je schrijvers</h2><span class="zacht">${veilig(st.schrijvers[0].naam)}</span></span></summary>
-             ${stavenHtml(st.schrijvers.map((a) => ({ label: a.naam, aantal: a.aantal })))}</details>`
+             ${stavenHtml(st.schrijvers.map((a) => ({ label: a.naam, aantal: a.aantal })))}
+             <a class="link-knop" href="#/schrijvers">Alle schrijvers ›</a></details>`
           : ''
       }
     </section>`;
@@ -3569,6 +3571,112 @@ async function toonSchrijver(naam) {
   document.getElementById('sp-tekst').innerHTML = `
     <p>${veilig(info.tekst)}</p>
     ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer op Wikipedia ↗</a>` : ''}`;
+}
+
+// --- Alle schrijvers: een tweede kijk op je kast (bereikbaar via de keuze bovenaan Boeken) ---
+
+function weergaveKeuze(actief) {
+  return `<nav class="weergave" aria-label="Kies wat je ziet">
+    <a href="#/boeken"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Boeken</a>
+    <a href="#/schrijvers"${actief === 'schrijvers' ? ' class="actief" aria-current="page"' : ''}>Schrijvers</a>
+  </nav>`;
+}
+
+let schrijverZoek = '';
+let schrijverSortering = (() => {
+  try {
+    return localStorage.getItem('schrijverSortering') || 'boeken';
+  } catch {
+    return 'boeken';
+  }
+})();
+if (!SCHRIJVER_SORTERINGEN[schrijverSortering]) schrijverSortering = 'boeken';
+
+function schrijverRegel(s) {
+  const delen = [`${s.boeken} ${s.boeken === 1 ? 'boek' : 'boeken'}`];
+  if (s.gelezen && s.gelezen !== s.boeken) delen.push(`${s.gelezen} gelezen`);
+  if (s.sterren) delen.push(`${s.sterren.toLocaleString('nl-NL', { maximumFractionDigits: 1 })} <span class="klein-ster">★</span>`);
+  return `<li><a class="schrijver-regel" href="${schrijverHref(s.naam)}">
+    <span class="sr-foto" data-sleutel="${veilig(s.sleutel)}">${veilig(s.naam.charAt(0).toUpperCase())}</span>
+    <span class="sr-tekst"><strong>${veilig(s.naam)}</strong><small>${delen.join(' · ')}</small></span>
+    <span class="sr-pijl" aria-hidden="true">›</span>
+  </a></li>`;
+}
+
+async function toonSchrijvers() {
+  const nr = schermNr;
+  const boeken = await alleBoeken();
+  if (nr !== schermNr) return;
+  const alle = schrijversUit(boeken);
+  app.innerHTML = `
+    <header class="kop boeken-kop"><h1><span class="naam-nu">Schrijvers</span><span class="naam-proef">${tweeKleur('Mijn', ' schrijvers')}</span></h1>${weergaveKeuze('schrijvers')}</header>
+    ${
+      alle.length
+        ? `<div class="lijst-bediening">
+             <input id="schrijver-zoek" type="search" placeholder="Zoek een schrijver" value="${veilig(schrijverZoek)}" autocomplete="off" enterkeyhint="search" />
+             <div class="lijst-regel">
+               <label class="sorteer">Sorteer
+                 <select id="schrijver-sorteer">
+                   ${Object.entries(SCHRIJVER_SORTERINGEN).map(([k, v]) => `<option value="${k}"${k === schrijverSortering ? ' selected' : ''}>${v}</option>`).join('')}
+                 </select>
+               </label>
+               <span class="aantal" id="schrijver-aantal"></span>
+             </div>
+           </div>
+           <ul class="lijst schrijver-lijst" id="schrijver-lijst"></ul>`
+        : '<p class="leeg">Nog geen schrijvers. Voeg eerst een boek toe.</p>'
+    }`;
+  if (!alle.length) return;
+
+  let fotos = new Map();
+  const zetFotos = () => {
+    for (const vak of document.querySelectorAll('#schrijver-lijst .sr-foto[data-sleutel]')) {
+      const s = alle.find((x) => x.sleutel === vak.dataset.sleutel);
+      const foto = s && fotos.get(s.naam);
+      if (!foto || vak.querySelector('img')) continue;
+      // De letter blijft eronder staan: laadt de foto niet, dan haalt de app hem weg.
+      vak.insertAdjacentHTML('beforeend', `<img src="${veilig(foto)}" alt="" loading="lazy" data-bij-fout="weg" />`);
+    }
+  };
+  const teken = () => {
+    const zoek = kaal(schrijverZoek).trim();
+    const zichtbaar = sorteerSchrijvers(zoek ? alle.filter((s) => kaal(s.naam).includes(zoek)) : alle, schrijverSortering);
+    document.getElementById('schrijver-lijst').innerHTML = zichtbaar.length
+      ? zichtbaar.map(schrijverRegel).join('')
+      : `<li class="leeg">Geen schrijver gevonden voor "${veilig(schrijverZoek)}".</li>`;
+    document.getElementById('schrijver-aantal').textContent = zichtbaar.length === 1 ? '1 schrijver' : `${zichtbaar.length} schrijvers`;
+    zetFotos();
+  };
+  teken();
+
+  const zoekVeld = document.getElementById('schrijver-zoek');
+  zoekVeld.addEventListener('input', (e) => {
+    schrijverZoek = e.target.value;
+    teken();
+  });
+  zoekVeld.addEventListener('keydown', (e) => e.key === 'Enter' && e.target.blur());
+  document.getElementById('schrijver-sorteer').addEventListener('change', (e) => {
+    schrijverSortering = e.target.value;
+    try {
+      localStorage.setItem('schrijverSortering', schrijverSortering);
+    } catch {
+      // Niet erg; dan geldt de keuze alleen nu.
+    }
+    teken();
+  });
+
+  // Foto's op de achtergrond, in groepjes; wat binnen is, verschijnt meteen.
+  schrijverFotos(sorteerSchrijvers(alle, 'boeken').map((s) => s.naam), (tussen) => {
+    if (nr !== schermNr) return;
+    fotos = tussen;
+    zetFotos();
+  })
+    .then((klaar) => {
+      if (nr !== schermNr) return;
+      fotos = klaar;
+      zetFotos();
+    })
+    .catch(() => {});
 }
 
 // --- Boekennieuws ---
@@ -4873,12 +4981,19 @@ async function route({ naarBoven = false } = {}) {
   // De schrijverspagina: terug naar waar je vandaan kwam; een boek dat je daar opent, gaat terug naar de schrijver.
   const isBoek = (h) => /^#\/boek\/\d+$/.test(h);
   if (location.hash.startsWith('#/schrijver/') && !(boekVanSchrijver && isBoek(vorigeHash))) {
-    schrijverTerug = isBoek(vorigeHash) ? { href: vorigeHash, naam: 'Boek' } : vorigeHash === '#/profiel' ? { href: '#/profiel', naam: 'Profiel' } : { href: '#/', naam: 'Actueel' };
+    schrijverTerug = isBoek(vorigeHash)
+      ? { href: vorigeHash, naam: 'Boek' }
+      : vorigeHash === '#/profiel'
+        ? { href: '#/profiel', naam: 'Profiel' }
+        : vorigeHash === '#/schrijvers'
+          ? { href: '#/schrijvers', naam: 'Schrijvers' }
+          : { href: '#/', naam: 'Actueel' };
   }
   boekVanSchrijver = vorigeHash.startsWith('#/schrijver/') && isBoek(location.hash);
   if (boekVanSchrijver) terugNaar = { href: vorigeHash, naam: 'Schrijver' };
   scrollPlekken[vorigeHash] = window.scrollY;
   const vanBoek = Number(vorigeHash.match(/^#\/boek\/(\d+)$/)?.[1]) || 0;
+  const vanSchrijver = vorigeHash.startsWith('#/schrijver/');
   vorigeHash = location.hash || '#/';
   sluitScanner();
   stopInBeeld?.();
@@ -4900,7 +5015,7 @@ async function route({ naarBoven = false } = {}) {
   });
   bovenaan.observe(app, { childList: true });
   const boekId = location.hash.match(/^#\/boek\/(\d+)$/);
-  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken' }[location.hash] || 'lijst';
+  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken' }[location.hash] || 'lijst';
   document.querySelectorAll('.balk a').forEach((a) => a.classList.toggle('actief', a.dataset.plek === plek));
   if (location.hash === '#/toevoegen') toonToevoegen();
   else if (location.hash === '#/toevoegen/boek') gekozenBoek ? toonBevestigen(gekozenBoek) : toonToevoegen();
@@ -4911,6 +5026,12 @@ async function route({ naarBoven = false } = {}) {
   else if (location.hash === '#/nieuws') toonNieuwsPagina();
   else if (location.hash === '#/watisnieuw') toonWatIsNieuwPagina();
   else if (location.hash === '#/aantekeningen') toonAantekeningen();
+  else if (location.hash === '#/schrijvers') {
+    const nr = schermNr;
+    await toonSchrijvers();
+    // Terug van een schrijver: weer op dezelfde plek in de lijst.
+    if (nr === schermNr && vanSchrijver && scrollPlekken['#/schrijvers']) window.scrollTo(0, scrollPlekken['#/schrijvers']);
+  }
   else if (location.hash === '#/lezer') toonLezer();
   else if (location.hash === '#/kobo') toonKoboCheck();
   else if (location.hash.startsWith('#/schrijver/')) {
