@@ -3198,7 +3198,8 @@ async function toonAantekeningen() {
       kaart.replaceWith(vorm);
       const veld = vorm.querySelector('.opmaak-tekst');
       veld.focus();
-      const [bewaarKnop, annuleer] = vorm.querySelectorAll('button');
+      const bewaarKnop = vorm.querySelector('.hoofdknop');
+      const annuleer = vorm.querySelector('.tweede-knop');
       annuleer.addEventListener('click', opnieuw);
       bewaarKnop.addEventListener('click', async () => {
         const tekst = opmaakUitHtml(veld).trim();
