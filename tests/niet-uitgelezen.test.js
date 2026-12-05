@@ -19,4 +19,7 @@ describe('niet uitgelezen', () => {
     const tips = [{ id: '1', titel: 'A', auteurs: ['Jan Smit'] }, { id: '2', titel: 'B', auteurs: ['Kees'] }];
     expect(ordenTips(tips, smaak({}, [gestopt])).map((t) => t.id)).toEqual(['2', '1']);
   });
+  it('laat die categorie een beetje zakken', () => {
+    expect(smaak({}, [gestopt])['c:Sport']).toBe(-0.5);
+  });
 });

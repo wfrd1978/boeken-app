@@ -89,6 +89,8 @@ import {
   opVoortgang,
   aantalTeVerrijken,
   zonderCoverOpnieuw,
+  aantalZonderSchrijver,
+  vulSchrijversAan,
   coverTelling,
   coverStand,
   synopsisTelling,
@@ -1936,7 +1938,7 @@ async function toonInstellingen() {
     <section class="blok">
       <details class="inklap">
       <summary><h2>Excel-lijst importeren</h2></summary>
-      <p>Kies een Excel-bestand (.xlsx) met de kolommen Auteur en Titel, en eventueel Gelezen (maand), Sterren en Opmerking. Je ziet eerst wat er wordt toegevoegd.</p>
+      <p>Kies een Excel-bestand (.xlsx) met de kolommen Auteur en Titel, en eventueel Gelezen (maand), Sterren en Opmerking. Een kolom Status mag ook (Gelezen, Aan het lezen, Wil ik lezen of Niet uitgelezen). Je ziet eerst wat er wordt toegevoegd.</p>
       ${
         backupNodig(aantal)
           ? '<p class="zacht">Maak eerst hierboven een backup. Dan kun je na de import altijd terug.</p>'
@@ -1964,6 +1966,10 @@ async function toonInstellingen() {
       <p class="verrijk-status" id="verrijk-status" hidden></p>
       <button class="tweede-knop" id="covers-opnieuw" hidden>Zoek opnieuw naar ontbrekende covers</button>
       <a class="tweede-knop" id="covers-nalopen" href="#/covers" hidden>Covers zelf nalopen</a>
+      <div id="schrijvers-vak" hidden>
+        <p class="zacht klein" id="schrijvers-telling"></p>
+        <button class="tweede-knop" id="schrijvers-aanvullen">Zoek de ontbrekende schrijvers</button>
+      </div>
       <button class="link-knop" id="bronnen-test">Test de verbinding met de boekenbronnen</button>
       <p class="zacht" id="bronnen-uitslag"></p>
       </details>
@@ -2116,6 +2122,21 @@ async function toonInstellingen() {
   if (telling.totaal && !zonder && !syn.open && !(await aantalTeVerrijken())) {
     document.getElementById('covers-blok').open = false;
     document.getElementById('covers-samen').textContent = 'Alles binnen ✓';
+  }
+  // Boeken zonder schrijver ('Onbekende auteur'): alleen dat lege veld wordt aangevuld.
+  const zonderSchrijver = await aantalZonderSchrijver();
+  if (zonderSchrijver) {
+    document.getElementById('schrijvers-vak').hidden = false;
+    document.getElementById('covers-blok').open = true;
+    document.getElementById('covers-samen').textContent = '';
+    document.getElementById('schrijvers-telling').textContent = `${zonderSchrijver === 1 ? '1 boek heeft' : `${zonderSchrijver} boeken hebben`} geen schrijver. De app zoekt hem op (op ISBN of op precies dezelfde titel) en vult alleen dat lege veld in. Maak voor de zekerheid eerst een backup.`;
+    document.getElementById('schrijvers-aanvullen').addEventListener('click', async (e) => {
+      const knop = e.currentTarget;
+      knop.disabled = true;
+      const uit = await vulSchrijversAan(({ klaar, totaal }) => (knop.textContent = `Bezig… ${klaar} van ${totaal}`));
+      knop.textContent = uit.gevonden ? `✓ Bij ${uit.gevonden} van de ${uit.totaal} boeken gevonden` : 'Geen schrijvers gevonden';
+      melding(uit.gevonden ? `Schrijver aangevuld bij ${uit.gevonden} ${uit.gevonden === 1 ? 'boek' : 'boeken'}` : 'Geen schrijvers gevonden');
+    });
   }
   opnieuw.addEventListener('click', async () => {
     opnieuw.disabled = true;
@@ -2381,7 +2402,7 @@ async function toonMeerdere() {
       <a class="terug" href="#/toevoegen"><span class="pijl" aria-hidden="true">‹</span> Toevoegen</a>
       <h1>${tweeKleur('Meerdere', ' boeken')}</h1>
     </header>
-    <p class="zacht">Plak of scan een rijtje titels, één per regel. "Titel – schrijver" mag ook. Scannen: tik in het vak, tik nog eens en kies Scan tekst, en richt op het bibliotheekscherm van je ereader.</p>
+    <p class="zacht">Plak of scan een rijtje titels, één per regel. "Titel – schrijver" mag ook. Scannen: tik in het vak, tik nog eens en kies Scan tekst, en richt op het bibliotheekscherm van je e-reader of op de ruggen in je boekenkast.</p>
     <textarea id="meer-tekst" rows="7" placeholder="De vrouw in de kooi&#10;Inferno – Dan Brown">${veilig(meerdereTekst)}</textarea>
     <button class="hoofdknop" id="meer-zoek">Zoek deze boeken</button>
     <div id="meer-uitslag"></div>`;

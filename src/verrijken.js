@@ -5,7 +5,9 @@ import { vertaalNaarNl, lijktEngels, VertaalPauze } from './vertalen.js';
 
 // Waar de vertaalteller staat (in de deelbare app: het eigen 'lokaal').
 const OPSLAG = () => globalThis.localStorage;
-import { zoekBijpassend, zoekCover, zoekWerk, zoekSynopsis, TijdelijkeFout, googleStand, haalPlaatje, googleId } from './zoeken.js';
+import { zoekBijpassend, zoekCover, zoekWerk, zoekSynopsis, TijdelijkeFout, googleStand, haalPlaatje, googleId, zoekBoeken } from './zoeken.js';
+import { kbOpIsbn } from './kb.js';
+import { titelKern, eersteAuteur } from './dubbel.js';
 
 const AANVULLEN = ['isbn', 'werk', 'coverUrl', 'uitgever', 'jaar', 'paginas', 'taal', 'synopsis'];
 // Rustig tempo: Google heeft naast een daglimiet ook een limiet per minuut.
@@ -127,6 +129,8 @@ export async function verrijkAlles() {
         if (!actueel.cover && !actueel.coverUrl) {
           nieuweCover = await zoekCover({ ...actueel, ...aanvulling }, { opTitel: false });
         }
+        // Geen schrijver bekend? Dan opzoeken (alleen een leeg veld wordt gevuld).
+        if (!actueel.auteurs?.length) aanvulling.auteurs = await schrijverVoor({ ...actueel, ...aanvulling }).catch(() => []);
         const isbn = aanvulling.isbn || actueel.isbn;
         if (!actueel.werk && !aanvulling.werk && isbn) aanvulling.werk = (await zoekWerk(isbn)) || '';
         if (mijnGeneratie !== generatie) return;
@@ -142,6 +146,7 @@ export async function verrijkAlles() {
             b.coverUrl = nieuweCover?.coverUrl || aanvulling.coverUrl || '';
           }
           if (!b.werk) b.werk = aanvulling.werk || b.werk || '';
+          if (!b.auteurs?.length && aanvulling.auteurs?.length) b.auteurs = aanvulling.auteurs;
           b.verrijkt = true;
         });
         klaar += 1;
@@ -161,6 +166,48 @@ export async function verrijkAlles() {
   // De synopsis kijkt zelf of er vandaag nog Google-vragen over zijn.
   // Daarna de synopsis bij boeken die er nog geen hebben, en dan de covers als plaatje vastleggen.
   vulSynopsisAan().then(vertaalSynopsissen).finally(legCoversVanzelfVast);
+}
+
+// --- Schrijver bij boeken zonder schrijver ---
+
+// Zoekt de schrijver van een boek: eerst op ISBN bij de KB, anders op precies dezelfde titel,
+// en dan alleen als alle gevonden uitgaven het over de schrijver eens zijn. Geeft [] als het niet zeker is.
+export async function schrijverVoor(boek) {
+  if (boek.isbn) {
+    const kb = await kbOpIsbn(boek.isbn).catch(() => null);
+    if (kb?.auteurs?.length) return kb.auteurs;
+  }
+  if (!boek.titel) return [];
+  const kern = titelKern(String(boek.titel).split(/[:(]/)[0]);
+  const gevonden = (await zoekBoeken(boek.titel).catch(() => [])).filter(
+    (k) => k.auteurs?.length && titelKern(String(k.titel).split(/[:(]/)[0]) === kern
+  );
+  const namen = new Set(gevonden.map((k) => eersteAuteur(k).toLowerCase()));
+  return namen.size === 1 ? gevonden[0].auteurs : [];
+}
+
+export async function aantalZonderSchrijver() {
+  return db.boeken.filter((b) => !b.auteurs?.length).count();
+}
+
+// Alle boeken zonder schrijver nalopen. Alleen een leeg schrijversveld wordt gevuld; verder blijft
+// alles staan. Geeft { gevonden, totaal }.
+export async function vulSchrijversAan(bijStap = () => {}) {
+  const lijst = await db.boeken.filter((b) => !b.auteurs?.length).toArray();
+  let gevonden = 0;
+  for (const [i, boek] of lijst.entries()) {
+    if (!navigator.onLine) break;
+    const auteurs = await schrijverVoor(boek).catch(() => []);
+    if (auteurs.length) {
+      await db.boeken.where('id').equals(boek.id).modify((b) => {
+        if (!b.auteurs?.length) b.auteurs = auteurs;
+      });
+      gevonden += 1;
+    }
+    bijStap({ klaar: i + 1, totaal: lijst.length, gevonden });
+    await wacht(800);
+  }
+  return { gevonden, totaal: lijst.length };
 }
 
 // --- Synopsis ---

@@ -12,3 +12,15 @@ describe('deelkaart', () => {
     expect(kaartVoet({ status: 'Gestopt' })).toBe('');
   });
 });
+
+import { eersteZin, maandNaam } from '../src/deelkaart.js';
+
+describe('hulpjes van de deelkaart', () => {
+  it('kort een lange eerste zin in', () => {
+    expect(eersteZin('a'.repeat(20), 10)).toBe(`${'a'.repeat(9)}…`);
+  });
+  it('schrijft een maand voluit', () => {
+    expect(maandNaam('2026-10')).toBe('oktober 2026');
+    expect(maandNaam('2026-10', false)).toBe('oktober');
+  });
+});

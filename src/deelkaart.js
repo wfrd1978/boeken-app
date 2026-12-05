@@ -6,6 +6,7 @@
 import { sfeerKleur } from './kleur.js';
 import { titelDelen } from './dubbel.js';
 import { eersteZin, maandNaam } from './analyse.js';
+export { eersteZin, maandNaam };
 import { kaal } from './opmaak.js';
 
 export const BREED = 1080;

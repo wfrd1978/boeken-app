@@ -26,6 +26,18 @@ describe('Excel inlezen', () => {
     expect(boeken[2]).toMatchObject({ leesdata: ['2026-10-14'], sterren: 4, status: 'Bezig' });
   });
 
+  it('leest de status Niet uitgelezen (en het oude Gestopt) als Gestopt', async () => {
+    const boeken = await leesExcel(
+      excelBestand([
+        ['Auteur', 'Titel', 'Status'],
+        ['A', 'Een', 'Niet uitgelezen'],
+        ['B', 'Twee', 'Gestopt'],
+        ['C', 'Drie', ''],
+      ])
+    );
+    expect(boeken.map((b) => b.status)).toEqual(['Gestopt', 'Gestopt', 'Gelezen']);
+  });
+
   it('bewaart geen leesdatum die niet bestaat', async () => {
     const boeken = await leesExcel(
       excelBestand([

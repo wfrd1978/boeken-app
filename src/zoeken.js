@@ -405,6 +405,8 @@ export async function zoekOpIsbn(isbn) {
   }
   for (const bron of [ander, kb]) {
     if (!bron || bron === beste) continue;
+    // Google kent soms geen schrijver (bijvoorbeeld 'Wat als we gewoon gaan'); de KB wel.
+    if (!beste.auteurs?.length && bron.auteurs?.length) beste.auteurs = bron.auteurs;
     for (const veld of ['werk', 'coverUrl', 'uitgever', 'jaar', 'paginas', 'taal', 'synopsis']) {
       if (!beste[veld] && bron[veld]) beste[veld] = bron[veld];
     }

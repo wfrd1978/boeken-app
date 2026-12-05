@@ -194,13 +194,16 @@ export function schoneLeesdoelen(d) {
   return schoon;
 }
 
-function schoonProfiel(p) {
+export function schoonProfiel(p) {
   if (!p || typeof p !== 'object') return null;
   const tekst = (v) => (typeof v === 'string' ? v : '');
-  const profiel = { naam: tekst(p.naam), overMij: tekst(p.overMij), lezersprofiel: tekst(p.lezersprofiel) };
+  const profiel = { naam: tekst(p.naam) };
+  // Staat een veld niet in de backup (bijvoorbeeld een oudere backup), dan blijft wat je nu hebt staan.
+  if (typeof p.overMij === 'string') profiel.overMij = p.overMij;
+  if (typeof p.lezersprofiel === 'string') profiel.lezersprofiel = p.lezersprofiel;
   if (/^\d{4}-\d{2}$/.test(p.statsVanaf)) profiel.statsVanaf = p.statsVanaf;
-  const doelen = schoneLeesdoelen(p.leesdoelen);
-  if (Object.keys(doelen).length) profiel.leesdoelen = doelen;
+  if (p.leesdoelen && typeof p.leesdoelen === 'object') profiel.leesdoelen = schoneLeesdoelen(p.leesdoelen);
+  if (typeof p.bieb === 'boolean') profiel.bieb = p.bieb;
   return profiel;
 }
 
@@ -255,8 +258,9 @@ export async function zetBackupTerug(inhoud) {
   await db.transaction('rw', db.boeken, db.instellingen, async () => {
     await db.boeken.clear();
     await db.boeken.bulkAdd(boeken);
-    // Een oudere backup zonder profiel laat het huidige profiel staan.
-    if (profiel) await db.instellingen.put({ sleutel: 'profiel', waarde: profiel });
+    // Wat de backup over het profiel zegt, gaat voor; de rest blijft zoals het nu is.
+    const nu = (await db.instellingen.get('profiel'))?.waarde ?? { naam: '' };
+    await db.instellingen.put({ sleutel: 'profiel', waarde: { ...nu, ...(profiel ?? {}) } });
     if (reacties) await db.instellingen.put({ sleutel: 'tipReacties', waarde: reacties });
     // Een backup zonder foto laat de huidige foto staan.
     if (foto) await db.instellingen.put({ sleutel: 'profielFoto', waarde: foto });
@@ -265,5 +269,11 @@ export async function zetBackupTerug(inhoud) {
     if (rapporten) await db.instellingen.put({ sleutel: 'leesrapporten', waarde: rapporten });
   });
   zetVoorkeuren(inhoud.voorkeuren);
+  // Covers opnieuw laten vastleggen: de teruggezette boeken kunnen andere zijn met dezelfde nummers.
+  try {
+    localStorage.removeItem('coverVastGeprobeerd');
+  } catch {
+    // Niet erg.
+  }
   return boeken.length;
 }
