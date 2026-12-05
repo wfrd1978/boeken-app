@@ -1418,3 +1418,14 @@ a.profiel-foto-kiezen { display: block; border-radius: 50%; color: inherit; text
 button.aant-nieuw { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 13px; border: 1.5px dashed color-mix(in srgb, var(--goud) 70%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--goud) 6%, var(--bg)); color: var(--tekst); font-weight: 600; cursor: pointer; }
 button.aant-nieuw span { font-family: Georgia, serif; font-size: 1.4rem; line-height: 0.6; color: var(--goud); }
 .aantekeningen:empty { display: none; }
+
+/* Boekpagina: deelknop als rond knopje rechts, potloodje op de cover (zoals bij de profielfoto) */
+.boek-kop .rond-knop { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: var(--diep-tekst); cursor: pointer; }
+.boek-kop .rond-knop svg { width: 24px; height: 24px; fill: currentColor; }
+.cover-houder { position: relative; width: 170px; margin: 0 auto; }
+.cover-bewerk { display: grid; place-items: center; position: absolute; right: -10px; bottom: 8px; z-index: 2; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid var(--diep); background: var(--goud); color: #1a1a1a; cursor: pointer; box-shadow: 0 4px 10px rgb(0 0 0 / 0.3); }
+.cover-bewerk::before { content: ''; position: absolute; inset: -8px; }
+.cover-bewerk[aria-expanded='true'] { background: #fff; }
+.cover-menu:not([hidden]) { display: flex; justify-content: center; gap: 8px; margin: -6px 0 14px; }
+.cover-menu .foto-menu-knop { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; border: 0; background: rgb(255 255 255 / 0.16); color: var(--diep-tekst); }
+.proef #cover-vak.leest::after { left: calc(170px - 30px); }

@@ -3893,18 +3893,18 @@ async function toonBoek(id) {
     <div class="boek-kop">
       <header class="kop">
         <a class="terug" href="${terugNaar.href}"><span class="pijl" aria-hidden="true">‹</span> ${terugNaar.naam}</a>
-        <button class="link-knop deel-knop" id="deel" aria-label="Deel dit boek">
+        <button class="deel-knop rond-knop" id="deel" aria-label="Deel dit boek">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7zM5 11h3v2H7v6h10v-6h-1v-2h3v10H5z" /></svg>
         </button>
-        <details class="boek-menu">
-          <summary aria-label="Meer">⋯</summary>
-          <div class="boek-menu-lijst">
-            <button class="link-knop" id="cover-kiezen">Kies een cover</button>
-            <label class="link-knop">Eigen foto<input type="file" accept="image/*" id="cover-foto" hidden /></label>
-          </div>
-        </details>
       </header>
-      <div id="cover-vak">${coverHtml(boek, 'cover-groot')}</div>
+      <div class="cover-houder">
+        <div id="cover-vak">${coverHtml(boek, 'cover-groot')}</div>
+        <button class="cover-bewerk" id="cover-bewerk" aria-label="Cover wijzigen" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      </div>
+      <div class="foto-menu cover-menu" id="cover-menu" hidden>
+        <button class="foto-menu-knop" id="cover-kiezen">Andere cover</button>
+        <label class="foto-menu-knop">Eigen foto<input type="file" accept="image/*" id="cover-foto" hidden /></label>
+      </div>
       <h2>${veilig(titelDelen(boek.titel).hoofd)}</h2>
       ${titelDelen(boek.titel).onder ? `<p class="boek-kop-onder">${veilig(titelDelen(boek.titel).onder)}</p>` : ''}
       <p class="boek-kop-auteur">${veilig(auteurTekst(boek))}</p>
@@ -4088,10 +4088,15 @@ async function toonBoek(id) {
     document.getElementById('cover-vak').innerHTML = coverHtml(boek, 'cover-groot');
     kleurBoekKop();
   };
-  // Het ⋯-menu gaat dicht na een keuze of een tik ernaast.
-  const menu = document.querySelector('.boek-menu');
-  menu.addEventListener('click', (e) => { if (e.target.closest('.boek-menu-lijst')) menu.open = false; });
-  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  // Het potloodje op de cover opent de keuze Andere cover / Eigen foto, net als bij de profielfoto.
+  const coverMenu = document.getElementById('cover-menu');
+  const coverBewerk = document.getElementById('cover-bewerk');
+  const zetCoverMenu = (open) => {
+    coverMenu.hidden = !open;
+    coverBewerk.setAttribute('aria-expanded', String(open));
+  };
+  coverBewerk.addEventListener('click', () => zetCoverMenu(coverMenu.hidden));
+  coverMenu.addEventListener('click', (e) => { if (e.target.closest('button, label')) setTimeout(() => zetCoverMenu(false), 0); });
   document.getElementById('cover-kiezen').addEventListener('click', () => toonCoverKeuze(boek, bewaar, toonNieuweCover));
   document.getElementById('cover-foto').addEventListener('change', async (e) => {
     const bestand = e.target.files?.[0];
