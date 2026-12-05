@@ -4,6 +4,7 @@ import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam 
 import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
+import { gemiddeldeBladzijden, doelInCijfers, doelAanmoediging, moetDoelVragen } from './leesdoel.js';
 import './style.css';
 import {
   haalLeesRapporten,
@@ -2924,6 +2925,7 @@ function leesdoelHtml(boeken, profiel, wijzigen = false, opActueel = false) {
           <input type="number" id="leesdoel-aantal" inputmode="numeric" min="1" max="999" placeholder="Bijvoorbeeld 20" value="${doel ?? ''}" />
           <button class="keuze actief" id="leesdoel-bewaar">Bewaar</button>
         </div>
+        <p class="ld-cijfers" id="leesdoel-cijfers">${doelCijfersHtml(doel, boeken)}</p>
         ${doel ? '<button class="link-knop zacht" id="leesdoel-weg">Geen leesdoel</button>' : ''}
         ${stapel}
       </section>`;
@@ -2938,9 +2940,17 @@ function leesdoelHtml(boeken, profiel, wijzigen = false, opActueel = false) {
       </div>
       <p class="leesdoel-stand"><strong>${gelezen}</strong> van ${doel} boeken <span class="zacht">· ${nog > 0 ? `nog ${nog} te gaan` : 'gehaald'}</span></p>
       <span class="staaf leesdoel-staaf"><span style="width:${Math.max(2, deel)}%"></span></span>
+      ${opActueel ? '' : `<p class="ld-cijfers">${doelCijfersHtml(doel, boeken)}</p>`}
       <p class="ld-aanmoediging">${aanmoediging(gelezen, doel)}</p>
       ${stapel}
     </section>`;
+}
+
+// Het doel als tempo: per maand, per week en bladzijden per dag.
+function doelCijfersHtml(doel, boeken) {
+  const c = doelInCijfers(doel, gemiddeldeBladzijden(boeken));
+  if (!c) return '';
+  return `<span>${veilig(c.perMaand)}</span><span>${veilig(c.perWeek)}</span><span>${c.bladzijdenPerDag} bladzijden per dag</span>`;
 }
 
 // Een vriendelijk zinnetje bij het leesdoel; nooit 'achter op schema'.
@@ -3534,6 +3544,9 @@ async function toonProfiel() {
   const koppelDoel = () => {
     const jaar = String(new Date().getFullYear());
     document.getElementById('leesdoel-wijzig')?.addEventListener('click', () => tekenDoel(true));
+    document.getElementById('leesdoel-aantal')?.addEventListener('input', (e) => {
+      document.getElementById('leesdoel-cijfers').innerHTML = doelCijfersHtml(Number(e.target.value), boeken);
+    });
     document.getElementById('leesdoel-bewaar')?.addEventListener('click', async () => {
       const aantal = Number(document.getElementById('leesdoel-aantal').value);
       if (!Number.isInteger(aantal) || aantal < 1 || aantal > 999) return melding('Vul een aantal boeken in');
@@ -5308,6 +5321,72 @@ async function wrappedOpenen() {
   location.hash = `#/wrapped/${jaar}`;
   return true;
 }
+// Op 1 januari (of later in januari) één keer: wat wordt je leesdoel voor dit jaar?
+async function vraagLeesdoel(jaar) {
+  const boeken = await alleBoeken();
+  if (!boeken.length || !['', '#/'].includes(location.hash) || document.querySelector('.laag, .wn-laag')) return;
+  try {
+    localStorage.setItem('leesdoelGevraagd', jaar);
+  } catch {
+    return;
+  }
+  const vorig = jaarRapport(boeken, String(Number(jaar) - 1)).aantal;
+  const voorstel = vorig || 12;
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div class="laag" id="doel-laag">
+       <div class="laag-blad doel-blad">
+         <div class="laag-kop"><span class="status status-1">Nieuw leesjaar</span><button class="link-knop" id="laag-sluit">Nu niet</button></div>
+         <h2>Wat wordt je leesdoel voor ${jaar}?</h2>
+         <p class="zacht">${vorig ? `Vorig jaar las je ${vorig === 1 ? '1 boek' : `${vorig} boeken`}. ` : ''}Geen druk, alleen een richting.</p>
+         <div class="doel-kiezer">
+           <button class="keuze" data-stap="-1" aria-label="Eén minder">−</button>
+           <input type="number" id="doel-aantal" inputmode="numeric" min="1" max="999" value="${voorstel}" aria-label="Aantal boeken" />
+           <button class="keuze" data-stap="1" aria-label="Eén meer">+</button>
+         </div>
+         <p class="doel-eenheid">boeken</p>
+         <p class="ld-cijfers" id="doel-cijfers"></p>
+         <p class="doel-zin" id="doel-zin"></p>
+         <button class="hoofdknop" id="doel-bewaar">Dit wordt mijn doel</button>
+       </div>
+     </div>`
+  );
+  const laag = document.getElementById('doel-laag');
+  const veld = document.getElementById('doel-aantal');
+  const sluit = () => laag.remove();
+  const teken = () => {
+    const n = Number(veld.value);
+    const geldig = Number.isInteger(n) && n >= 1 && n <= 999;
+    document.getElementById('doel-cijfers').innerHTML = geldig ? doelCijfersHtml(n, boeken) : '';
+    document.getElementById('doel-zin').textContent = geldig ? doelAanmoediging(n, doelInCijfers(n, gemiddeldeBladzijden(boeken)), vorig) : '';
+  };
+  teken();
+  veld.addEventListener('input', teken);
+  laag.querySelectorAll('[data-stap]').forEach((k) =>
+    k.addEventListener('click', () => {
+      veld.value = Math.min(999, Math.max(1, (Number(veld.value) || 0) + Number(k.dataset.stap)));
+      teken();
+    })
+  );
+  document.getElementById('laag-sluit').addEventListener('click', () => {
+    sluit();
+    melding('Een leesdoel kun je altijd nog instellen op je profiel');
+  });
+  laag.addEventListener('click', (e) => {
+    if (e.target === laag) sluit();
+  });
+  document.getElementById('doel-bewaar').addEventListener('click', async () => {
+    const n = Number(veld.value);
+    if (!Number.isInteger(n) || n < 1 || n > 999) return melding('Vul een aantal boeken in');
+    const profiel = await haalProfiel();
+    profiel.leesdoelen = { ...(profiel.leesdoelen ?? {}), [jaar]: n };
+    await bewaarProfiel(profiel);
+    sluit();
+    melding(`Op naar ${n} ${n === 1 ? 'boek' : 'boeken'} in ${jaar}. Veel leesplezier!`);
+    route();
+  });
+}
+
 // Wat is nieuw terugzien via Instellingen: alle rondes, per maand door te bladeren.
 function toonWatIsNieuwPagina() {
   ruimCoversOp();
@@ -5403,12 +5482,22 @@ document.addEventListener('visibilitychange', () => {
 
 wrappedOpenen()
   .catch(() => false)
-  .then((open) => {
+  .then(async (open) => {
     // Het startscherm gaat pas weg als Actueel er staat (dan weet het waar de kop is).
     Promise.resolve(open ? null : route()).finally(startschermWeg);
     // Wat is nieuw: één keer per ronde, alleen voor wie al boeken heeft, alleen op Actueel,
     // en niet als Boeken Wrapped net vanzelf openging.
-    if (open || !moetWatIsNieuwTonen(localStorage)) return;
+    if (open) return;
+    // In januari eerst de vraag naar een nieuw leesdoel; Wat is nieuw komt dan een volgende keer.
+    let doelJaar = '';
+    try {
+      const leesdoelen = (await haalProfiel())?.leesdoelen;
+      doelJaar = moetDoelVragen(new Date(), leesdoelen, localStorage.getItem('leesdoelGevraagd') || '');
+    } catch {
+      doelJaar = '';
+    }
+    if (doelJaar) return setTimeout(() => vraagLeesdoel(doelJaar).catch(() => {}), 2500);
+    if (!moetWatIsNieuwTonen(localStorage)) return;
     setTimeout(async () => {
       if (!['', '#/'].includes(location.hash) || document.querySelector('.wn-laag')) return;
       if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'Uitgelezen' });

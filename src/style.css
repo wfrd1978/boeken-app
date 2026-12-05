@@ -688,6 +688,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .leesdoel-staaf { display: block; height: 10px; margin-bottom: 6px; background: var(--vlak); border-radius: 5px; overflow: hidden; }
 .leesdoel-invoer { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
 .leesdoel-invoer input { flex: 1; min-width: 0; }
+.ld-cijfers { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; font-size: 0.85rem; }
+.ld-cijfers:empty { display: none; }
+.ld-cijfers span { padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--lijn, rgb(0 0 0 / 0.1)); color: var(--tekst, inherit); }
+.doel-blad h2 { margin: 4px 0 4px; font-family: var(--schreef); font-size: 1.5rem; line-height: 1.2; }
+.doel-kiezer { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 18px 0 0; }
+.doel-kiezer .keuze { width: 48px; height: 48px; border-radius: 50%; font-size: 1.5rem; padding: 0; }
+.doel-kiezer input { width: 110px; text-align: center; font-family: var(--schreef); font-weight: 900; font-size: 2.8rem; color: var(--accent); border: 0; background: transparent; -moz-appearance: textfield; }
+.doel-kiezer input::-webkit-outer-spin-button, .doel-kiezer input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.doel-eenheid { text-align: center; margin: -4px 0 12px; color: var(--zacht); }
+.doel-blad .ld-cijfers { justify-content: center; }
+.doel-zin { margin: 12px 0 0; text-align: center; font-size: 0.95rem; line-height: 1.45; }
+.doel-blad .hoofdknop { margin-top: 18px; }
 
 /* --- Compacte instellingen en profiel --- */
 .blok-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
