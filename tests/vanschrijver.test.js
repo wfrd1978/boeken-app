@@ -17,3 +17,14 @@ describe('andere boeken van een schrijver', () => {
     expect(uit[1]).toMatchObject({ coverUrl: 'https://x/2', isbn: '9789021' });
   });
 });
+
+describe('Nederlands eerst', () => {
+  it('zet Nederlandse uitgaven vooraan', () => {
+    const gevonden = [
+      { titel: 'Killing Floor', auteurs: ['Lee Child'], taal: 'en', jaar: 2020, coverUrl: 'x' },
+      { titel: 'Der Anschlag', auteurs: ['Lee Child'], taal: 'de', jaar: 2022, coverUrl: 'x' },
+      { titel: 'Tegenspel', auteurs: ['Lee Child'], taal: 'nl', jaar: 2010 },
+    ];
+    expect(boekenVanSchrijver(gevonden, 'Lee Child').map((b) => b.taal)).toEqual(['nl', 'en', 'de']);
+  });
+});

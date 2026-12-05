@@ -676,24 +676,28 @@ export function boekenVanSchrijver(resultaten, naam, eigen = []) {
     if (!k || eigenTitels.has(k) || vindDubbel(b, eigen)) continue;
     const eerder = gezien.get(k);
     if (!eerder) gezien.set(k, { ...b });
-    else for (const veld of ['coverUrl', 'isbn', 'jaar', 'synopsis']) if (!eerder[veld] && b[veld]) eerder[veld] = b[veld];
+    else for (const veld of ['coverUrl', 'isbn', 'jaar', 'synopsis', 'taal']) if (!eerder[veld] && b[veld]) eerder[veld] = b[veld];
   }
-  // Met cover eerst, daarna het nieuwste boek bovenaan.
-  return [...gezien.values()].sort((a, b) => Boolean(b.coverUrl) - Boolean(a.coverUrl) || (b.jaar ?? 0) - (a.jaar ?? 0));
+  // Nederlands eerst, dan Engels, dan de rest; daarbinnen met cover eerst en het nieuwste bovenaan.
+  const voorkeur = (b) => (b.taal === 'nl' ? 0 : b.taal === 'en' ? 1 : 2);
+  return [...gezien.values()].sort((a, b) => voorkeur(a) - voorkeur(b) || Boolean(b.coverUrl) - Boolean(a.coverUrl) || (b.jaar ?? 0) - (a.jaar ?? 0));
 }
 
 export async function zoekVanSchrijver(naam, eigen = []) {
   const vraag = `inauthor:"${naam.trim()}"`;
   let lijst = [];
+  // Voorkeur voor Nederlandse uitgaven. Pas als die er (bijna) niet zijn, ook andere talen,
+  // en dan alleen Engels: Duitse of Franse uitgaven zijn voor een Nederlandse lezer ruis.
+  const nlOfEn = (b) => !b.taal || b.taal === 'nl' || b.taal === 'en';
   try {
-    lijst = boekenVanSchrijver(await zoekGoogleBooks(vraag, true, 40), naam, eigen);
-    if (lijst.length < 4) lijst = boekenVanSchrijver([...lijst, ...(await zoekGoogleBooks(vraag, false, 40))], naam, eigen);
+    lijst = boekenVanSchrijver((await zoekGoogleBooks(vraag, true, 40)).map((b) => ({ ...b, taal: b.taal || 'nl' })), naam, eigen);
+    if (lijst.length < 4) lijst = boekenVanSchrijver([...lijst, ...(await zoekGoogleBooks(vraag, false, 40)).filter(nlOfEn)], naam, eigen);
   } catch {
     // Google lukt niet: dan Open Library.
   }
   if (lijst.length < 4) {
     const ol = await zoekOpenLibrary(`author:"${naam.trim()}"`, 30).catch(() => []);
-    lijst = boekenVanSchrijver([...lijst, ...ol], naam, eigen);
+    lijst = boekenVanSchrijver([...lijst, ...ol.filter(nlOfEn)], naam, eigen);
   }
   for (const b of lijst) if (!b.coverUrl && b.isbn) b.coverUrl = biblionCoverUrl(b.isbn);
   return lijst.slice(0, 30);

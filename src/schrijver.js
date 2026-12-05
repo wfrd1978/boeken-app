@@ -607,7 +607,8 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
 // --- Andere boeken van de schrijver, die nog niet in je kast staan ---
 // De zoekresultaten twee weken bewaard (per schrijver, niet in de backup); je eigen boeken
 // gaan er bij het tonen af, zodat een boek dat je net toevoegde meteen verdwijnt.
-const ANDERE = 'schrijverBoeken';
+const ANDERE = 'schrijverBoeken2';
+const OUD_ANDERE = 'schrijverBoeken';
 const ANDERE_DAGEN = 14;
 
 export async function andereBoeken(naam, eigen = []) {
@@ -623,6 +624,8 @@ export async function andereBoeken(naam, eigen = []) {
     for (const [k, v] of Object.entries(nu)) if (!(Date.now() - Date.parse(v?.op) < ANDERE_DAGEN * 86400000)) delete nu[k];
     nu[sleutel] = lijst;
     await db.instellingen.put({ sleutel: ANDERE, waarde: nu });
+    // De oude lijst (van vóór de voorkeur voor Nederlands) opruimen.
+    await db.instellingen.delete(OUD_ANDERE).catch(() => {});
   }
   return boekenVanSchrijver(lijst.boeken, naam, eigen).slice(0, 12);
 }
