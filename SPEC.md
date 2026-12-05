@@ -313,3 +313,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Geen knop Schrijvers in de balk; de knop Boeken opent de laatst gebruikte weergave (Boeken of Schrijvers). Ter test. |
 | 2026-12-05 | Voorkeuren doorlopen in drie stappen (naam en foto, bibliotheek, leesdoel) via Instellingen; alleen het profiel verandert. Ter test. |
 | 2026-12-05 | Backupblok: één brede knop, status op een eigen regel, terugzetten als link. Ter test. |
+| 2026-12-05 | Backupblok inklapbaar zoals de andere blokken; open als een backup nodig is. Ter test. |

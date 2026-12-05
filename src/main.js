@@ -1827,6 +1827,13 @@ function herinneringHtml() {
 
 // --- Instellingen ---
 
+// Kort, voor naast de kop van het ingeklapte blok: 'Vandaag', '3 dagen geleden'.
+function backupKort() {
+  if (!laatsteBackup()) return 'Nog geen';
+  const dagen = dagenSindsBackup();
+  return dagen === 0 ? 'Vandaag' : dagen === 1 ? 'Gisteren' : `${dagen} dagen geleden`;
+}
+
 function backupTekst() {
   const laatste = laatsteBackup();
   if (!laatste) return 'Nog geen backup';
@@ -1925,7 +1932,8 @@ async function toonInstellingen() {
     </a>
 
     <section class="blok" id="backup-blok">
-      <h2>Backup</h2>
+      <details class="inklap"${backupNodig(aantal) ? ' open' : ''}>
+      <summary><h2>Backup</h2><span class="zacht" id="backup-kort">${backupKort()}</span></summary>
       <p class="backup-regel"><span id="backup-status">${backupTekst()}</span>${aantal ? ` · ${aantal === 1 ? '1 boek' : `${aantal} boeken`}` : ''}</p>
       <button class="hoofdknop backup-knop" id="backup-maken"${aantal ? '' : ' disabled'}>Backup maken</button>
       <label class="link-knop backup-terug">Backup terugzetten
@@ -1936,6 +1944,7 @@ async function toonInstellingen() {
         <summary>Hoe werkt het en wat zit erin?</summary>
         <p>Je boeken staan alleen op deze telefoon. Tik op Backup maken en kies in het deelmenu <b>Bewaar in Bestanden</b> en dan iCloud Drive. De telefoon onthoudt de map, dus de volgende keer gaat het in twee tikken.</p>
         <div class="verhuis" id="verhuis"></div>
+      </details>
       </details>
     </section>
 
@@ -2079,6 +2088,7 @@ async function toonInstellingen() {
       if (await bewaarBackup(bestand)) {
         maakKnop.textContent = 'Backup maken';
         document.getElementById('backup-status').textContent = backupTekst();
+        document.getElementById('backup-kort').textContent = backupKort();
         melding('Backup bewaard');
         bestand = null;
         klaarmaken(); // een verse voor de volgende keer
