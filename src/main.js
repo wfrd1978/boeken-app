@@ -2753,8 +2753,23 @@ function statistiekenHtml(st, vanaf) {
       </div>
       ${st.gemiddeld ? `<p class="zacht klein">Gemiddelde over ${st.metSterren} ${st.metSterren === 1 ? 'boek' : 'boeken'} met sterren.</p>` : ''}
 
-      <h2 class="stat-kop">Per maand</h2>
-      ${stavenHtml(st.perMaand.map((m) => ({ label: maandTekst(m.maand, true), aantal: m.aantal })))}
+      ${(() => {
+        // Per maand: de laatste twaalf maanden als kolommen; de hele lijst klap je open.
+        const twaalf = st.perMaand.slice(0, 12).reverse();
+        const max = Math.max(1, ...twaalf.map((m) => m.aantal));
+        const drukste = [...st.perMaand].sort((a, b) => b.aantal - a.aantal)[0];
+        return `
+        <details class="stat-inklap maand-inklap">
+          <summary>
+            <span class="inklap-kop"><h2 class="stat-kop">Per maand</h2><span class="zacht">${drukste?.aantal ? `Drukst: ${maandTekst(drukste.maand)}` : ''}</span></span>
+            <span class="kolommen" aria-hidden="true">${twaalf
+              .map((m) => `<span class="kolom"><i style="height:${m.aantal ? Math.max(8, Math.round((m.aantal / max) * 100)) : 3}%"></i><b>${m.aantal || ''}</b><small>${maandTekst(m.maand, true).slice(0, 1)}</small></span>`)
+              .join('')}</span>
+            <span class="inklap-meer">Alle maanden</span>
+          </summary>
+          ${stavenHtml(st.perMaand.map((m) => ({ label: maandTekst(m.maand, true), aantal: m.aantal })))}
+        </details>`;
+      })()}
 
       ${
         st.perJaar.length > 1
@@ -2768,15 +2783,15 @@ function statistiekenHtml(st, vanaf) {
 
       ${
         st.perVorm.length
-          ? `<h2 class="stat-kop">Gelezen als</h2>
-             ${stavenHtml(st.perVorm.map((v) => ({ label: LEESVORMEN[v.vorm], aantal: v.aantal })))}`
+          ? `<details class="stat-inklap"><summary><span class="inklap-kop"><h2 class="stat-kop">Gelezen als</h2><span class="zacht">Meest: ${LEESVORMEN[st.perVorm[0].vorm]}</span></span></summary>
+             ${stavenHtml(st.perVorm.map((v) => ({ label: LEESVORMEN[v.vorm], aantal: v.aantal })))}</details>`
           : ''
       }
 
       ${
         st.schrijvers.length
-          ? `<h2 class="stat-kop">Schrijvers die je het vaakst las</h2>
-             ${stavenHtml(st.schrijvers.map((a) => ({ label: a.naam, aantal: a.aantal })))}`
+          ? `<details class="stat-inklap"><summary><span class="inklap-kop"><h2 class="stat-kop">Je schrijvers</h2><span class="zacht">${veilig(st.schrijvers[0].naam)}</span></span></summary>
+             ${stavenHtml(st.schrijvers.map((a) => ({ label: a.naam, aantal: a.aantal })))}</details>`
           : ''
       }
       ${keuze}
@@ -2800,17 +2815,23 @@ function aantekeningHtml(a, bewerkbaar) {
       </footer>
     </blockquote>`;
 }
-function aantekeningenTegel(boeken) {
+function profielTegels(profiel, boeken) {
   const met = boeken.filter((b) => b.aantekeningen?.length);
   const aantal = met.reduce((n, b) => n + b.aantekeningen.length, 0);
+  const proef = (profiel.lezersprofiel || '').replace(/[#*_>-]/g, ' ').replace(/\s+/g, ' ').trim();
   return `
-    <a class="aant-tegel" href="#/aantekeningen">
-      <i aria-hidden="true">❝</i>
-      <span><strong>Mijn aantekeningen</strong><small>${
-        aantal ? `${aantal === 1 ? '1 aantekening' : `${aantal} aantekeningen`} uit ${met.length === 1 ? '1 boek' : `${met.length} boeken`}` : 'Mooie passages en wijze lessen, per boek'
-      }</small></span>
-      <b aria-hidden="true">›</b>
-    </a>`;
+    <div class="profiel-tegels">
+      <a class="p-tegel p-tegel-lezer" href="#/lezer">
+        <i aria-hidden="true">✦</i>
+        <strong>Lezers&shy;profiel</strong>
+        <small>${proef ? veilig(proef.slice(0, 70)) + (proef.length > 70 ? '…' : '') : 'Wat voor lezer ben jij?'}</small>
+      </a>
+      <a class="p-tegel p-tegel-aant" href="#/aantekeningen">
+        <i aria-hidden="true">❝</i>
+        <strong>Aantekeningen</strong>
+        <small>${aantal ? `${aantal} uit ${met.length === 1 ? '1 boek' : `${met.length} boeken`}` : 'Mooie passages en wijze lessen'}</small>
+      </a>
+    </div>`;
 }
 async function toonAantekeningen() {
   const nr = schermNr;
@@ -2826,22 +2847,65 @@ async function toonAantekeningen() {
     </header>
     ${
       met.length
-        ? `<p class="zacht aant-intro">Per boek, het boek met je nieuwste aantekening bovenaan.</p>
+        ? `<p class="zacht aant-intro">Per boek, het boek met je nieuwste aantekening bovenaan. Tik op Wijzig om meteen te bewerken.</p>
            ${met
              .map(
                (b) => `
-           <section class="aant-boek">
+           <section class="aant-boek" data-boek="${b.id}">
              <a class="aant-boekkop" href="#/boek/${b.id}">
                ${coverHtml(b, 'aant-cover')}
                <span><strong>${veilig(b.titel)}</strong><small>${veilig((b.auteurs ?? []).join(', '))}</small></span>
                <b aria-hidden="true">›</b>
              </a>
-             ${gesorteerdeAantekeningen(b.aantekeningen).map((a) => aantekeningHtml(a, false)).join('')}
+             ${gesorteerdeAantekeningen(b.aantekeningen).map((a) => aantekeningHtml(a, true)).join('')}
            </section>`
              )
              .join('')}`
         : `<div class="aant-leegpagina"><p class="aant-groot">❝</p><p>Nog geen aantekeningen. Open een boek en tik op <b>+ Aantekening</b> om een mooie passage of wijze les te bewaren.</p></div>`
     }`;
+  // Meteen bewerken in het overzicht: Wijzig zet het vak op zijn plek open, Verwijder vraagt het eerst.
+  const opnieuw = async () => {
+    const y = window.scrollY;
+    await toonAantekeningen();
+    window.scrollTo(0, y);
+  };
+  app.querySelectorAll('.aant-boek').forEach((vak) => {
+    const id = Number(vak.dataset.boek);
+    const boek = met.find((b) => b.id === id);
+    vak.addEventListener('click', async (e) => {
+      const knop = e.target.closest('[data-aant]');
+      if (!knop || !boek) return;
+      const a = boek.aantekeningen.find((x) => x.id === knop.dataset.aant);
+      if (!a) return;
+      if (knop.dataset.doe === 'weg') {
+        if (!confirm('Deze aantekening verwijderen?')) return;
+        await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
+        return opnieuw();
+      }
+      const kaart = knop.closest('.aantekening');
+      const vorm = document.createElement('div');
+      vorm.className = 'aant-formulier';
+      vorm.innerHTML = `
+        <textarea rows="4">${veilig(a.tekst)}</textarea>
+        <label class="aant-pagina">Bladzijde <input type="number" inputmode="numeric" min="1" value="${a.pagina ?? ''}" placeholder="niet verplicht" /></label>
+        <div class="knoppen-rij"><button class="hoofdknop">Bewaren</button><button class="tweede-knop">Annuleren</button></div>`;
+      kaart.replaceWith(vorm);
+      const veld = vorm.querySelector('textarea');
+      laatMeegroeien(veld);
+      veld.focus();
+      const [bewaarKnop, annuleer] = vorm.querySelectorAll('button');
+      annuleer.addEventListener('click', opnieuw);
+      bewaarKnop.addEventListener('click', async () => {
+        const tekst = veld.value.trim();
+        if (!tekst) return veld.focus();
+        const pagina = Number.parseInt(vorm.querySelector('input').value, 10);
+        const nieuw = { ...a, tekst, pagina: pagina > 0 ? pagina : null };
+        await boekBijwerken(id, { aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? nieuw : x)) });
+        melding('Aantekening bewaard');
+        opnieuw();
+      });
+    });
+  });
 }
 
 // Je lezersprofiel als nette pagina: foto, naam, over mij en het profiel zelf, met eenvoudige opmaak.
@@ -2950,7 +3014,6 @@ async function toonProfiel() {
             const n = boeken.filter((b) => b.status === 'Gelezen').length;
             return `${n === 1 ? '1 boek' : `${n} boeken`} gelezen · ${top.length} met vijf sterren`;
           })()}</p>
-          <a class="lezer-link" href="#/lezer">Mijn lezersprofiel ›</a>
           <div class="foto-knoppen naam-nu">
             <label class="link-knop" for="p-foto">${foto ? 'Andere foto' : 'Foto toevoegen'}</label>
             ${foto ? '<button class="link-knop zacht" data-foto-weg>Weghalen</button>' : ''}
@@ -2958,7 +3021,7 @@ async function toonProfiel() {
         </div>
       </div>
 
-      ${aantekeningenTegel(boeken)}
+      ${profielTegels(profiel, boeken)}
       ${statistiekenHtml(berekenStatistieken(boeken, profiel.statsVanaf), profiel.statsVanaf)}
       ${leesdoelHtml(boeken, profiel)}
       ${(() => {
@@ -2980,6 +3043,10 @@ async function toonProfiel() {
               : ''
           }`;
       })()}
+
+    </section>
+    ${rijHtml('Mijn vijfsterrenboeken', top, 'Gelezen')}
+    <section class="profiel over-jou-vak">
       <details class="inklap over-jou" id="over-jou"${profiel.naam || profiel.overMij || profiel.lezersprofiel ? '' : ' open'}>
       <summary><h2 class="stat-kop">Over jou</h2><span class="zacht">Naam, over mij, lezersprofiel</span></summary>
 
@@ -2990,7 +3057,6 @@ async function toonProfiel() {
       <p class="opgeslagen" id="p-opgeslagen">&nbsp;</p>
       </details>
     </section>
-    ${rijHtml('Mijn vijfsterrenboeken', top, 'Gelezen')}
   `;
   document.querySelector('.rij-kop .link-knop')?.remove();
 
