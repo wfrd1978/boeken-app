@@ -51,6 +51,7 @@ import {
 } from './zoeken.js';
 import { startScanner, geldigIsbn13 } from './scanner.js';
 import { kaal, achternaam, eersteAuteur, vindDubbel, titelDelen } from './dubbel.js';
+import { letterVan, maakAlfabet, haalAlfabetWeg } from './alfabet.js';
 import { koboZoekUrl } from './kobo.js';
 import { raadCategorie } from './categorie.js';
 import { leesRegels, ordenOpPassend } from './meerdere.js';
@@ -470,6 +471,19 @@ function boekRegel(b) {
       </div>
       ${b.sterren ? `<span class="sterren-rechts" aria-hidden="true">${sterrenTekst(b.sterren)}</span>` : ''}
     </a></li>`;
+}
+
+// Letterbalk rechts (zoals Contacten op de iPhone), alleen bij een lijst op alfabet en vanaf
+// ALFABET_VANAF regels. `letterVoor` geeft per item de letter waarop gesorteerd is.
+const ALFABET_VANAF = 12;
+function zetAlfabet(lijst, items, letterVoor) {
+  haalAlfabetWeg();
+  lijst.classList.toggle('met-alfabet', Boolean(letterVoor) && items.length >= ALFABET_VANAF);
+  if (!letterVoor || items.length < ALFABET_VANAF) return;
+  [...lijst.children].forEach((li, i) => {
+    if (items[i]) li.dataset.letter = letterVan(letterVoor(items[i]));
+  });
+  maakAlfabet(lijst);
 }
 
 // Naar links vegen toont een rode knop, zoals in Apple Mail.
@@ -1692,6 +1706,7 @@ async function toonLijst(pagina = 'start') {
     document.getElementById('lijst').innerHTML = zichtbaar.length
       ? zichtbaar.map(boekRegel).join('')
       : `<li class="leeg">${zoekterm ? `Geen boek gevonden voor "${veilig(zoekterm)}".` : toon ? 'Geen boeken met deze keuze.' : `Nog geen boeken bij ${veilig(statusNaam(tab))}.`}</li>`;
+    zetAlfabet(document.getElementById('lijst'), zichtbaar, sortering === 'titel' ? (b) => b.titel : sortering === 'auteur' ? (b) => achternaam(b) : null);
     document.getElementById('aantal').textContent = zichtbaar.length === 1 ? '1 boek' : `${zichtbaar.length} boeken`;
   };
 
@@ -3728,6 +3743,7 @@ async function toonSchrijvers() {
     document.getElementById('schrijver-lijst').innerHTML = zichtbaar.length
       ? zichtbaar.map(schrijverRegel).join('')
       : `<li class="leeg">Geen schrijver gevonden voor "${veilig(schrijverZoek)}".</li>`;
+    zetAlfabet(document.getElementById('schrijver-lijst'), zichtbaar, schrijverSortering === 'naam' ? (x) => x.achternaam : null);
     document.getElementById('schrijver-aantal').textContent = zichtbaar.length === 1 ? '1 schrijver' : `${zichtbaar.length} schrijvers`;
     zetFotos();
   };
