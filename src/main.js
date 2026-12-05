@@ -1359,7 +1359,7 @@ const PAYOFF = 'Boek uit, het verhaal blijft.';
 const proefAan = () => document.documentElement.classList.contains('proef');
 let actueelInrichtenOpen = false;
 
-function startHtml(boeken) {
+function startHtml(boeken, profiel = {}) {
   const nu = boeken.filter((b) => b.status === 'Bezig');
   const gelezen = boeken
     .filter((b) => b.status === 'Gelezen')
@@ -1387,6 +1387,34 @@ function startHtml(boeken) {
     gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Net uit</span>', gelezen, 'Gelezen'),
     tips: () => '<section class="rij" id="tips-rij" hidden></section>',
     wil: () => rijHtml('Wil ik lezen', wil, 'Wil ik lezen'),
+    // Onderdelen van het profiel, naar keuze ook hier.
+    leesdoel: () => leesdoelHtml(boeken, profiel, false, true),
+    top: () =>
+      rijHtml(
+        'Mijn vijfsterrenboeken',
+        boeken.filter((b) => b.sterren === 5).sort((a, b) => laatsteLeesdatum(b).localeCompare(laatsteLeesdatum(a))).slice(0, 12),
+        'Gelezen'
+      ),
+    cijfers: () => {
+      const vanaf = geldigeStartmaand(profiel.statsVanaf) || huidigeMaand();
+      const st = berekenStatistieken(boeken, vanaf);
+      if (!st.gelezen) return '';
+      const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      return `
+        <section class="actueel-cijfers">
+          <div class="rij-kop kop-ruimte"><h2>Sinds ${maandTekst(vanaf)}</h2><a class="link-knop" href="#/profiel">Meer ›</a></div>
+          <div class="tegels">
+            <div class="tegel"><strong>${st.gelezen}</strong><span>gelezen</span></div>
+            <div class="tegel"><strong>${st.dezeMaand}</strong><span>deze maand</span></div>
+            <div class="tegel"><strong>${st.gemiddeld ? `${komma(st.gemiddeld)}<small>★</small>` : '–'}</strong><span>gemiddeld</span></div>
+          </div>
+        </section>`;
+    },
+    profiel: () => `<div class="rij-kop kop-ruimte"><h2>Jij als lezer</h2></div>${profielTegels(profiel, boeken)}`,
+    terugblik: () => {
+      const html = terugblikHtml(boeken);
+      return html ? `<section class="actueel-terugblik">${html.replace('<h2 class="stat-kop">Terugblikken</h2>', '<div class="rij-kop kop-ruimte"><h2>Terugblikken</h2></div>')}</section>` : '';
+    },
   };
   return `
     <section class="start">
@@ -1439,7 +1467,7 @@ async function toonLijst(pagina = 'start') {
             : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" /></svg>'
       }</a>
     </header>
-    ${boeken.length ? startHtml(boeken) : `${inSafari() ? safariHtml() : ''}${leeg}`}
+    ${boeken.length ? startHtml(boeken, profiel) : `${inSafari() ? safariHtml() : ''}${leeg}`}
   `;
     if (!boeken.length) return;
   document.getElementById('jaar-later')?.addEventListener('click', (e) => {
@@ -2709,7 +2737,7 @@ function maandTekst(maand, kort = false) {
 
 // Een zacht leesdoel: alleen een richting, zonder streaks, meldingen of 'achter op schema'.
 // Met een rijtje covers van je leeslijst: wat er nog op je wacht.
-function leesdoelHtml(boeken, profiel, wijzigen = false) {
+function leesdoelHtml(boeken, profiel, wijzigen = false, opActueel = false) {
   const jaar = String(new Date().getFullYear());
   const doel = profiel.leesdoelen?.[jaar];
   const gelezen = jaarRapport(boeken, jaar).aantal;
@@ -2723,6 +2751,8 @@ function leesdoelHtml(boeken, profiel, wijzigen = false) {
          <button class="link-knop ld-alles" data-naar-tab="Wil ik lezen">Op je leeslijst: ${lijst.length === 1 ? '1 boek' : `${lijst.length} boeken`} ›</button>
        </div>`
     : '';
+  // Op Actueel alleen als je een doel hebt: geen herinnering of aansporing.
+  if (opActueel && !doel) return '';
   if (!doel || wijzigen) {
     return `
       <section class="leesdoel" id="leesdoel">
@@ -2739,10 +2769,10 @@ function leesdoelHtml(boeken, profiel, wijzigen = false) {
   const deel = Math.min(100, Math.round((gelezen / doel) * 100));
   const nog = doel - gelezen;
   return `
-    <section class="leesdoel" id="leesdoel">
+    <section class="leesdoel${opActueel ? ' op-actueel' : ''}"${opActueel ? '' : ' id="leesdoel"'}>
       <div class="ld-kop">
         <h2 class="stat-kop">Leesdoel ${jaar}</h2>
-        <button class="link-knop zacht" id="leesdoel-wijzig">Wijzig</button>
+        ${opActueel ? '<a class="link-knop zacht" href="#/profiel">Profiel ›</a>' : '<button class="link-knop zacht" id="leesdoel-wijzig">Wijzig</button>'}
       </div>
       <p class="leesdoel-stand"><strong>${gelezen}</strong> van ${doel} boeken <span class="zacht">· ${nog > 0 ? `nog ${nog} te gaan` : 'gehaald'}</span></p>
       <span class="staaf leesdoel-staaf"><span style="width:${Math.max(2, deel)}%"></span></span>
@@ -2752,16 +2782,11 @@ function leesdoelHtml(boeken, profiel, wijzigen = false) {
 
 function statistiekenHtml(st, vanaf) {
   const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const keuze = `
-    <label class="stat-vanaf">Telt vanaf
-      <input type="month" id="stat-vanaf" value="${vanaf}" max="${huidigeMaand()}" />
-    </label>`;
   if (!st.gelezen) {
     return `
       <section class="statistieken" id="statistieken">
         <h2 class="stat-kop">Je leesjaar</h2>
         <p class="zacht">Vul bij een uitgelezen boek de datum in, dan verschijnt hier je overzicht.</p>
-        ${keuze}
       </section>`;
   }
   return `
@@ -2815,8 +2840,15 @@ function statistiekenHtml(st, vanaf) {
              ${stavenHtml(st.schrijvers.map((a) => ({ label: a.naam, aantal: a.aantal })))}</details>`
           : ''
       }
-      ${keuze}
     </section>`;
+}
+
+// Vanaf welke maand de statistieken tellen; helemaal onderaan het profiel.
+function statVanafHtml(vanaf) {
+  return `
+    <label class="stat-vanaf stat-vanaf-onder">Statistieken tellen vanaf
+      <input type="month" id="stat-vanaf" value="${vanaf}" max="${huidigeMaand()}" />
+    </label>`;
 }
 
 // --- Aantekeningen ---
@@ -3155,6 +3187,7 @@ async function toonProfiel() {
           .map((x) => blok[x.id]?.() ?? '')
           .join('');
       })()}
+      ${PROFIEL_INRICHTEN.indeling().some((x) => x.id === 'statistieken' && x.aan) ? statVanafHtml(profiel.statsVanaf) : ''}
       <div class="inrichten-onder">
         <button class="link-knop stil-link" id="p-inrichten-knop" aria-expanded="${profielInrichtenOpen}">${profielInrichtenOpen ? 'Klaar met inrichten' : 'Profiel inrichten ›'}</button>
         ${

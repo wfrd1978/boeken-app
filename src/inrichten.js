@@ -5,10 +5,16 @@
 
 export const ACTUEEL_BLOKKEN = [
   { id: 'nu', naam: 'Nu aan het lezen', uitleg: 'Het boek dat je nu leest' },
+  { id: 'leesdoel', naam: 'Leesdoel', uitleg: 'Hoe ver je bent, met je leeslijst (alleen als je een doel hebt)' },
   { id: 'nieuws', naam: 'Boekennieuws', uitleg: 'Elke ochtend vers nieuws' },
   { id: 'gelezen', naam: 'Onlangs gelezen', naamProef: 'Net uit', uitleg: 'Je laatst gelezen boeken' },
   { id: 'tips', naam: 'Tips voor jou', uitleg: 'Elke keer een andere greep' },
   { id: 'wil', naam: 'Wil ik lezen', uitleg: 'Wat er nog op je wacht' },
+  // Uit het profiel; staan standaard uit, je zet ze zelf aan.
+  { id: 'top', naam: 'Mijn vijfsterrenboeken', uitleg: 'Je beste boeken op een rij', standaardUit: true },
+  { id: 'cijfers', naam: 'Je leesjaar in cijfers', uitleg: 'Gelezen, deze maand, gemiddelde sterren', standaardUit: true },
+  { id: 'profiel', naam: 'Lezersprofiel en aantekeningen', uitleg: 'De twee tegels van je profiel', standaardUit: true },
+  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je jaren en maanden', standaardUit: true },
 ];
 // Het profiel richt je op dezelfde manier in. De kop met je foto staat er altijd.
 export const PROFIEL_BLOKKEN = [
@@ -29,11 +35,15 @@ export function maakInrichten(opslag, BLOKKEN = ACTUEEL_BLOKKEN, SLEUTEL = 'actu
       return null;
     }
   };
-  // Alle blokken in jouw volgorde, met aan of uit. Nieuwe blokken komen achteraan, aan.
+  // Alle blokken in jouw volgorde, met aan of uit. Nieuwe blokken komen achteraan (aan, tenzij standaardUit).
   const indeling = () => {
     const bewaard = lees();
     const ids = [...(bewaard ?? []).map((x) => x.id), ...BLOKKEN.map((b) => b.id).filter((id) => !bewaard?.some((x) => x.id === id))];
-    return ids.map((id) => ({ ...BLOKKEN.find((b) => b.id === id), aan: bewaard?.find((x) => x.id === id)?.aan !== false }));
+    return ids.map((id) => {
+      const blok = BLOKKEN.find((b) => b.id === id);
+      const eigen = bewaard?.find((x) => x.id === id);
+      return { ...blok, aan: eigen ? eigen.aan !== false : !blok.standaardUit };
+    });
   };
   const bewaar = (lijst) => {
     try {

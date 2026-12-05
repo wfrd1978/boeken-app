@@ -1478,3 +1478,7 @@ html:has(:is(textarea, [contenteditable="true"], input:not([type="checkbox"], [t
 @media (pointer: coarse) { .opmaak-balk { display: none; } }
 @media (pointer: coarse) { html:has(.opmaak-tekst:focus) #app { padding-bottom: 90px; } }
 html.typt .balk { display: none !important; }
+.stat-vanaf-onder { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--lijn); }
+.leesdoel.op-actueel { margin-top: 30px; }
+.actueel-terugblik .analyse-maanden { margin-top: 10px; }
+.ld-kop a.link-knop, .actueel-cijfers .rij-kop a.link-knop { text-decoration: none; }
