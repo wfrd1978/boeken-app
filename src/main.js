@@ -2946,11 +2946,11 @@ function leesdoelHtml(boeken, profiel, wijzigen = false, opActueel = false) {
     </section>`;
 }
 
-// Het doel als tempo: per maand, per week en bladzijden per dag.
+// Het doel als tempo: per maand en bladzijden per dag (twee staat rustiger dan drie).
 function doelCijfersHtml(doel, boeken) {
   const c = doelInCijfers(doel, gemiddeldeBladzijden(boeken));
   if (!c) return '';
-  return `<span>${veilig(c.perMaand)}</span><span>${veilig(c.perWeek)}</span><span>${c.bladzijdenPerDag} bladzijden per dag</span>`;
+  return `<span>${veilig(c.perMaand)}</span><span>${c.bladzijdenPerDag} bladzijden per dag</span>`;
 }
 
 // Een vriendelijk zinnetje bij het leesdoel; nooit 'achter op schema'.
