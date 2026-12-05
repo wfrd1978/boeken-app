@@ -2844,6 +2844,72 @@ async function toonAantekeningen() {
     }`;
 }
 
+// Je lezersprofiel als nette pagina: foto, naam, over mij en het profiel zelf, met eenvoudige opmaak.
+function opmaakTekst(tekst) {
+  const regels = veilig(tekst).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n');
+  let html = '';
+  let lijst = false;
+  let alinea = [];
+  const sluitAlinea = () => {
+    if (alinea.length) html += `<p>${alinea.join('<br>')}</p>`;
+    alinea = [];
+  };
+  for (const r of regels) {
+    const t = r.trim();
+    const punt = t.match(/^[-•*]\s+(.*)/);
+    if (!punt && lijst) {
+      html += '</ul>';
+      lijst = false;
+    }
+    if (!t) sluitAlinea();
+    else if (/^#{1,4}\s/.test(t)) {
+      sluitAlinea();
+      html += `<h3>${t.replace(/^#+\s*/, '')}</h3>`;
+    } else if (punt) {
+      sluitAlinea();
+      if (!lijst) html += '<ul>';
+      lijst = true;
+      html += `<li>${punt[1]}</li>`;
+    } else alinea.push(t);
+  }
+  sluitAlinea();
+  if (lijst) html += '</ul>';
+  return html;
+}
+async function toonLezer() {
+  const nr = schermNr;
+  ruimCoversOp();
+  const [profiel, boeken, foto] = await Promise.all([haalProfiel(), alleBoeken(), profielFotoAdres()]);
+  if (nr !== schermNr) return;
+  const gelezen = boeken.filter((b) => b.status === 'Gelezen').length;
+  app.innerHTML = `
+    <header class="kop">
+      <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
+    </header>
+    <section class="profiel lezer">
+      <div class="profiel-kop lezer-kop">
+        ${avatarHtml('profiel-groot', profiel, foto, '?')}
+        <div>
+          <p class="lezer-label">Lezersprofiel</p>
+          <h1>${veilig(profiel.naam || 'Mijn profiel')}</h1>
+          <p class="zacht">${gelezen === 1 ? '1 boek' : `${gelezen} boeken`} gelezen</p>
+        </div>
+      </div>
+      ${profiel.overMij ? `<h2 class="stat-kop">Over mij</h2><div class="lezer-tekst">${opmaakTekst(profiel.overMij)}</div>` : ''}
+      <h2 class="stat-kop">Mijn lezersprofiel</h2>
+      ${
+        profiel.lezersprofiel
+          ? `<div class="lezer-tekst">${opmaakTekst(profiel.lezersprofiel)}</div>`
+          : '<p class="zacht">Nog geen lezersprofiel. Schrijf het zelf of laat Claude het maken op basis van wat je las.</p>'
+      }
+      <button class="tweede-knop lezer-wijzig" id="lezer-wijzig">${profiel.lezersprofiel || profiel.overMij ? 'Wijzigen' : 'Lezersprofiel maken'}</button>
+    </section>`;
+  document.getElementById('lezer-wijzig').addEventListener('click', () => {
+    toonProfiel.openOverJou = true;
+    location.hash = '#/profiel';
+  });
+}
+
 async function toonProfiel() {
   const nr = schermNr;
   ruimCoversOp();
@@ -2866,10 +2932,10 @@ async function toonProfiel() {
     <section class="profiel">
       <div class="profiel-kop">
         <div class="avatar-vak">
-          <label class="profiel-foto-kiezen" aria-label="Kies een profielfoto">
+          <a class="profiel-foto-kiezen" href="#/lezer" aria-label="Mijn lezersprofiel">
             <span id="avatar">${avatarHtml('profiel-groot', profiel, foto, '?')}</span>
-            <input type="file" accept="image/*" id="p-foto" hidden />
-          </label>
+          </a>
+          <input type="file" accept="image/*" id="p-foto" hidden />
           ${foto
             ? `<button class="foto-bewerk" id="p-foto-bewerk" aria-label="Profielfoto wijzigen" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></button>`
             : `<label class="foto-bewerk" for="p-foto" aria-label="Profielfoto toevoegen"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></label>`}
@@ -2884,6 +2950,7 @@ async function toonProfiel() {
             const n = boeken.filter((b) => b.status === 'Gelezen').length;
             return `${n === 1 ? '1 boek' : `${n} boeken`} gelezen · ${top.length} met vijf sterren`;
           })()}</p>
+          <a class="lezer-link" href="#/lezer">Mijn lezersprofiel ›</a>
           <div class="foto-knoppen naam-nu">
             <label class="link-knop" for="p-foto">${foto ? 'Andere foto' : 'Foto toevoegen'}</label>
             ${foto ? '<button class="link-knop zacht" data-foto-weg>Weghalen</button>' : ''}
@@ -2933,6 +3000,12 @@ async function toonProfiel() {
   const groeiOver = laatMeegroeien(document.getElementById('p-over'));
   const groeiProfiel = laatMeegroeien(document.getElementById('p-profiel'));
   // Ingeklapt meten de vakken nul; bij openklappen opnieuw de goede hoogte.
+  if (toonProfiel.openOverJou) {
+    toonProfiel.openOverJou = false;
+    const vak = document.getElementById('over-jou');
+    vak.open = true;
+    requestAnimationFrame(() => vak.scrollIntoView({ block: 'start' }));
+  }
   document.getElementById('over-jou').addEventListener('toggle', () => {
     groeiOver();
     groeiProfiel();
@@ -4282,6 +4355,7 @@ async function route({ naarBoven = false } = {}) {
   else if (location.hash === '#/nieuws') toonNieuwsPagina();
   else if (location.hash === '#/watisnieuw') toonWatIsNieuwPagina();
   else if (location.hash === '#/aantekeningen') toonAantekeningen();
+  else if (location.hash === '#/lezer') toonLezer();
   else if (location.hash === '#/kobo') toonKoboCheck();
   else if (geldigeMaand(location.hash.slice('#/analyse/'.length)) && location.hash.startsWith('#/analyse/')) toonAnalyse(location.hash.slice('#/analyse/'.length));
   else if (location.hash.startsWith('#/jaar/') && geldigJaar(location.hash.slice('#/jaar/'.length))) toonJaar(location.hash.slice('#/jaar/'.length));
