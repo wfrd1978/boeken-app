@@ -3804,6 +3804,19 @@ function weergaveKeuze(actief) {
   </nav>`;
 }
 
+// De knop Boeken in de balk opent de weergave waar je het laatst was: Boeken of Schrijvers.
+function onthoudBoekenWeergave() {
+  const keuze = { '#/boeken': 'boeken', '#/zoek': 'boeken', '#/schrijvers': 'schrijvers' }[location.hash];
+  let laatst = 'boeken';
+  try {
+    if (keuze) localStorage.setItem('boekenWeergave', keuze);
+    laatst = localStorage.getItem('boekenWeergave') || 'boeken';
+  } catch {
+    // Geen opslag: dan gewoon de boekenlijst.
+  }
+  document.querySelector('.balk [data-plek="boeken"]')?.setAttribute('href', laatst === 'schrijvers' ? '#/schrijvers' : '#/boeken');
+}
+
 let schrijverZoek = '';
 let schrijverSortering = (() => {
   try {
@@ -5201,6 +5214,7 @@ let bovenaan = null;
 
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
+  onthoudBoekenWeergave();
   if (vorigeHash === '#/aantekeningen' && /^#\/boek\/\d+$/.test(location.hash)) terugNaar = { href: '#/aantekeningen', naam: 'Aantekeningen' };
   else if (['#/boeken', '#/zoek'].includes(vorigeHash)) terugNaar = { href: '#/boeken', naam: 'Boeken' };
   else if (!/^#\/boek\/\d+$/.test(vorigeHash) && vorigeHash !== location.hash) terugNaar = { href: '#/', naam: 'Actueel' };

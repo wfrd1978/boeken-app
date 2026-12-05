@@ -310,3 +310,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Leesdoel: in januari één keer de vraag naar een nieuw doel (bijhouden in `leesdoelGevraagd`, alleen het doel zelf gaat in het profiel zoals al bestond). Omrekening naar per maand, per week en bladzijden per dag, met een aanmoediging; ook op het profiel. Ter test. |
 | 2026-12-05 | Leesdoel: twee omrekeningen (per maand en bladzijden per dag), per week weggelaten. Ter test. |
 | 2026-12-05 | Ontbrekende schrijvers: KB vult de schrijver aan bij zoeken op ISBN en bij nieuwe boeken; knop in Instellingen voor bestaande boeken (alleen lege velden). Backup terugzetten voegt het profiel samen en bewaart `bieb`. Ter test. |
+| 2026-12-05 | Geen knop Schrijvers in de balk; de knop Boeken opent de laatst gebruikte weergave (Boeken of Schrijvers). Ter test. |
