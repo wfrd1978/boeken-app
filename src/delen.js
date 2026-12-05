@@ -1,3 +1,4 @@
+import { kaal } from './opmaak.js';
 // Een boek delen via het deelmenu (WhatsApp, Berichten, LinkedIn, mail).
 
 import { eersteAuteur } from './dubbel.js';
@@ -21,7 +22,8 @@ export function bolZoekUrl(boek) {
 }
 
 // Opening, titel en auteur, categorie en oordeel, je recensie, waar het over gaat en waar je het koopt.
-export function deelTekst(boek, recensie = boek.recensie) {
+export function deelTekst(boek, recensieMetOpmaak = boek.recensie) {
+  const recensie = kaal(recensieMetOpmaak);
   const auteurs = (boek.auteurs ?? []).join(' & ');
   const blokken = [OPENING, auteurs ? `${boek.titel}, van ${auteurs}` : boek.titel];
 

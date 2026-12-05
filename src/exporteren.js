@@ -1,3 +1,4 @@
+import { kaal } from './opmaak.js';
 // De hele lijst als echt Excel-bestand (.xlsx), via SheetJS.
 import { db, LEESVORMEN, statusNaam } from './db.js';
 import { achternaam } from './dubbel.js';
@@ -29,8 +30,8 @@ export async function maakExcel() {
     'Gelezen als': LEESVORMEN[b.leesvorm] ?? '',
     // Bij herlezen staan alle leesdata in één cel.
     Gelezen: (b.leesdata ?? []).map(datumTekst).join('; '),
-    Recensie: b.recensie ?? '',
-    Aantekeningen: (b.aantekeningen ?? []).map((a) => (a.pagina ? `(blz. ${a.pagina}) ${a.tekst}` : a.tekst)).join('\n\n'),
+    Recensie: kaal(b.recensie),
+    Aantekeningen: (b.aantekeningen ?? []).map((a) => (a.pagina ? `(blz. ${a.pagina}) ${kaal(a.tekst)}` : kaal(a.tekst))).join('\n\n'),
     Synopsis: b.synopsis ?? '',
     Opmerking: b.opmerking ?? '',
     'Wacht op Kobo Plus': b.koboWacht ? 'ja' : '',

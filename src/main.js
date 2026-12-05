@@ -1,4 +1,5 @@
 import { maakDeelkaart } from './deelkaart.js';
+import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, kaal as zonderOpmaak } from './opmaak.js';
 import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
 import { maakInrichten, inrichtenHtml, koppelInrichten } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
@@ -91,6 +92,8 @@ import {
 const app = document.getElementById('app');
 
 // Service worker: zorgt dat de app ook zonder internet opent.
+startOpmaak();
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
@@ -2808,7 +2811,7 @@ function aantekeningHtml(a, bewerkbaar) {
   const wanneer = new Date(a.op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
   return `
     <blockquote class="aantekening">
-      <p>${veilig(a.tekst)}</p>
+      <p>${opmaakHtml(a.tekst)}</p>
       <footer>
         <span>${a.pagina ? `blz. ${a.pagina} · ` : ''}${wanneer}</span>
         ${bewerkbaar ? `<button class="link-knop" data-aant="${a.id}" data-doe="wijzig">Wijzig</button><button class="link-knop zacht" data-aant="${a.id}" data-doe="weg">Verwijder</button>` : ''}
@@ -2886,17 +2889,16 @@ async function toonAantekeningen() {
       const vorm = document.createElement('div');
       vorm.className = 'aant-formulier';
       vorm.innerHTML = `
-        <textarea rows="4">${veilig(a.tekst)}</textarea>
+        ${opmaakVeldHtml('', a.tekst, 'Een mooie passage of wijze les…')}
         <label class="aant-pagina">Bladzijde <input type="number" inputmode="numeric" min="1" value="${a.pagina ?? ''}" placeholder="niet verplicht" /></label>
         <div class="knoppen-rij"><button class="hoofdknop">Bewaren</button><button class="tweede-knop">Annuleren</button></div>`;
       kaart.replaceWith(vorm);
-      const veld = vorm.querySelector('textarea');
-      laatMeegroeien(veld);
+      const veld = vorm.querySelector('.opmaak-tekst');
       veld.focus();
       const [bewaarKnop, annuleer] = vorm.querySelectorAll('button');
       annuleer.addEventListener('click', opnieuw);
       bewaarKnop.addEventListener('click', async () => {
-        const tekst = veld.value.trim();
+        const tekst = opmaakUitHtml(veld).trim();
         if (!tekst) return veld.focus();
         const pagina = Number.parseInt(vorm.querySelector('input').value, 10);
         const nieuw = { ...a, tekst, pagina: pagina > 0 ? pagina : null };
@@ -3694,7 +3696,8 @@ function toonRecensieHulp(boek, plakTerug) {
       return;
     }
     // Een recensie die er al staat, niet zonder te vragen vervangen.
-    const huidig = document.getElementById('recensie')?.value.trim();
+    const vak = document.getElementById('recensie');
+    const huidig = vak ? zonderOpmaak(opmaakUitHtml(vak)).trim() : '';
     if (tekst && huidig && huidig !== tekst && !confirm('Je huidige recensie vervangen door de tekst van het klembord?')) return;
     sluit();
     if (!tekst) {
@@ -3935,7 +3938,7 @@ async function toonBoek(id) {
       <div class="schrijver" id="schrijver" hidden></div>
 
       <p class="label">Recensie</p>
-      <textarea id="recensie" rows="6" placeholder="Wat vond je ervan?">${veilig(boek.recensie)}</textarea>
+      ${opmaakVeldHtml('recensie', boek.recensie, 'Wat vond je ervan?', 'recensie-veld')}
       <div class="recensie-regel">
         <button class="link-knop" id="recensie-hulp">✎ Hulp van Claude</button>
         <p class="opgeslagen" id="opgeslagen">&nbsp;</p>
@@ -4069,7 +4072,7 @@ async function toonBoek(id) {
 
   document.getElementById('deel').addEventListener('click', () => {
     // De recensie zoals hij nu in het vak staat, ook als hij nog niet bewaard is.
-    toonDeelkaart(boek, document.getElementById('recensie').value);
+    toonDeelkaart(boek, opmaakUitHtml(document.getElementById('recensie')));
   });
 
   const synopsisVak = document.getElementById('synopsis');
@@ -4216,13 +4219,13 @@ async function toonBoek(id) {
   // Recensie bewaart vanzelf, kort nadat je stopt met typen.
   const recensie = document.getElementById('recensie');
   const opgeslagen = document.getElementById('opgeslagen');
-  const pasRecensieAan = laatMeegroeien(recensie);
   let timer;
   let recensieGeteld = false;
   const bewaarRecensie = async () => {
     clearTimeout(timer);
-    if (recensie.value === boek.recensie) return;
-    await bewaar({ recensie: recensie.value });
+    const tekst = opmaakUitHtml(recensie);
+    if (tekst === (boek.recensie ?? '')) return;
+    await bewaar({ recensie: tekst });
     if (!recensieGeteld) {
       recensieGeteld = true;
       telWijziging();
@@ -4251,7 +4254,7 @@ async function toonBoek(id) {
     aantNieuw.hidden = true;
     aantVak.innerHTML = `
       <div class="aant-formulier">
-        <textarea id="aant-tekst" rows="5" placeholder="Een mooie passage of wijze les…">${veilig(a?.tekst)}</textarea>
+        ${opmaakVeldHtml('aant-tekst', a?.tekst ?? '', 'Een mooie passage of wijze les…')}
         <label class="aant-pagina">Bladzijde <input id="aant-pagina" type="number" inputmode="numeric" min="1" value="${a?.pagina ?? ''}" placeholder="niet verplicht" /></label>
         <div class="knoppen-rij">
           <button class="hoofdknop" id="aant-bewaar">Bewaren</button>
@@ -4259,7 +4262,6 @@ async function toonBoek(id) {
         </div>
       </div>`;
     const veld = document.getElementById('aant-tekst');
-    laatMeegroeien(veld);
     veld.focus();
     const sluit = () => {
       aantVak.innerHTML = '';
@@ -4267,7 +4269,7 @@ async function toonBoek(id) {
     };
     document.getElementById('aant-annuleer').addEventListener('click', sluit);
     document.getElementById('aant-bewaar').addEventListener('click', async () => {
-      const tekst = veld.value.trim();
+      const tekst = opmaakUitHtml(veld).trim();
       if (!tekst) return veld.focus();
       const pagina = Number.parseInt(document.getElementById('aant-pagina').value, 10);
       const nieuw = { id: a?.id ?? nieuwAantekeningId(), tekst, pagina: pagina > 0 ? pagina : null, op: a?.op ?? new Date().toISOString() };
@@ -4295,8 +4297,7 @@ async function toonBoek(id) {
   document.getElementById('recensie-hulp').addEventListener('click', async () => {
     await bewaarRecensie();
     toonRecensieHulp(boek, async (tekst) => {
-      recensie.value = tekst;
-      pasRecensieAan();
+      recensie.innerHTML = opmaakHtml(tekst);
       await bewaarRecensie();
     });
   });

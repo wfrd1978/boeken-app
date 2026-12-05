@@ -1,3 +1,4 @@
+import { kaal } from './opmaak.js';
 // Leesanalyse: een maandrapport en een leesprofiel, uitgerekend op de telefoon.
 // Alleen rekenen en tekst maken; de app toont het en bewaart alleen de tekst van Claude.
 
@@ -43,7 +44,7 @@ const tel = (lijst, sleutel) => {
 
 // Eerste zin van een recensie, niet te lang.
 export function eersteZin(tekst, max = 160) {
-  const schoon = String(tekst ?? '').replace(/\s+/g, ' ').trim();
+  const schoon = kaal(tekst).replace(/\s+/g, ' ').trim();
   if (!schoon) return '';
   const zin = schoon.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? schoon;
   return zin.length > max ? `${zin.slice(0, max - 1).trimEnd()}…` : zin;

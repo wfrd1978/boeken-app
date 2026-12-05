@@ -1429,3 +1429,18 @@ button.aant-nieuw span { font-family: Georgia, serif; font-size: 1.4rem; line-he
 .cover-menu:not([hidden]) { display: flex; justify-content: center; gap: 8px; margin: -6px 0 14px; }
 .cover-menu .foto-menu-knop { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; border: 0; background: rgb(255 255 255 / 0.16); color: var(--diep-tekst); }
 .proef #cover-vak.leest::after { left: calc(170px - 30px); }
+
+/* ===== Opmaak in recensie en aantekeningen: vet, cursief, onderstreept ===== */
+.opmaak-veld { display: flex; flex-direction: column; gap: 6px; }
+.opmaak-tekst { min-height: 110px; padding: 11px 14px; border: 1px solid var(--lijn); border-radius: 10px; background: var(--vlak); font-family: var(--schreef); font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; -webkit-user-select: text; user-select: text; }
+.recensie-veld .opmaak-tekst { min-height: 150px; }
+.opmaak-tekst:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.opmaak-tekst:empty::before { content: attr(data-plaatshouder); color: var(--zacht); pointer-events: none; }
+.opmaak-balk { display: flex; gap: 6px; opacity: 0.45; transition: opacity 0.15s; }
+.opmaak-veld:focus-within .opmaak-balk { opacity: 1; }
+.opmaak-balk button { width: 44px; height: 34px; border: 1px solid var(--lijn); border-radius: 9px; background: var(--bg); color: var(--tekst); font: inherit; font-size: 1rem; cursor: pointer; }
+.opmaak-balk button b { font-weight: 900; }
+.opmaak-balk button i { font-family: Georgia, serif; font-size: 1.1rem; }
+.opmaak-balk button.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+.aantekening p { font-style: normal; white-space: normal; }
+.aant-formulier .opmaak-tekst { font-family: Georgia, 'Times New Roman', serif; }
