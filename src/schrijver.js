@@ -390,9 +390,15 @@ export async function schrijversAanvullen(namen, { max = 12, pauze = 2500 } = {}
   return gedaan;
 }
 
-// Opmaaktekens van Open Library ('*Titel*', '_Titel_') weg.
+// Opmaaktekens van Open Library gelijktrekken: '**Titel**' en '_Titel_' worden '*Titel*'.
+// Bij het tonen wordt *Titel* vetgedrukt (zie vetgedrukt()).
 export function schoneTekst(tekst) {
-  return String(tekst ?? '').replace(/\*\*?([^*]+?)\*\*?/g, '$1').replace(/(^|\s)_([^_]+)_(?=[\s.,;:!?]|$)/g, '$1$2').trim();
+  return String(tekst ?? '').replace(/\*\*([^*]+?)\*\*/g, '*$1*').replace(/(^|\s)_([^_]+)_(?=[\s.,;:!?]|$)/g, '$1*$2*').trim();
+}
+
+// Veilige HTML met *woorden* vetgedrukt. `veilig` maakt de tekst eerst onschadelijk.
+export function vetgedrukt(tekst, veilig) {
+  return veilig(tekst).replace(/\*([^*\s][^*]*?)\*/g, '<strong>$1</strong>');
 }
 
 // De tekst over de schrijver in het Nederlands. Engelse tekst (Engelse Wikipedia, Open Library)

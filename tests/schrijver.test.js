@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, verlopen, schoneTekst, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, verlopen, schoneTekst, vetgedrukt, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -131,9 +131,10 @@ describe('opnieuw zoeken', () => {
 });
 
 describe('schone tekst', () => {
-  it('haalt opmaaktekens weg', () => {
-    expect(schoneTekst('*Gewoon Estavana* is his debut book.')).toBe('Gewoon Estavana is his debut book.');
-    expect(schoneTekst('Het boek _Open_ verscheen.')).toBe('Het boek Open verscheen.');
-    expect(schoneTekst('Prijs 3 * 4')).toBe('Prijs 3 * 4');
+  it('trekt opmaak gelijk en maakt *woorden* vet', () => {
+    const veilig = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    expect(schoneTekst('**Open** en _Gewoon_ verschenen.')).toBe('*Open* en *Gewoon* verschenen.');
+    expect(vetgedrukt('*Gewoon Estavana* is zijn debuut <b>', veilig)).toBe('<strong>Gewoon Estavana</strong> is zijn debuut &lt;b>');
+    expect(vetgedrukt('Prijs 3 * 4', veilig)).toBe('Prijs 3 * 4');
   });
 });
