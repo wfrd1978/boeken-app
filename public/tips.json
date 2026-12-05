@@ -1,227 +1,228 @@
 {
-  "gemaakt": "2026-11-28",
+  "gemaakt": "2026-12-05",
   "ronde": "2026-week-49",
   "tips": [
     {
-      "id": "2026w49-london-falling",
+      "id": "2026w49-dagboek-uit-de-kampen",
       "soort": "nieuw",
-      "titel": "London Falling",
+      "titel": "Dagboek uit de kampen",
       "auteurs": [
-        "Patrick Radden Keefe"
+        "Nelly Mousset-Vos",
+        "Sylvie Bianchi-Vos"
       ],
+      "isbn": "9789464107067",
       "jaar": 2026,
-      "uitgever": "Park Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/32ce287c-65e6-4ae2-bc5c-2be2bc896f1d-320.jpg",
-      "reden": "Voor wie houdt van onderzoeksjournalistiek die leest als een thriller.",
-      "synopsis": "Een jonge man komt onder raadselachtige omstandigheden om het leven in Londen. Zijn ouders willen weten wat er werkelijk gebeurde. Radden Keefe reconstrueert die nacht en laat zien hoe de jongen in de Londense onderwereld verzeild raakte.",
-      "categorie": "Journalistiek & samenleving"
-    },
-    {
-      "id": "2026w49-dirty-money",
-      "soort": "nieuw",
-      "titel": "Dirty money",
-      "auteurs": [
-        "Oliver Bullough"
-      ],
-      "jaar": 2026,
-      "uitgever": "De Bezige Bij",
-      "coverUrl": "https://static.unbidan.nl/covers/7438add9-452a-4a96-ac70-abcd3f3b1884-320.jpg",
-      "reden": "Voor wie wil begrijpen hoe misdaadgeld de wereldeconomie binnenstroomt.",
-      "synopsis": "Drugskartels, kleptocraten, terroristen en belastingontduikers hebben één ding gemeen: zonder witwassen kunnen ze niets met hun geld. Bullough neemt je mee langs de schaduwkant van de financiële wereld en laat zien wie daar aan verdient.",
-      "categorie": "Journalistiek & samenleving"
-    },
-    {
-      "id": "2026w49-de-diplomaat",
-      "soort": "nieuw",
-      "titel": "De diplomaat",
-      "auteurs": [
-        "A.C. Porter"
-      ],
-      "jaar": 2026,
-      "uitgever": "Xander Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/e36b6aa2-4c68-4951-92c0-896826c83ef6-320.jpg",
-      "reden": "Voor wie houdt van politieke thrillers met een echte historische achtergrond.",
-      "synopsis": "Chili, 1999. Een Nederlandse diplomaat gaat op zoek naar zijn moeder en broer, die zesentwintig jaar eerder spoorloos verdwenen. Zijn zoektocht voert terug naar de donkere jaren van het land.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-een-van-ons-is-schuldig",
-      "soort": "nieuw",
-      "titel": "Een van ons is schuldig",
-      "auteurs": [
-        "Steve Cavanagh"
-      ],
-      "jaar": 2026,
-      "uitgever": "Luitingh-Sijthoff",
-      "coverUrl": "https://static.unbidan.nl/covers/c8826391-e0ba-4abb-b4d2-b0bec13900da-320.jpg",
-      "reden": "Voor wie houdt van rechtbankthrillers vol onverwachte wendingen.",
-      "synopsis": "Een nieuwe zaak voor advocaat Eddie Flynn. Een man ontdekt dat zijn minnares Molly niet te vertrouwen is; zijn vrouw ziet hem haar appartement verlaten en gaat zelf naar binnen. Wat daar gebeurt, brengt beiden in grote problemen.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-echte-tijgers",
-      "soort": "nieuw",
-      "titel": "Echte tijgers",
-      "auteurs": [
-        "Mick Herron"
-      ],
-      "jaar": 2026,
-      "uitgever": "Overamstel Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/bb92315f-ec55-430e-b29e-21faa10218d1-320.jpg",
-      "reden": "Voor wie houdt van spionage met droge Britse humor; een deel uit de Slough House-reeks, bekend van de serie Slow Horses.",
-      "synopsis": "Een van de afgeschreven agenten van Slough House wordt ontvoerd. Om haar vrij te krijgen moeten haar collega's inbreken bij het zwaarbeveiligde hoofdkwartier van MI5 en geheime informatie stelen.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-mussert",
-      "soort": "nieuw",
-      "titel": "Mussert",
-      "auteurs": [
-        "Auke Kok"
-      ],
-      "jaar": 2026,
-      "uitgever": "Overamstel Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/9c438a2f-de7c-4746-a991-d1d41fd47976-320.jpg",
-      "reden": "Voor wie wil begrijpen hoe iemand in de oorlog de verkeerde kant koos.",
-      "synopsis": "Een biografie van NSB-leider Anton Mussert, die zich in 1940 nog tegen een Duitse inval keerde en toch met de bezetter ging samenwerken. Kok dook in archieven en sprak met familie en nazaten. Het boek eindigt bij zijn executie in 1946.",
+      "uitgever": "Horizon",
+      "reden": "Voor wie aangegrepen wordt door persoonlijke getuigenissen uit de Tweede Wereldoorlog.",
+      "synopsis": "Een Belgische operazangeres en verzetsvrouw wordt in 1943 in Parijs gearresteerd en belandt via gevangenissen in Ravensbrück en Mauthausen. In het geheim houdt ze een dagboek bij over het afscheid van haar dochters, het zware leven in de kampen en de solidariteit tussen gevangenen. Haar kleindochter vertelt daarnaast haar hele levensverhaal.",
       "categorie": "Oorlog & geschiedenis"
     },
     {
-      "id": "2026w49-de-non-van-ravensbruck",
+      "id": "2026w49-duitse-dagdromen",
       "soort": "nieuw",
-      "titel": "De non van Ravensbrück",
+      "titel": "Duitse dagdromen over het keizerrijk",
       "auteurs": [
-        "Cathi Fleming"
+        "Guy Hoeks"
       ],
+      "isbn": "9789044661118",
       "jaar": 2026,
-      "coverUrl": "https://static.unbidan.nl/covers/9a8acabe-46fc-4b3a-9f49-df852f665bff-320.jpg",
-      "reden": "Voor wie geraakt wordt door moed en geloof onder extreme omstandigheden.",
-      "synopsis": "De Ierse zuster Kate McCarthy sluit zich aan het begin van de Tweede Wereldoorlog aan bij het Franse verzet. Ze wordt opgepakt en houdt jarenlang stand in gevangenissen en kampen, tot in Ravensbrück.",
-      "categorie": "Oorlog & geschiedenis"
+      "uitgever": "Prometheus",
+      "reden": "Voor wie wil begrijpen hoe radicale bewegingen een democratie van binnenuit bedreigen.",
+      "synopsis": "Een Duitse prins zou het brein zijn achter een complot om de regering omver te werpen en het keizerrijk te herstellen. Duitslandcorrespondent Guy Hoeks duikt in de wereld van de Reichsbürger, die de Bondsrepubliek niet erkennen, en zoekt naar de wortels van hun gedachtegoed.",
+      "categorie": "Journalistiek & samenleving"
     },
     {
-      "id": "2026w49-annemiek-van-vleuten",
+      "id": "2026w49-ik-zal-de-wereld-breken",
       "soort": "nieuw",
-      "titel": "Annemiek van Vleuten",
+      "titel": "Ik zal de wereld breken",
       "auteurs": [
-        "Annemiek van Vleuten",
-        "Dennis Boxhoorn"
+        "Lex Noteboom"
       ],
       "jaar": 2026,
-      "uitgever": "Park Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/e1fc19cf-29ca-4162-a64b-270521e6bf58-320.jpg",
-      "reden": "Voor wie houdt van eerlijke sportverhalen over vallen en weer opstaan.",
-      "synopsis": "Weinig wielercarrières kenden zoveel pieken en dalen als die van Annemiek van Vleuten. Samen met Dennis Boxhoorn vertelt ze over haar loopbaan en de mentaliteit waarmee ze steeds terugkwam.",
+      "uitgever": "A.W. Bruna",
+      "reden": "Voor wie houdt van actuele thrillers over technologie, macht en politiek.",
+      "synopsis": "Vlak bij Brussel wordt een verborgen begraafplaats ontdekt met honderden grafstenen die allemaal dezelfde naam dragen. De zoektocht naar de waarheid voert langs een moord en drie generaties, terwijl een crisis rond digitale identiteit het leven in Europa op zijn kop zet.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w49-maffia",
+      "soort": "nieuw",
+      "titel": "Maffia",
+      "auteurs": [
+        "Ryan Gingeras"
+      ],
+      "isbn": "9789401920469",
+      "jaar": 2026,
+      "uitgever": "Omniboek",
+      "reden": "Voor wie wil zien hoe georganiseerde misdaad verweven is met staten en economieën.",
+      "synopsis": "Van struikrovers tot hedendaagse maffiastaten: historicus Ryan Gingeras schetst een wereldgeschiedenis van de maffia. Hij laat zien dat misdaadorganisaties niet buiten de samenleving staan, maar juist meegroeien met bestaande machtsstructuren, industrialisatie en globalisering.",
+      "categorie": "Journalistiek & samenleving"
+    },
+    {
+      "id": "2026w49-het-cryptoparadijs",
+      "soort": "nieuw",
+      "titel": "Het cryptoparadijs",
+      "auteurs": [
+        "Roel Janssen"
+      ],
+      "isbn": "9789403139555",
+      "jaar": 2026,
+      "uitgever": "Cargo",
+      "reden": "Voor wie houdt van thrillers over geld, fraude en de schaduwkant van de financiële wereld.",
+      "synopsis": "Bij een advocatenkantoor verdwijnt 22 miljoen. Financieel specialist Rick Reijnders moet uitzoeken wat er gebeurde voordat de pers er lucht van krijgt, en ontdekt dat het geld is omgezet in cryptomunten. Zijn speurtocht leidt hem naar El Salvador. De schrijver is financieel journalist.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w49-lucien-van-impe",
+      "soort": "nieuw",
+      "titel": "Lucien Van Impe",
+      "auteurs": [
+        "Filip Osselaer"
+      ],
+      "jaar": 2026,
+      "uitgever": "Lannoo",
+      "reden": "Voor wie houdt van wielergeschiedenis en het verhaal achter een grote klimmer.",
+      "synopsis": "Een biografie van de laatste Belgische winnaar van de Tour de France (1976), die zes keer de bolletjestrui won. Filip Osselaer baseert zich op lange gesprekken met de renner zelf en schetst een eigenzinnige klimmer en zijn tijd.",
       "categorie": "Sport"
     },
     {
-      "id": "2026w49-michiel-kramer",
+      "id": "2026w49-jaap-stam",
       "soort": "nieuw",
-      "titel": "Michiel Kramer",
+      "titel": "Jaap Stam",
       "auteurs": [
-        "Andre Valkeman"
+        "Willem Vissers"
       ],
+      "isbn": "9789048876334",
       "jaar": 2026,
-      "uitgever": "Overamstel Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/0b7cf7d3-59b5-4acf-8730-124747753fcd-320.jpg",
-      "reden": "Voor wie houdt van voetballers die zichzelf blijven.",
-      "synopsis": "Michiel Kramer is misschien wel de laatste rebel en cultheld van de eredivisie: eigenzinnig, uitgesproken en met een pure liefde voor voetbal. Dit boek vertelt zijn verhaal.",
+      "uitgever": "Inside",
+      "reden": "Voor wie houdt van openhartige voetbalverhalen over een topcarrière met pieken en breuken.",
+      "synopsis": "Het levensverhaal van een van de beste Nederlandse verdedigers. Van zijn begin bij een amateurclub tot Manchester United, waar hij de treble won en daarna hard botste met Alex Ferguson, en verder met Oranje en Ajax.",
       "categorie": "Sport"
     },
     {
-      "id": "2026w49-inside-red-bull-racing",
+      "id": "2026w49-drive",
       "soort": "nieuw",
-      "titel": "Inside Red Bull Racing",
+      "titel": "Drive",
       "auteurs": [
-        "Matt Majendie"
+        "Christian Horner"
       ],
+      "isbn": "9789402721591",
       "jaar": 2026,
-      "coverUrl": "https://static.unbidan.nl/covers/f67c19ed-7f71-4277-be38-a29ffb4cda2d-320.jpg",
-      "reden": "Voor Formule 1-fans die willen weten wat er achter de schermen van een topteam gebeurt.",
-      "synopsis": "Een blik achter de schermen bij Red Bull Racing, het succesvolste Formule 1-team van deze eeuw, tijdens een van de meest dramatische seizoenen. De auteur kreeg ongekende toegang tot het team.",
-      "categorie": "Sport",
-      "uitgever": "Park Uitgevers"
+      "uitgever": "HarperCollins",
+      "reden": "Voor wie de Formule 1 volgt en wil weten hoe een topteam van binnen werkt.",
+      "synopsis": "Christian Horner vertelt over zijn jeugd, zijn eigen jaren als coureur en zijn benoeming tot teambaas van Red Bull Racing. Onder zijn leiding groeide het team uit tot een van de succesvolste in de sport, met veertien wereldtitels.",
+      "categorie": "Sport"
     },
     {
-      "id": "2026w49-gomorra",
-      "soort": "parel",
-      "titel": "Gomorra",
+      "id": "2026w49-emotioneel-gezonde-discipelen",
+      "soort": "nieuw",
+      "titel": "Emotioneel gezonde discipelen",
       "auteurs": [
-        "Roberto Saviano"
+        "Peter Scazzero"
       ],
-      "jaar": 2007,
-      "uitgever": "Overamstel Uitgevers",
-      "coverUrl": "https://static.unbidan.nl/covers/4c07d77c-9043-4781-9d0c-328f689300bf-320.jpg",
-      "reden": "Voor wie houdt van journalistiek die de georganiseerde misdaad van binnenuit blootlegt.",
-      "synopsis": "De jonge onderzoeksjournalist Saviano beschrijft hoe de camorra Napels in zijn greep heeft: als een holding met investeringen en connecties over de hele wereld. Een onthullend en bloedstollend document over georganiseerde misdaad.",
-      "categorie": "Journalistiek & samenleving"
+      "isbn": "9789083488592",
+      "jaar": 2026,
+      "uitgever": "Unravel Publishers",
+      "reden": "Voor wie Jezus wil volgen op een manier die je hele leven verandert, ook van binnen.",
+      "synopsis": "Veel kerken werken hard, maar mensen groeien nauwelijks. Volgens Scazzero komt dat doordat ons discipelschap te oppervlakkig blijft en geen ruimte laat voor verdriet, verlies en kwetsbaarheid. Met een persoonlijke test en zeven kenmerken laat hij zien hoe het dieper kan.",
+      "categorie": "Geloof & zingeving"
     },
     {
-      "id": "2026w49-unbroken",
-      "soort": "parel",
-      "titel": "Unbroken",
+      "id": "2026w49-de-profeet-en-de-idioot",
+      "soort": "nieuw",
+      "titel": "De profeet en de idioot",
       "auteurs": [
-        "Laura Hillenbrand"
+        "Jonas Jonasson"
       ],
-      "jaar": 2014,
-      "coverUrl": "https://static.unbidan.nl/covers/7061020f-c570-41b3-973c-eeeedb846835-320.jpg",
-      "reden": "Voor wie houdt van waargebeurde oorlogsverhalen over overleven en doorzetten.",
-      "synopsis": "Louis Zamperini liep op de Olympische Spelen van Berlijn. In 1943 stortte zijn bommenwerper neer in de Stille Oceaan; hij overleefde weken op zee en daarna de Japanse krijgsgevangenkampen. Het boek werd verfilmd door Angelina Jolie.",
-      "categorie": "Oorlog & geschiedenis"
-    },
-    {
-      "id": "2026w49-spion-aan-de-muur",
-      "soort": "parel",
-      "titel": "Spion aan de muur",
-      "auteurs": [
-        "John le Carré"
-      ],
-      "jaar": 2021,
-      "uitgever": "Luitingh-Sijthoff",
-      "coverUrl": "https://static.unbidan.nl/covers/6e669fd2-7b2d-4032-b066-eb7fbaf6a4ae-320.jpg",
-      "reden": "Voor wie een klassieker van de spionagethriller wil lezen.",
-      "synopsis": "Koude Oorlog. Alec Leamas, een uitgerangeerde Britse agent, krijgt een laatste opdracht in Oost-Duitsland. Al snel weet hij niet meer wie hij kan vertrouwen. Dit boek betekende de internationale doorbraak van le Carré.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-haas",
-      "soort": "parel",
-      "titel": "Haas",
-      "auteurs": [
-        "Arto Paasilinna"
-      ],
-      "jaar": 2010,
-      "uitgever": "Wereldbibliotheek",
-      "coverUrl": "https://static.unbidan.nl/covers/8ed07af3-8f34-487e-afe0-2ab54609ac2a-320.jpg",
-      "reden": "Voor wie houdt van droge, absurde Scandinavische humor.",
-      "synopsis": "Een journalist van middelbare leeftijd rijdt een haas aan, neemt het gewonde dier onder zijn hoede en laat zijn leven in de stad achter zich. Samen trekken ze door Finland, van het ene vreemde avontuur naar het andere.",
+      "isbn": "9789400519909",
+      "jaar": 2026,
+      "uitgever": "A.W. Bruna",
+      "reden": "Voor wie houdt van absurdistische humor met een satirische knipoog.",
+      "synopsis": "Een zelfverklaarde profeet en zijn broer belanden in een absurde tocht door Europa, Afrika en Amerika. Onderweg drijft Jonasson op zijn bekende manier de spot met corruptie en machtsmisbruik.",
       "categorie": "Roman & humor"
     },
     {
-      "id": "2026w49-navolging",
+      "id": "2026w49-leef-geen-leugens",
       "soort": "parel",
-      "titel": "Navolging",
+      "titel": "Leef geen leugens",
       "auteurs": [
-        "Dietrich Bonhoeffer"
+        "John Mark Comer"
       ],
-      "jaar": 2023,
-      "coverUrl": "https://static.unbidan.nl/covers/ad8a8feb-279d-40bb-b400-358ac1641733-320.jpg",
-      "reden": "Voor wie wil nadenken over wat het echt betekent om Jezus te volgen.",
-      "synopsis": "Bonhoeffer betoogt dat de navolging van Christus bevrijdt van alles wat drukt en belast, maar ook iets kost. Een klassieker over discipelschap van de theoloog die later in verzet kwam tegen het naziregime.",
+      "isbn": "9789033803048",
+      "jaar": 2022,
+      "uitgever": "Ark Media",
+      "reden": "Voor wie zoekt naar praktische spiritualiteit en een geloof dat standhoudt in een drukke wereld.",
+      "synopsis": "Comer beschrijft drie vijanden die je innerlijke vrede ondermijnen: de leugens van de duivel, de verlangens van het vlees en de druk van de cultuur om je heen. Hij laat zien hoe je ze herkent en met oude geestelijke gewoonten kunt weerstaan.",
       "categorie": "Geloof & zingeving"
     },
     {
-      "id": "2026w49-hoe-moet-je-bidden",
+      "id": "2026w49-de-partizaan",
       "soort": "parel",
-      "titel": "Hoe moet je bidden?",
+      "titel": "De partizaan",
       "auteurs": [
-        "Pete Greig"
+        "Patrick Worrall"
       ],
-      "jaar": 2020,
-      "coverUrl": "https://static.unbidan.nl/covers/d28f6142-79b7-40b5-8543-563b65fddc15-320.jpg",
-      "reden": "Voor wie zijn gebedsleven nieuw leven wil inblazen.",
-      "synopsis": "Een praktische en inspirerende gids over gebed. Iedereen bidt wel eens, maar bijna niemand vindt het makkelijk. Greig helpt met eenvoudige handvatten om bidden weer levend te maken.",
-      "categorie": "Geloof & zingeving"
+      "isbn": "9789021030319",
+      "jaar": 2022,
+      "uitgever": "Luitingh-Sijthoff",
+      "reden": "Voor wie houdt van spionagethrillers waarin de Tweede Wereldoorlog en de Koude Oorlog samenkomen.",
+      "synopsis": "Londen, 1961. Twee jonge schaaktalenten, Yulia en Michael, ontmoeten elkaar en raken verstrikt in een spel van spionnen. Een voormalige verzetsstrijder zit hen op de hielen en een Sovjetspion houdt alles in de gaten, terwijl oude rekeningen uit de oorlog nog niet zijn vereffend.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w49-de-jongen-die-zijn-vader-volgde",
+      "soort": "parel",
+      "titel": "De jongen die zijn vader naar Auschwitz volgde",
+      "auteurs": [
+        "Jeremy Dronfield"
+      ],
+      "jaar": 2019,
+      "uitgever": "Boekerij",
+      "reden": "Voor wie geraakt wordt door waargebeurde verhalen over moed en trouw in de kampen.",
+      "synopsis": "Een Joodse vader en zoon uit Wenen worden in 1939 naar Buchenwald gestuurd. Als de vader naar Auschwitz moet, weigert de zoon hem alleen te laten en gaat vrijwillig mee. Het boek is gebaseerd op het geheime dagboek van de vader en uitgebreid archiefonderzoek.",
+      "categorie": "Oorlog & geschiedenis"
+    },
+    {
+      "id": "2026w49-bloedfraude",
+      "soort": "parel",
+      "titel": "Bloedfraude",
+      "auteurs": [
+        "John Carreyrou"
+      ],
+      "isbn": "9789401609852",
+      "jaar": 2018,
+      "uitgever": "Xander",
+      "reden": "Voor wie houdt van onderzoeksjournalistiek die een groot bedrog ontmaskert.",
+      "synopsis": "Een jonge ondernemer belooft met één druppel bloed tientallen tests te kunnen doen en haalt miljarden op in Silicon Valley. Journalist John Carreyrou ontdekte dat de techniek niet werkte en reconstrueert hoe het bedrijf investeerders, artsen en patiënten misleidde.",
+      "categorie": "Journalistiek & samenleving"
+    },
+    {
+      "id": "2026w49-angstige-mensen",
+      "soort": "parel",
+      "titel": "Angstige mensen",
+      "auteurs": [
+        "Fredrik Backman"
+      ],
+      "isbn": "9789021462394",
+      "jaar": 2024,
+      "uitgever": "Volt",
+      "reden": "Voor wie houdt van humor met een warm hart en een verrassende plot.",
+      "synopsis": "Een mislukte bankoverval eindigt in een gijzeling tijdens een bezichtiging van een appartement. Als de politie binnenvalt, is de gijzelnemer verdwenen. De verhoren van de bonte verzameling getuigen zijn tegelijk hilarisch en ontroerend.",
+      "categorie": "Roman & humor"
+    },
+    {
+      "id": "2026w49-ik-zlatan",
+      "soort": "parel",
+      "titel": "Ik, Zlatan",
+      "auteurs": [
+        "Zlatan Ibrahimović",
+        "David Lagercrantz"
+      ],
+      "jaar": 2012,
+      "uitgever": "Ambo|Anthos",
+      "reden": "Voor wie houdt van rauwe, eerlijke levensverhalen van topsporters.",
+      "synopsis": "Zlatan Ibrahimović vertelt hoe hij opgroeide in een probleemwijk in Malmö, waar hij als lastige jongen werd weggezet, en hoe hij zich met talent en koppigheid opwerkte tot een van de grootste spitsen van zijn tijd. Openhartig over zijn woede, zijn twijfels en zijn trainers.",
+      "categorie": "Sport"
     }
   ],
   "bijwerkingen": []
