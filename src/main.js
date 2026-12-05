@@ -1945,8 +1945,13 @@ async function toonInstellingen() {
     </section>
 
     <section class="blok bieb-blok">
-      <div class="blok-kop"><h2>Bibliotheek</h2><button class="inrichten-aan" id="bieb-aan" role="switch" aria-checked="${Boolean(profielNu.bieb)}" aria-label="Abonnement bij de bibliotheek"><span></span></button></div>
-      <p class="zacht klein">Lid van de bibliotheek? Zet dit aan, dan staat bij elk boek een knop om het te lenen bij de online bibliotheek.</p>
+      <details class="inklap">
+      <summary><h2>Bibliotheek</h2><span class="zacht" id="bieb-nu">${profielNu.bieb ? 'Aan' : 'Uit'}</span></summary>
+      <div class="bieb-regel">
+        <p class="zacht klein">Lid van de bibliotheek? Zet dit aan, dan staat bij elk boek een knop om het te lenen bij de online bibliotheek.</p>
+        <button class="inrichten-aan" id="bieb-aan" role="switch" aria-checked="${Boolean(profielNu.bieb)}" aria-label="Abonnement bij de bibliotheek"><span></span></button>
+      </div>
+      </details>
     </section>
 
     <section class="blok">
@@ -1971,6 +1976,7 @@ async function toonInstellingen() {
     profiel.bieb = !profiel.bieb;
     await bewaarProfiel(profiel);
     knop.setAttribute('aria-checked', String(profiel.bieb));
+    document.getElementById('bieb-nu').textContent = profiel.bieb ? 'Aan' : 'Uit';
     melding(profiel.bieb ? 'Bij elk boek staat nu Leen bij de bibliotheek' : 'Bibliotheek uitgezet');
   });
 
