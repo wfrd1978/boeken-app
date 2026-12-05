@@ -1626,3 +1626,9 @@ div.erbij-cover .gc-titel { display: none; }
 .sp-meer-boek.toegevoegd { border-style: solid; border-color: var(--accent); }
 .sp-meer-boek.toegevoegd .sp-meer-label { display: none; }
 .sp-meer-boek.toegevoegd .sp-meer-cover { opacity: 1; filter: none; }
+
+/* Op je leeslijst (schrijverspagina): kaarten met een doorgetrokken rand en een groen label. */
+.sp-leeslijst { margin-top: 22px; }
+.sp-wil { border-style: solid; border-color: var(--accent-zacht); background: var(--vlak); color: inherit; text-decoration: none; }
+.sp-wil .sp-meer-label { background: var(--accent); color: var(--accent-tekst); box-shadow: none; }
+.sp-wil .sp-meer-cover { opacity: 1; filter: none; }

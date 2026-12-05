@@ -3548,6 +3548,9 @@ async function toonSchrijver(naam) {
   const metSterren = boeken.filter((b) => b.sterren);
   const gem = metSterren.length ? metSterren.reduce((t, b) => t + b.sterren, 0) / metSterren.length : 0;
   const n = (x, een, meer) => `${x} ${x === 1 ? een : meer}`;
+  // Boeken die je wilt lezen als kaarten in een eigen blok; de lijst houdt de rest.
+  const wil = boeken.filter((b) => b.status === 'Wil ik lezen').sort((a, b) => (Number(a.reeksDeel) || 0) - (Number(b.reeksDeel) || 0) || (Number(a.jaar) || 0) - (Number(b.jaar) || 0));
+  const kast = boeken.filter((b) => b.status !== 'Wil ik lezen');
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="${schrijverTerug.href}"><span class="pijl" aria-hidden="true">‹</span> ${schrijverTerug.naam}</a>
@@ -3562,9 +3565,26 @@ async function toonSchrijver(naam) {
         </div>
       </div>
       <div class="sp-tekst" id="sp-tekst"></div>
-      <h2 class="stat-kop">In je kast</h2>
+      ${kast.length ? '<h2 class="stat-kop">In je kast</h2>' : ''}
     </section>
-    <ul class="lijst">${boeken.map(boekRegel).join('')}</ul>
+    ${kast.length ? `<ul class="lijst">${kast.map(boekRegel).join('')}</ul>` : ''}
+    ${
+      wil.length
+        ? `<section class="sp-meer sp-leeslijst">
+             <h2 class="stat-kop">Op je leeslijst</h2>
+             <div class="sp-meer-rij">${wil
+               .map(
+                 (b) => `<a class="sp-meer-boek sp-wil" href="#/boek/${b.id}">
+                   <span class="sp-meer-label">Wil ik lezen</span>
+                   ${coverHtml(b, 'sp-meer-cover')}
+                   <strong>${veilig(titelDelen(b.titel).hoofd)}</strong>
+                   ${b.jaar ? `<small>${veilig(b.jaar)}</small>` : ''}
+                 </a>`
+               )
+               .join('')}</div>
+           </section>`
+        : ''
+    }
     <section class="sp-meer" id="sp-meer" hidden>
       <h2 class="stat-kop">Nog niet in je kast</h2>
       <p class="zacht klein">Andere boeken van ${veilig(naam)}. Ze staan nog niet op je lijst; met <b>+ Wil ik lezen</b> zet je er een op je leeslijst.</p>
