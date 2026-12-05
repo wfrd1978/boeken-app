@@ -16,7 +16,7 @@ export const SCHERMEN = [
     beeld: `
       <div class="wn-schets wn-merk">
         <strong><span>Uit</span>gelezen</strong>
-        <small>Boek uit, het verhaal blijft.</small>
+        <small>Het verhaal blijft.</small>
       </div>`,
     kleur: ['#1d5a43', '#0b2219'],
   },

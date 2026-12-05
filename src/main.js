@@ -1453,7 +1453,7 @@ function pasHeldTitels() {
 }
 
 // De payoff van Uitgelezen (nieuw ontwerp).
-const PAYOFF = 'Boek uit, het verhaal blijft.';
+const PAYOFF = 'Het verhaal blijft.';
 
 // Het ontwerp 'Uitgelezen' staat altijd aan (de klasse 'proef' op <html> zet public/thema.js).
 const proefAan = () => document.documentElement.classList.contains('proef');
@@ -1821,7 +1821,7 @@ function overDezeAppHtml() {
     <section class="blok over-app">
       <details class="inklap">
       <summary><h2>Over deze app</h2></summary>
-      <div class="payoff-blok"><p class="payoff-naam"><span class="kg">Uit</span>gelezen</p><p class="payoff">Boek <span class="kg">uit</span>, het verhaal blijft.</p></div>
+      <div class="payoff-blok"><p class="payoff-naam"><span class="kg">Uit</span>gelezen</p><p class="payoff">Het verhaal blijft.</p></div>
       <details>
         <summary>Waar staan mijn gegevens?</summary>
         <p>Alles wat je invult staat alleen op deze telefoon, in de app op je beginscherm: je boeken, covers, sterren, recensies, je profiel en je foto. Er is geen account en geen server. Niemand anders kan erbij, ook Claude niet.</p>
@@ -5263,7 +5263,7 @@ function startschermWeg() {
         fill: 'forwards',
       })
       .finished.then(klaar, klaar);
-  }, Math.max(0, 2700 - performance.now()));
+  }, Math.max(0, 2400 - performance.now()));
 }
 
 wrappedOpenen()

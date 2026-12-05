@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -72,5 +72,13 @@ describe('foto\'s voor het schrijversoverzicht', () => {
   it('kan tegen een leeg of vreemd antwoord', () => {
     expect(fotosUitAntwoord(null, ['X']).size).toBe(0);
     expect(fotosUitAntwoord({ query: { pages: 'x' } }, ['X']).size).toBe(0);
+  });
+});
+
+describe('zoeknaam', () => {
+  it('draait "Achternaam, Voornaam" om', () => {
+    expect(zoekNaam('Koch, Herman')).toBe('Herman Koch');
+    expect(zoekNaam('Lee  Child')).toBe('Lee Child');
+    expect(zoekNaam('Dahl, Arne, jr')).toBe('Dahl, Arne, jr');
   });
 });

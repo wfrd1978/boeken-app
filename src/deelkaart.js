@@ -84,7 +84,7 @@ const ZINKLEUR = '#2b2b28';
 const LETTER = "'Archivo', -apple-system, system-ui, sans-serif";
 const SCHREEF = "Georgia, 'Times New Roman', serif";
 const RAND = 80;
-export const PAYOFF = 'Boek uit, het verhaal blijft.';
+export const PAYOFF = 'Het verhaal blijft.';
 
 // De payoff kwam vroeger met 'Uitgelezen · ' ervoor; de naam staat nu bovenaan.
 const zonderNaam = (p) => String(p || '').replace(/^Uitgelezen\s*·\s*/, '');

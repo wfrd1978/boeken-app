@@ -8,7 +8,7 @@ import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 6;
+const VERSIE = 7;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -22,9 +22,17 @@ const SCHRIJVERWOORDEN = new RegExp(
     'schrijver', 'schrijfster', 'auteur', 'romancier', 'journalist', 'columnist', 'dichter', 'biograaf', 'writer', 'novelist', 'author', 'poet',
     'schriftsteller', 'autor', 'écrivain', 'ecrivain', 'romancière', 'författare', 'forfatter', 'forfattar', 'kirjailija', 'escritor', 'scrittore', 'scrittrice',
     'theoloog', 'theologian', 'predikant', 'pastor', 'dominee', 'historicus', 'historian', 'filosoof', 'philosopher', 'essayist', 'publicist', 'presentator',
+    'presentatrice', 'cabaretier', 'politicus', 'politica', 'psycholoog', 'psychiater', 'wetenschapper', 'hoogleraar', 'ondernemer', 'evangelist',
+    'presenter', 'broadcaster', 'comedian', 'politician', 'psychologist', 'psychiatrist', 'scientist', 'professor', 'entrepreneur', 'preacher',
   ].join('|'),
   'i'
 );
+
+// Zo zoeken we: 'Koch, Herman' (zoals in sommige Excel-lijsten) wordt 'Herman Koch'.
+export function zoekNaam(naam) {
+  const m = /^([^,]+),\s*([^,]+)$/.exec(String(naam ?? '').trim());
+  return (m ? `${m[2]} ${m[1]}` : String(naam ?? '')).replace(/\s+/g, ' ').trim();
+}
 
 async function haal(url, poging = 1) {
   const ctrl = new AbortController();
@@ -261,7 +269,7 @@ export async function schrijverGegevens(naam) {
   const houdbaar = bewaard?.onvolledig ? OPNIEUW_NA : BEWAARDAGEN * 86400000;
   if (bewaard?.v === VERSIE && Date.now() - Date.parse(bewaard.op) < houdbaar) return bewaard;
   if (!navigator.onLine) return bewaard ?? null;
-  const [info, films] = await Promise.all([wikipedia(naam).catch(() => undefined), wikidata(naam).catch(() => null)]);
+  const [info, films] = await Promise.all([wikipedia(zoekNaam(naam)).catch(() => undefined), wikidata(zoekNaam(naam)).catch(() => null)]);
   const fotoMislukt = Boolean(info?.fotoMislukt);
   if (info) delete info.fotoMislukt;
   if (fotoMislukt && bewaard?.info?.foto) info.foto = bewaard.info.foto;
@@ -274,7 +282,7 @@ export async function schrijverGegevens(naam) {
   let extraMislukt = false;
   if (!foto && !infoMislukt) {
     try {
-      foto = await extraFoto(naam, { wikidata: false });
+      foto = await extraFoto(zoekNaam(naam), { wikidata: false });
     } catch {
       extraMislukt = true;
     }
@@ -301,8 +309,8 @@ export async function schrijverGegevens(naam) {
 // Per vijftig namen één vraag aan Wikipedia (eerst Nederlands, dan Engels), zodat een grote
 // kast niet tegen de grens van het aantal vragen per minuut loopt. Alleen een foto als de
 // korte omschrijving zegt dat het om een schrijver gaat. Per naam een maand bewaard.
-const FOTOS = 'schrijverFotos2';
-const OUDE_FOTOS = 'schrijverFotos';
+const FOTOS = 'schrijverFotos3';
+const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2'];
 const TALEN = ['nl', 'en', 'de', 'sv', 'no', 'da', 'fr'];
 const PER_KEER = 50;
 
@@ -348,13 +356,17 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
     for (let i = 0; i < open.length; i += PER_KEER) {
       const groep = open.slice(i, i + PER_KEER);
       try {
+        const titels = groep.map(zoekNaam);
         const d = await haal(
-          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(groep.join('|'))}`
+          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titels.join('|'))}`
         );
-        for (const [n, f] of fotosUitAntwoord(d, groep)) {
+        const antwoord = fotosUitAntwoord(d, titels);
+        groep.forEach((n, i) => {
+          const f = antwoord.get(titels[i]);
+          if (!f) return;
           gevonden.set(n, f);
           uit.set(n, f);
-        }
+        });
       } catch {
         mislukt = true;
       }
@@ -369,7 +381,7 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
     while (volgende < rest.length) {
       const n = rest[volgende++];
       try {
-        const f = await extraFoto(n);
+        const f = await extraFoto(zoekNaam(n));
         if (f) {
           gevonden.set(n, f);
           uit.set(n, f);
@@ -389,7 +401,7 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
   for (const n of zoek) if (gevonden.has(n) || (!mislukt && !misluktPer.has(n))) nu[kaal(n).trim()] = { foto: gevonden.get(n) ?? '', op };
   await db.instellingen.put({ sleutel: FOTOS, waarde: nu });
   // De oude lijst (van voor de extra bronnen) opruimen.
-  await db.instellingen.delete(OUDE_FOTOS).catch(() => {});
+  for (const oud of OUDE_FOTOS) await db.instellingen.delete(oud).catch(() => {});
   return uit;
 }
 
