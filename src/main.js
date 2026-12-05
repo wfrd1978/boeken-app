@@ -3944,7 +3944,7 @@ async function toonBoek(id) {
       <p class="label">Aantekeningen</p>
       <div class="aantekeningen" id="aantekeningen"></div>
       <div id="aant-vak"></div>
-      <button class="keuze aant-nieuw" id="aant-nieuw">+ Aantekening</button>
+      <button class="aant-nieuw" id="aant-nieuw"><span aria-hidden="true">❝</span> Aantekening toevoegen</button>
 
       <p class="label">Gelezen als</p>
       <div class="keuzes" id="leesvorm">
@@ -4240,7 +4240,7 @@ async function toonBoek(id) {
     const lijst = gesorteerdeAantekeningen(boek.aantekeningen);
     aantLijst.innerHTML = lijst.length
       ? lijst.map((a) => aantekeningHtml(a, true)).join('')
-      : '<p class="zacht klein aant-leeg">Bewaar hier mooie passages of wijze lessen uit het boek. Je recensie is je oordeel; dit is wat je wilt onthouden.</p>';
+      : '';
   };
   const aantFormulier = (a) => {
     aantNieuw.hidden = true;
