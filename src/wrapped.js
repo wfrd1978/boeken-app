@@ -3,6 +3,7 @@
 // je lezerstype en de deelbare afbeelding. Alles gebeurt op de telefoon zelf.
 
 import { maandNaam } from './analyse.js';
+import { tekenJaarkaart, letterKlaar, naarBlob } from './deelkaart.js';
 
 // Lezerstype op basis van je meest gelezen genre. Lees je breed, dan ben je een alleslezer.
 export const LEZERSTYPES = {
@@ -256,133 +257,15 @@ export function samenvattingRegels(slot) {
   return regels;
 }
 
-function afgerond(ctx, x, y, b, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + b, y, x + b, y + h, r);
-  ctx.arcTo(x + b, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + b, y, r);
-  ctx.closePath();
-}
-
-// Een plaatje bijsnijden zoals object-fit: cover.
-function tekenGevuld(ctx, img, x, y, b, h) {
-  const schaal = Math.max(b / img.naturalWidth, h / img.naturalHeight);
-  const w = img.naturalWidth * schaal;
-  const hh = img.naturalHeight * schaal;
-  ctx.drawImage(img, x + (b - w) / 2, y + (h - hh) / 2, w, hh);
-}
-
 // covers: geladen <img>'s van boeken uit dit jaar (alleen eigen, opgeslagen plaatjes).
+// Getekend in de vaste stijl van de deelkaarten (deelkaart.js).
 function tekenSamenvatting(slot, covers = []) {
-  const c = document.createElement('canvas');
-  c.width = BREED;
-  c.height = HOOG;
-  const ctx = c.getContext('2d');
-  const letters = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
-  const schreef = 'Georgia, "Times New Roman", serif';
-
-  // Achtergrond: donkergroen, met daaroverheen een vage, wazige cover voor sfeer.
-  ctx.fillStyle = '#0d2a20';
-  ctx.fillRect(0, 0, BREED, HOOG);
-  if (covers[0]) {
-    ctx.save();
-    ctx.filter = 'blur(60px) saturate(1.3)';
-    ctx.globalAlpha = 0.55;
-    tekenGevuld(ctx, covers[0], -200, -200, BREED + 400, HOOG + 400);
-    ctx.restore();
-  }
-  const donker = ctx.createLinearGradient(0, 0, 0, HOOG);
-  donker.addColorStop(0, 'rgba(8,24,18,0.35)');
-  donker.addColorStop(0.55, 'rgba(8,24,18,0.75)');
-  donker.addColorStop(1, 'rgba(8,24,18,0.95)');
-  ctx.fillStyle = donker;
-  ctx.fillRect(0, 0, BREED, HOOG);
-
-  const x = 96;
-  let y = 200;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#e3b23c';
-  ctx.font = `700 40px ${letters}`;
-  ctx.fillText('BOEKEN WRAPPED', x, y);
-  y += 160;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `800 170px ${schreef}`;
-  ctx.fillText(slot.jaar, x - 6, y);
-  y += 120;
-
-  if (slot.type) {
-    ctx.globalAlpha = 0.75;
-    ctx.font = `400 38px ${letters}`;
-    ctx.fillText('Mijn lezerstype', x, y);
-    ctx.globalAlpha = 1;
-    y += 84;
-    ctx.fillStyle = '#f3cf6e';
-    ctx.font = `800 80px ${schreef}`;
-    ctx.fillText(slot.type.naam, x, y);
-    y += 110;
-  }
-
-  // Cijfers in twee kolommen.
-  const regels = samenvattingRegels(slot);
-  const kolom = (BREED - 2 * x) / 2;
-  regels.forEach(([label, waarde], i) => {
-    const kx = x + (i % 2) * kolom;
-    const ky = y + Math.floor(i / 2) * 170;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `800 ${waarde.length > 12 ? 46 : 76}px ${letters}`;
-    let w = waarde;
-    while (ctx.measureText(w).width > kolom - 30 && w.length > 4) w = `${w.slice(0, -2).trimEnd()}…`;
-    ctx.fillText(w, kx, ky);
-    ctx.globalAlpha = 0.7;
-    ctx.font = `400 32px ${letters}`;
-    ctx.fillText(label, kx, ky + 50);
-    ctx.globalAlpha = 1;
-  });
-  y += Math.ceil(regels.length / 2) * 170 + 20;
-
-  // Een rij covers van de mooiste boeken.
-  const rij = covers.slice(0, 4);
-  if (rij.length) {
-    const cb = 190;
-    const ch = 285;
-    const tussen = 26;
-    const start = (BREED - (rij.length * cb + (rij.length - 1) * tussen)) / 2;
-    const cy = Math.min(y + 20, HOOG - 330 - ch);
-    rij.forEach((img, i) => {
-      const cx = start + i * (cb + tussen);
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.5)';
-      ctx.shadowBlur = 30;
-      ctx.shadowOffsetY = 12;
-      afgerond(ctx, cx, cy, cb, ch, 8);
-      ctx.fillStyle = '#222';
-      ctx.fill();
-      ctx.restore();
-      ctx.save();
-      afgerond(ctx, cx, cy, cb, ch, 8);
-      ctx.clip();
-      tekenGevuld(ctx, img, cx, cy, cb, ch);
-      ctx.restore();
-    });
-  }
-
-  ctx.textAlign = 'center';
-  ctx.globalAlpha = 0.85;
-  ctx.font = `italic 400 34px ${schreef}`;
-  ctx.fillText('Een lezer leeft duizend levens voordat hij sterft.', BREED / 2, HOOG - 150);
-  ctx.globalAlpha = 0.55;
-  ctx.font = `600 28px ${letters}`;
-  ctx.fillText('George R.R. Martin', BREED / 2, HOOG - 100);
-  ctx.globalAlpha = 1;
-  return c;
+  const overig = samenvattingRegels(slot).filter(([label]) => !/gelezen$|^bladzijden$/.test(label));
+  return tekenJaarkaart(slot, covers, overig, BREED, HOOG);
 }
 
-export function maakWrappedAfbeelding(slot, covers = []) {
-  const naarBlob = (c) =>
-    new Promise((klaar, fout) => c.toBlob((b) => (b ? klaar(b) : fout(new Error('leeg'))), 'image/jpeg', 0.9));
+export async function maakWrappedAfbeelding(slot, covers = []) {
+  await letterKlaar();
   // Lukt het met covers niet (een plaatje van een andere website), dan zonder.
   return naarBlob(tekenSamenvatting(slot, covers)).catch(() => naarBlob(tekenSamenvatting(slot, [])));
 }
