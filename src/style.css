@@ -1452,7 +1452,7 @@ button.aant-nieuw span { font-family: Georgia, serif; font-size: 1.4rem; line-he
 .ld-leeslijst { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lijn); }
 .proef .ld-leeslijst { border-top-color: color-mix(in srgb, var(--tekst) 10%, transparent); }
 .ld-stapel { display: flex; padding-left: 10px; overflow: hidden; }
-.ld-boek { flex: none; margin-left: -10px; transition: transform 0.15s; }
+.ld-boek { text-decoration: none; color: inherit; flex: none; margin-left: -10px; transition: transform 0.15s; }
 .ld-boek:nth-child(odd) { transform: rotate(-2deg); }
 .ld-boek:nth-child(even) { transform: rotate(2deg) translateY(3px); }
 .ld-cover { display: block; width: 60px; height: 90px; object-fit: cover; border-radius: 2px; background: var(--cover-leeg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 12px -4px rgb(0 0 0 / 0.35); border: 2px solid var(--vlak); }
@@ -1511,3 +1511,42 @@ div.au-cover .gc-titel { display: none; }
 .aant-kaarten .aantekening::before { content: '❝'; position: absolute; left: 14px; top: 12px; font: 900 22px/1 Georgia, serif; color: var(--goud); }
 .aant-kaarten .aant-formulier { padding: 14px 16px; }
 .aant-geen { margin-top: 20px; text-align: center; }
+
+/* ===== Verrijking: herlezen, wat erbij hoort, schrijverspagina, op deze dag, leesdoel, bibliotheek ===== */
+.herlees-label { display: inline-block; margin: 8px 0 0; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.16); color: #f3cf6e; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.status.herlees { color: var(--goud); font-weight: 700; }
+.boek-kop-auteur a { color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
+.eerste-keer { margin: 0 0 6px; color: var(--goud) !important; font-weight: 600; }
+.bieb-zoek { margin-top: 10px; }
+.erbij { margin-top: 8px; }
+.erbij-volgend { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--vlak); }
+.erbij-volgend span { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.erbij-volgend small { color: var(--goud); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.erbij-volgend strong { font-family: var(--schreef); font-size: 1.05rem; line-height: 1.25; }
+.erbij-volgend .keuze { flex: none; }
+.erbij-covers { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+.erbij-covers::-webkit-scrollbar { display: none; }
+.erbij-boek { flex: none; width: 76px; display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
+.erbij-boek span { font-size: 0.75rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.erbij-cover { width: 76px; height: 114px; object-fit: cover; border-radius: 2px; background: var(--cover-leeg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 12px -4px rgb(0 0 0 / 0.3); }
+div.erbij-cover { display: grid; place-items: center; overflow: hidden; font-family: var(--schreef); font-size: 1.6rem; font-weight: 800; }
+div.erbij-cover .gc-titel { display: none; }
+.erbij-alles { display: inline-block; padding: 2px 0; font-weight: 700; text-decoration: none; }
+.schrijver-pagina { margin-bottom: 4px; }
+.sp-kop { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 18px; background: linear-gradient(150deg, #1d5a43, #0b2219); color: #fff; }
+.sp-kop h1 { margin: 0; font-family: var(--schreef); font-size: 1.7rem; line-height: 1.1; color: #fff; }
+.proef .sp-kop h1 { font-stretch: 80%; font-weight: 900; text-transform: uppercase; }
+.sp-foto { width: 92px; height: 92px; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.14); display: grid; place-items: center; font-family: var(--schreef); font-size: 2.4rem; font-weight: 800; }
+.sp-cijfers { margin: 6px 0 0; font-size: 0.88rem; opacity: 0.85; }
+.sp-cijfers .klein-ster { color: #f3cf6e; }
+.op-deze-dag .klein-ster { color: var(--ster); letter-spacing: 1px; white-space: nowrap; }
+.sp-tekst { margin-top: 14px; line-height: 1.6; }
+.sp-tekst p { margin: 0 0 6px; }
+.schrijver-pagina + .lijst .veeg-actie { display: none; }
+.op-deze-dag { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--lijn); color: inherit; text-decoration: none; font-size: 0.95rem; line-height: 1.35; }
+.op-deze-dag span:nth-child(2) { flex: 1; }
+.op-deze-dag .odd-teken { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--goud) 18%, transparent); color: var(--goud); font-weight: 800; }
+.op-deze-dag > b { color: var(--zacht); }
+.ld-aanmoediging { margin: 2px 0 0; font-family: Georgia, 'Times New Roman', serif; font-style: italic; color: var(--accent); }
+.analyse-deel { margin: 10px 0 4px; }
+.bieb-blok .blok-kop { display: flex; justify-content: space-between; align-items: center; }

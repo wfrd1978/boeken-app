@@ -5,6 +5,7 @@
 import { sfeerKleur } from './kleur.js';
 import { titelDelen } from './dubbel.js';
 import { eersteZin, maandNaam } from './analyse.js';
+import { kaal } from './opmaak.js';
 
 export const BREED = 1080;
 export const HOOG = 1350;
@@ -24,7 +25,7 @@ export function kaartVoet(boek) {
 }
 
 // Tekst in regels knippen die passen, hooguit `max` regels (de laatste met … als het niet past).
-function regels(ctx, tekst, breedte, max) {
+export function regels(ctx, tekst, breedte, max) {
   const woorden = String(tekst || '').split(/\s+/).filter(Boolean);
   const uit = [];
   let regel = '';
@@ -46,7 +47,7 @@ function regels(ctx, tekst, breedte, max) {
   return uit;
 }
 
-function afgerond(ctx, x, y, b, h, r) {
+export function afgerond(ctx, x, y, b, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + b, y, x + b, y + h, r);
@@ -57,7 +58,7 @@ function afgerond(ctx, x, y, b, h, r) {
 }
 
 // De sfeerkleur van de cover; lukt dat niet, dan het groen van de app.
-function kleurVan(cover) {
+export function kleurVan(cover) {
   try {
     const c = document.createElement('canvas');
     c.width = 24;
@@ -179,7 +180,7 @@ function teken(boek, recensie, cover, letter, payoff = '') {
   return c;
 }
 
-const naarBlob = (c) =>
+export const naarBlob = (c) =>
   new Promise((klaar, fout) => {
     try {
       c.toBlob((b) => (b ? klaar(b) : fout(new Error('leeg'))), 'image/jpeg', 0.9);
@@ -198,4 +199,175 @@ export async function maakDeelkaart(boek, recensie, cover, payoff = '') {
   } catch {
     return naarBlob(teken(boek, recensie, null, 'letter', payoff));
   }
+}
+
+// --- Aantekening als kaart: de passage groot, het boek en de schrijver eronder ---
+
+function tekenCitaat(a, boek, cover, payoff) {
+  const c = document.createElement('canvas');
+  c.width = BREED;
+  c.height = HOOG;
+  const ctx = c.getContext('2d');
+  const letters = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+  const schreef = "Georgia, 'Times New Roman', serif";
+  const kleur = cover ? kleurVan(cover) : null;
+  const verloop = ctx.createLinearGradient(0, 0, BREED * 0.4, HOOG);
+  verloop.addColorStop(0, kleur?.licht ?? '#1d5a45');
+  verloop.addColorStop(1, kleur?.donker ?? '#0b2219');
+  ctx.fillStyle = verloop;
+  ctx.fillRect(0, 0, BREED, HOOG);
+
+  // Groot gouden aanhalingsteken.
+  ctx.fillStyle = 'rgba(243,207,110,0.9)';
+  ctx.font = `900 260px ${schreef}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('“', 90, 330);
+
+  // De tekst: zo groot als past.
+  const tekst = kaal(a.tekst).replace(/\s+/g, ' ').trim();
+  let maat = 64;
+  let r = [];
+  for (; maat >= 36; maat -= 4) {
+    ctx.font = `400 ${maat}px ${schreef}`;
+    r = regels(ctx, tekst, BREED - 200, 99);
+    if (r.length * maat * 1.42 <= 640) break;
+  }
+  ctx.font = `400 ${maat}px ${schreef}`;
+  r = regels(ctx, tekst, BREED - 200, Math.floor(640 / (maat * 1.42)));
+  ctx.fillStyle = '#ffffff';
+  let y = 400;
+  for (const regel of r) {
+    ctx.fillText(regel, 100, y);
+    y += maat * 1.42;
+  }
+
+  // Onderaan: cover klein, titel en schrijver.
+  const by = HOOG - (payoff ? 330 : 280);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(100, by - 50, 120, 4);
+  const cb = 120;
+  const ch = 180;
+  ctx.save();
+  afgerond(ctx, 100, by, cb, ch, 6);
+  ctx.clip();
+  if (cover) {
+    const schaal = Math.max(cb / cover.naturalWidth, ch / cover.naturalHeight);
+    ctx.drawImage(cover, 100 + (cb - cover.naturalWidth * schaal) / 2, by + (ch - cover.naturalHeight * schaal) / 2, cover.naturalWidth * schaal, cover.naturalHeight * schaal);
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(100, by, cb, ch);
+    ctx.fillStyle = '#fff';
+    ctx.font = `800 80px ${letters}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((boek.titel || '?').charAt(0), 100 + cb / 2, by + ch / 2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+  ctx.restore();
+  const tx = 100 + cb + 40;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 46px ${letters}`;
+  let ty = by + 60;
+  for (const regel of regels(ctx, titelDelen(boek.titel).hoofd, BREED - tx - 90, 2)) {
+    ctx.fillText(regel, tx, ty);
+    ty += 54;
+  }
+  ctx.globalAlpha = 0.8;
+  ctx.font = `400 34px ${letters}`;
+  ctx.fillText([(boek.auteurs ?? []).join(' & '), a.pagina ? `blz. ${a.pagina}` : ''].filter(Boolean).join(' · '), tx, ty + 6);
+  ctx.globalAlpha = 1;
+  if (payoff) {
+    ctx.globalAlpha = 0.55;
+    ctx.font = `600 26px ${letters}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(payoff, BREED / 2, HOOG - 48);
+    ctx.globalAlpha = 1;
+  }
+  return c;
+}
+
+export function maakCitaatkaart(a, boek, cover, payoff = '') {
+  return naarBlob(tekenCitaat(a, boek, cover, payoff)).catch(() => naarBlob(tekenCitaat(a, boek, null, payoff)));
+}
+
+// --- Je leesmaand als kaart: de covers van die maand en één zin ---
+function tekenMaand(r, covers, zin, payoff) {
+  const c = document.createElement('canvas');
+  c.width = BREED;
+  c.height = HOOG;
+  const ctx = c.getContext('2d');
+  const letters = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+  const verloop = ctx.createLinearGradient(0, 0, BREED * 0.4, HOOG);
+  verloop.addColorStop(0, '#1d5a45');
+  verloop.addColorStop(1, '#0b2219');
+  ctx.fillStyle = verloop;
+  ctx.fillRect(0, 0, BREED, HOOG);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#f3cf6e';
+  ctx.font = `800 34px ${letters}`;
+  ctx.fillText('MIJN LEESMAAND', BREED / 2, 130);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 84px ${letters}`;
+  ctx.fillText(maandNaam(r.maand), BREED / 2, 230);
+
+  // Covers als een waaier, hooguit vijf.
+  const n = Math.min(5, Math.max(covers.length, 1));
+  const cb = n > 3 ? 230 : 280;
+  const ch = cb * 1.5;
+  const stap = n > 1 ? Math.min(cb * 0.78, (BREED - 160 - cb) / (n - 1)) : 0;
+  const start = BREED / 2 - ((n - 1) * stap) / 2;
+  const cy = 330;
+  for (let i = 0; i < n; i++) {
+    const cover = covers[i];
+    const x = start + i * stap;
+    const hoek = ((i - (n - 1) / 2) * 4 * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(x, cy + ch / 2 + Math.abs(i - (n - 1) / 2) * 14);
+    ctx.rotate(hoek);
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 18;
+    afgerond(ctx, -cb / 2, -ch / 2, cb, ch, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.clip();
+    if (cover) {
+      const schaal = Math.max(cb / cover.naturalWidth, ch / cover.naturalHeight);
+      ctx.drawImage(cover, -cover.naturalWidth * schaal / 2, -cover.naturalHeight * schaal / 2, cover.naturalWidth * schaal, cover.naturalHeight * schaal);
+    }
+    ctx.restore();
+  }
+
+  let y = cy + ch + 150;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 54px ${letters}`;
+  const delen = [`${r.aantal} ${r.aantal === 1 ? 'boek' : 'boeken'}`];
+  if (r.bladzijden) delen.push(`${r.bladzijden.toLocaleString('nl-NL')} blz.`);
+  if (r.sterren) delen.push(`${r.sterren.toLocaleString('nl-NL', { maximumFractionDigits: 1 })} ★`);
+  ctx.fillText(delen.join('  ·  '), BREED / 2, y);
+  y += 90;
+  if (zin) {
+    ctx.font = `italic 400 40px Georgia, 'Times New Roman', serif`;
+    ctx.globalAlpha = 0.92;
+    for (const regel of regels(ctx, `“${zin}”`, BREED - 200, 3)) {
+      ctx.fillText(regel, BREED / 2, y);
+      y += 56;
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (payoff) {
+    ctx.globalAlpha = 0.55;
+    ctx.font = `600 26px ${letters}`;
+    ctx.fillText(payoff, BREED / 2, HOOG - 48);
+    ctx.globalAlpha = 1;
+  }
+  return c;
+}
+
+export function maakMaandkaart(r, covers = [], zin = '', payoff = '') {
+  return naarBlob(tekenMaand(r, covers, zin, payoff)).catch(() => naarBlob(tekenMaand(r, [], zin, payoff)));
 }

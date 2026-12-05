@@ -5,6 +5,7 @@
 
 export const ACTUEEL_BLOKKEN = [
   { id: 'nu', naam: 'Nu aan het lezen', uitleg: 'Het boek dat je nu leest' },
+  { id: 'opdezedag', naam: 'Vandaag, jaren geleden', uitleg: 'Eén regel als je op deze datum eerder een boek uitlas' },
   { id: 'nieuws', naam: 'Boekennieuws', uitleg: 'Elke ochtend vers nieuws' },
   { id: 'gelezen', naam: 'Onlangs gelezen', naamProef: 'Gelezen', uitleg: 'Je laatst gelezen boeken' },
   { id: 'tips', naam: 'Tips voor jou', uitleg: 'Elke keer een andere greep' },
