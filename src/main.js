@@ -385,6 +385,9 @@ const SORTERINGEN = {
   gelezen: 'Laatst gelezen',
   sterren: 'Sterren',
 };
+// Korte namen voor op het knopje; de keuzelijst toont de hele naam.
+const SORTEER_KORT = { toegevoegd: 'Nieuwste', gelezen: 'Gelezen' };
+const sorteerKort = (k) => SORTEER_KORT[k] ?? SORTERINGEN[k] ?? '';
 
 // Tabjes bovenaan de lijst, zoals in een nieuwsapp.
 const TABS = ['Alles', 'Bezig', 'Gelezen', 'Wil ik lezen', 'Gestopt'];
@@ -445,6 +448,10 @@ function filter(boeken) {
     return woorden.every((w) => tekst.includes(w));
   });
 }
+
+// Kleine lijniconen voor de knopjes Sorteer en Toon.
+const ICOON_SORTEER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4m-3.5 3.5L17 4l3.5 3.5"/></svg>';
+const ICOON_TOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 
 function boekRegel(b) {
   return `
@@ -1649,7 +1656,7 @@ async function toonLijst(pagina = 'start') {
     <header class="kop boeken-kop"><h1><span class="naam-nu">Boeken</span><span class="naam-proef">${tweeKleur('Mijn', ' boeken')}</span></h1>${boeken.length ? weergaveKeuze('boeken') : ''}</header>
     ${
       boeken.length
-        ? `<div class="lijst-bediening">
+        ? `<div class="lijst-bediening zoek-vak">
              <input id="lijst-zoek" type="search" placeholder="Zoek op titel, auteur, genre of reeks" value="${veilig(zoekterm)}" autocomplete="off" enterkeyhint="search" />
            </div>
            <nav class="tabs" id="tabs">${TABS.map(
@@ -1657,14 +1664,15 @@ async function toonLijst(pagina = 'start') {
           ).join('')}</nav>
            <div class="lijst-bediening">
              <div class="lijst-regel">
-               <label class="sorteer">Sorteer
+               <span class="aantal" id="aantal"></span>
+               <label class="pil" aria-label="Sorteer">${ICOON_SORTEER}<span class="pil-tekst" id="sorteer-tekst">${veilig(sorteerKort(sortering))}</span>
                  <select id="sorteer">
                    ${Object.entries(SORTERINGEN)
                      .map(([k, v]) => `<option value="${k}"${k === sortering ? ' selected' : ''}>${v}</option>`)
                      .join('')}
                  </select>
                </label>
-               <label class="sorteer">Toon
+               <label class="pil${toon ? ' aan' : ''}" id="toon-pil" aria-label="Toon">${ICOON_TOON}<span class="pil-tekst" id="toon-tekst">${veilig(toon ? (BEZIT[toon]?.naam ?? (toon === 'geen' ? 'Nog geen categorie' : toon.split(' & ')[0])) : 'Alles')}</span>
                  <select id="toon">
                    <option value="">Alles</option>
                    ${CATEGORIEEN.map((c) => `<option value="${veilig(c)}"${c === toon ? ' selected' : ''}>${veilig(c)}</option>`).join('')}
@@ -1672,7 +1680,6 @@ async function toonLijst(pagina = 'start') {
                    ${Object.entries(BEZIT).map(([k, x]) => `<option value="${k}"${toon === k ? ' selected' : ''}>${x.naam}</option>`).join('')}
                  </select>
                </label>
-               <span class="aantal" id="aantal"></span>
              </div>
            </div>
            <ul class="lijst" id="lijst"></ul>`
@@ -1745,6 +1752,9 @@ async function toonLijst(pagina = 'start') {
   document.getElementById('lijst-zoek').addEventListener('blur', () => document.body.classList.remove('zoekt'));
   document.getElementById('toon').addEventListener('change', (e) => {
     toon = e.target.value;
+    document.getElementById('toon-pil').classList.toggle('aan', Boolean(toon));
+    const gekozen = e.target.selectedOptions[0]?.textContent ?? 'Alles';
+    document.getElementById('toon-tekst').textContent = toon && !BEZIT[toon] && toon !== 'geen' ? gekozen.split(' & ')[0] : gekozen;
     try {
       localStorage.setItem('toon', toon);
     } catch {
@@ -1754,6 +1764,7 @@ async function toonLijst(pagina = 'start') {
   });
   document.getElementById('sorteer').addEventListener('change', (e) => {
     sortering = e.target.value;
+    document.getElementById('sorteer-tekst').textContent = sorteerKort(sortering);
     try {
       localStorage.setItem('sortering', sortering);
     } catch {

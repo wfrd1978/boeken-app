@@ -1637,3 +1637,40 @@ div.erbij-cover .gc-titel { display: none; }
 .sp-foto-vak { position: relative; flex: none; }
 .sf-knop { display: block; box-sizing: border-box; text-align: center; text-decoration: none; }
 .sf-weg { display: block; margin: 12px auto 0; }
+
+/* ===== Pagina Boeken: rustiger bediening en een strakkere lijst ===== */
+.zoek-vak { position: relative; }
+.zoek-vak::before {
+  content: ''; position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); pointer-events: none;
+  background: var(--zacht); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.zoek-vak #lijst-zoek { padding: 10px 14px 10px 38px; border-color: transparent; border-radius: 12px; }
+.zoek-vak #lijst-zoek:focus { border-color: var(--lijn); background: var(--bg); }
+.boeken-kop + .zoek-vak { margin-bottom: 10px; }
+#tabs { margin-bottom: 6px; padding-bottom: 6px; gap: 6px; }
+#tabs .tab { padding: 6px 13px; font-size: 0.92rem; }
+
+.lijst-regel { flex-wrap: nowrap; gap: 6px; padding: 4px 0 6px; border-bottom: 1px solid var(--lijn); }
+.lijst-regel .aantal { margin: 0 auto 0 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.pil {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto;
+  padding: 0 25px 0 11px; height: 34px; border-radius: 999px; border: 1px solid var(--lijn); color: var(--tekst);
+}
+.pil svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.pil::after {
+  content: ''; position: absolute; right: 11px; top: 13px; width: 5px; height: 5px; pointer-events: none;
+  border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); opacity: 0.6;
+}
+.pil-tekst { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* De keuzelijst ligt onzichtbaar over het hele knopje: tikken opent hem, de tekst ernaast toont de keuze. */
+.pil select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.pil.aan { background: var(--diep); border-color: var(--diep); color: var(--diep-tekst); }
+.pil.aan svg, .pil.aan::after { opacity: 0.9; }
+
+/* Lijstregels: de scheidingslijn begint bij de tekst, niet onder de cover. */
+#lijst .boek { border-bottom: 0; padding: 11px 0; }
+#lijst .veeg + .veeg .boek::before { content: ''; position: absolute; top: 0; left: 74px; right: 0; border-top: 1px solid var(--lijn); }
+#lijst .boek-tekst { gap: 1px; }
+#lijst .boek-tekst .regel { margin-bottom: 2px; }
+#lijst .boek-tekst > span:last-child { font-size: 0.9rem; }
