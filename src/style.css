@@ -1633,10 +1633,6 @@ div.erbij-cover .gc-titel { display: none; }
 .sp-wil .sp-meer-label { background: var(--accent); color: var(--accent-tekst); box-shadow: none; }
 .sp-wil .sp-meer-cover { opacity: 1; filter: none; }
 
-/* Schrijversfoto zelf kiezen: potloodje op de foto, knoppen in het venster. */
-.sp-foto-vak { position: relative; flex: none; }
-.sf-knop { display: block; box-sizing: border-box; text-align: center; text-decoration: none; }
-.sf-weg { display: block; margin: 12px auto 0; }
 
 /* ===== Pagina Boeken: rustiger bediening en een strakkere lijst ===== */
 .zoek-vak { position: relative; }

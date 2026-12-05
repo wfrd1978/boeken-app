@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -80,5 +80,28 @@ describe('zoeknaam', () => {
     expect(zoekNaam('Koch, Herman')).toBe('Herman Koch');
     expect(zoekNaam('Lee  Child')).toBe('Lee Child');
     expect(zoekNaam('Dahl, Arne, jr')).toBe('Dahl, Arne, jr');
+  });
+});
+
+describe('ook schrijvers die geen schrijver van beroep zijn', () => {
+  it('pagina met foto zonder schrijverwoord gaat langs Wikidata', () => {
+    const d = { query: { redirects: [{ from: 'André Agassi', to: 'Andre Agassi' }], pages: [
+      { title: 'Andre Agassi', description: 'Amerikaans tennisser', thumbnail: { source: 'https://thumb.wikimedia.org/a.jpg' }, pageprops: { wikibase_item: 'Q7407' } },
+      { title: 'Herman Koch', description: 'Nederlands schrijver', thumbnail: { source: 'https://thumb.wikimedia.org/k.jpg' }, pageprops: { wikibase_item: 'Q1' } },
+      { title: 'Parijs', description: 'doorverwijspagina', thumbnail: { source: 'https://thumb.wikimedia.org/p.jpg' }, pageprops: { wikibase_item: 'Q2', disambiguation: '' } },
+    ] } };
+    const uit = teControleren(d, ['André Agassi', 'Herman Koch', 'Parijs']);
+    expect([...uit.keys()]).toEqual(['André Agassi']);
+    expect(uit.get('André Agassi')).toEqual({ foto: 'https://thumb.wikimedia.org/a.jpg', id: 'Q7407' });
+  });
+  it('kiesOpNaam neemt alleen precies dezelfde naam', () => {
+    const r = [{ id: 'Q7407', label: 'Andre Agassi', description: 'Amerikaans tennisser' }, { id: 'Q9', label: 'Agassi', description: 'achternaam' }];
+    expect(kiesOpNaam(r, 'André Agassi')).toEqual(['Q7407']);
+    expect(kiesOpNaam(null, 'x')).toEqual([]);
+  });
+  it('wikiNaarInfo met mens: geen schrijverwoord nodig', () => {
+    const d = { type: 'standard', title: 'Andre Agassi', extract: 'Andre Agassi is een Amerikaans voormalig tennisser.', description: 'Amerikaans tennisser' };
+    expect(wikiNaarInfo(d, 'nl')).toBe(null);
+    expect(wikiNaarInfo(d, 'nl', { mens: true })?.naam).toBe('Andre Agassi');
   });
 });

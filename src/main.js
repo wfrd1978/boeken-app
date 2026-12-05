@@ -31,8 +31,6 @@ import {
   haalProfielFoto,
   bewaarProfielFoto,
   nieuwAantekeningId,
-  haalEigenSchrijverFotos,
-  bewaarEigenSchrijverFoto,
 } from './db.js';
 import {
   MIN_COVER_BREEDTE,
@@ -3570,10 +3568,7 @@ async function toonSchrijver(naam) {
     </header>
     <section class="schrijver-pagina">
       <div class="sp-kop">
-        <div class="sp-foto-vak">
-          <div class="sp-foto" id="sp-foto">${veilig(initialen(naam))}</div>
-          <button class="foto-bewerk sp-foto-bewerk" id="sp-foto-bewerk" aria-label="Foto van de schrijver kiezen"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg></button>
-        </div>
+        <div class="sp-foto" id="sp-foto">${veilig(initialen(naam))}</div>
         <div>
           <p class="lezer-label">Schrijver</p>
           <h1>${veilig(naam)}</h1>
@@ -3607,97 +3602,16 @@ async function toonSchrijver(naam) {
       <div class="sp-meer-rij" id="sp-meer-rij"></div>
     </section>`;
   toonAndereBoeken(naam, boeken, nr);
-  const sleutel = kaal(naam).trim();
-  const zetFoto = (src) => {
-    const vak = document.getElementById('sp-foto');
-    if (!vak) return;
-    vak.querySelector('img')?.remove();
-    // De initialen blijven eronder staan: laadt de foto niet, dan haalt de app hem weg.
-    if (src) vak.insertAdjacentHTML('beforeend', `<img src="${veilig(src)}" alt="" data-bij-fout="weg" />`);
-  };
-  let eigen = (await haalEigenSchrijverFotos())[sleutel];
-  if (eigen) zetFoto(blobAdres(eigen));
-  let onlineFoto = '';
-  document.getElementById('sp-foto-bewerk').addEventListener('click', () =>
-    kiesSchrijverFoto(naam, Boolean(eigen), (nieuw) => {
-      eigen = nieuw;
-      zetFoto(nieuw ? blobAdres(nieuw) : onlineFoto);
-    })
-  );
   const gegevens = await schrijverGegevens(naam).catch(() => null);
   if (!gegevens || nr !== schermNr) return;
   const info = gegevens.info;
-  onlineFoto = gegevens.foto || info?.foto || '';
-  if (!eigen && onlineFoto) zetFoto(onlineFoto);
+  const foto = gegevens.foto || info?.foto;
+  // De initialen blijven eronder staan: laadt de foto niet, dan haalt de app hem weg.
+  if (foto) document.getElementById('sp-foto').insertAdjacentHTML('beforeend', `<img src="${veilig(foto)}" alt="" data-bij-fout="weg" />`);
   if (!info) return;
   document.getElementById('sp-tekst').innerHTML = `
     <p>${veilig(info.tekst)}</p>
     ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer op Wikipedia ↗</a>` : ''}`;
-}
-
-// Een plaatje uit de opslag als adres voor <img>; wordt opgeruimd bij het volgende scherm.
-function blobAdres(blob) {
-  const adres = URL.createObjectURL(blob);
-  coverLinks.add(adres);
-  return adres;
-}
-
-// Zelf een foto kiezen voor een schrijver: uit je foto's, door te plakken, of eerst zoeken bij Google.
-function kiesSchrijverFoto(naam, heeftEigen, klaar) {
-  document.querySelectorAll('#sf-laag').forEach((l) => l.remove());
-  const google = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${naam} schrijver`)}`;
-  document.body.insertAdjacentHTML(
-    'beforeend',
-    `<div class="laag" id="sf-laag">
-       <div class="laag-blad">
-         <div class="laag-kop"><h2>Foto van ${veilig(naam)}</h2><button class="link-knop" id="sf-sluit">Sluiten</button></div>
-         <p class="zacht">Kies een foto uit je fotobibliotheek, of zoek er een op internet: houd de foto vast, kies <b>Kopieer</b>, kom terug en tik op <b>Plak</b>.</p>
-         <label class="hoofdknop sf-knop" for="sf-bestand">Kies uit je foto's</label>
-         <input type="file" accept="image/*" id="sf-bestand" hidden />
-         <button class="tweede-knop" id="sf-plak">Plak een gekopieerde foto</button>
-         <a class="tweede-knop sf-knop" href="${veilig(google)}" target="_blank" rel="noopener">Zoek op Google Afbeeldingen ↗</a>
-         ${heeftEigen ? '<button class="link-knop sf-weg" id="sf-weg">Eigen foto weghalen</button>' : ''}
-       </div>
-     </div>`
-  );
-  const laag = document.getElementById('sf-laag');
-  const sluit = () => laag.remove();
-  document.getElementById('sf-sluit').addEventListener('click', sluit);
-  laag.addEventListener('click', (e) => e.target === laag && sluit());
-  const sleutel = kaal(naam).trim();
-  const bewaar = async (bron) => {
-    let foto;
-    try {
-      foto = await vierkanteFoto(bron);
-    } catch {
-      return melding('Deze foto kan ik niet lezen. Kies een andere.');
-    }
-    await bewaarEigenSchrijverFoto(sleutel, foto);
-    sluit();
-    melding('Foto bewaard');
-    klaar(foto);
-  };
-  document.getElementById('sf-bestand').addEventListener('change', (e) => {
-    const bestand = e.target.files?.[0];
-    if (bestand) bewaar(bestand);
-  });
-  document.getElementById('sf-plak').addEventListener('click', async () => {
-    try {
-      for (const item of await navigator.clipboard.read()) {
-        const type = item.types.find((t) => t.startsWith('image/'));
-        if (type) return bewaar(await item.getType(type));
-      }
-      melding('Er staat geen foto op het klembord. Kopieer eerst een foto.');
-    } catch {
-      melding('Plakken lukte niet. Bewaar de foto en kies hem uit je foto\'s.');
-    }
-  });
-  document.getElementById('sf-weg')?.addEventListener('click', async () => {
-    await bewaarEigenSchrijverFoto(sleutel, null);
-    sluit();
-    melding('Eigen foto weggehaald');
-    klaar(null);
-  });
 }
 
 // Op de schrijverspagina: boeken van deze schrijver die nog niet in je kast staan.
@@ -3799,14 +3713,10 @@ async function toonSchrijvers() {
   if (!alle.length) return;
 
   let fotos = new Map();
-  const eigen = await haalEigenSchrijverFotos().catch(() => ({}));
-  if (nr !== schermNr) return;
-  const eigenAdres = new Map();
   const zetFotos = () => {
     for (const vak of document.querySelectorAll('#schrijver-lijst .sr-foto[data-sleutel]')) {
       const s = alle.find((x) => x.sleutel === vak.dataset.sleutel);
-      if (s && eigen[s.sleutel] instanceof Blob && !eigenAdres.has(s.sleutel)) eigenAdres.set(s.sleutel, blobAdres(eigen[s.sleutel]));
-      const foto = s && (eigenAdres.get(s.sleutel) || fotos.get(s.naam));
+      const foto = s && fotos.get(s.naam);
       if (!foto || vak.querySelector('img')) continue;
       // De letter blijft eronder staan: laadt de foto niet, dan haalt de app hem weg.
       vak.insertAdjacentHTML('beforeend', `<img src="${veilig(foto)}" alt="" loading="lazy" data-bij-fout="weg" />`);
@@ -4794,8 +4704,7 @@ async function toonBoek(id) {
     }
     const info = gegevens.info;
     if (!info) return;
-    const eigenFoto = (await haalEigenSchrijverFotos().catch(() => ({})))[kaal(naam).trim()];
-    const foto = eigenFoto instanceof Blob ? blobAdres(eigenFoto) : gegevens.foto || info.foto;
+    const foto = gegevens.foto || info.foto;
     const vak = document.getElementById('schrijver');
     vak.innerHTML = `
       <p class="label">Over de schrijver</p>

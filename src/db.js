@@ -324,17 +324,3 @@ export async function bewaarProfielFoto(foto) {
   if (foto) await db.instellingen.put({ sleutel: 'profielFoto', waarde: foto });
   else await db.instellingen.delete('profielFoto');
 }
-
-// Eigen foto's van schrijvers (zelf gekozen als er online geen foto is): per schrijver
-// (kale naam) één vierkant plaatje. Gaat mee in de backup.
-export async function haalEigenSchrijverFotos() {
-  const alle = (await db.instellingen.get('schrijverFotosEigen'))?.waarde;
-  return alle && typeof alle === 'object' ? alle : {};
-}
-
-export async function bewaarEigenSchrijverFoto(sleutel, foto) {
-  const alle = { ...(await haalEigenSchrijverFotos()) };
-  if (foto instanceof Blob) alle[sleutel] = foto;
-  else delete alle[sleutel];
-  await db.instellingen.put({ sleutel: 'schrijverFotosEigen', waarde: alle });
-}

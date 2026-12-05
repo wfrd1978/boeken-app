@@ -8,7 +8,7 @@ import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 7;
+const VERSIE = 8;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -55,9 +55,11 @@ async function haal(url, poging = 1) {
   throw new Error(`fout ${res.status}`);
 }
 
-export function wikiNaarInfo(d, taal) {
+// `mens`: Wikidata bevestigde al dat de pagina over een persoon gaat (bijvoorbeeld een sporter
+// die een boek schreef); dan hoeft de omschrijving geen schrijver te noemen.
+export function wikiNaarInfo(d, taal, { mens = false } = {}) {
   if (!d || d.type === 'disambiguation' || typeof d.extract !== 'string' || !d.extract.trim()) return null;
-  if (!SCHRIJVERWOORDEN.test(`${d.description ?? ''} ${d.extract}`)) return null;
+  if (!mens && !SCHRIJVERWOORDEN.test(`${d.description ?? ''} ${d.extract}`)) return null;
   const pagina = veiligeUrl(d.content_urls?.mobile?.page || d.content_urls?.desktop?.page);
   return {
     naam: String(d.title ?? ''),
@@ -101,7 +103,15 @@ async function wikipedia(naam) {
       mislukt = true;
       continue;
     }
-    const info = await aanvullen(wikiNaarInfo(pagina, taal), pagina);
+    let info = await aanvullen(wikiNaarInfo(pagina, taal), pagina);
+    // Geen schrijver genoemd (zoals 'Amerikaans tennisser'): wel goed als het een persoon is.
+    if (!info && pagina?.type === 'standard' && /^Q\d+$/.test(pagina.wikibase_item ?? '')) {
+      try {
+        if ((await mensen([pagina.wikibase_item])).has(pagina.wikibase_item)) info = await aanvullen(wikiNaarInfo(pagina, taal, { mens: true }), pagina);
+      } catch {
+        mislukt = true;
+      }
+    }
     if (info) return info;
   }
   // Niets gevonden: misschien een schuilnaam of een naam met meerdere betekenissen
@@ -141,6 +151,26 @@ export function kiesSchrijver(resultaten, naam) {
   const gezocht = kaal(naam).trim();
   return resultaten.find((r) => /^Q\d+$/.test(r?.id ?? '') && SCHRIJVERWOORDEN.test(r?.description ?? '')
     && [r?.match?.text, r?.label].some((t) => typeof t === 'string' && kaal(t).trim() === gezocht))?.id ?? null;
+}
+
+// Alle treffers met precies deze naam (ook als de omschrijving geen schrijver noemt).
+export function kiesOpNaam(resultaten, naam) {
+  if (!Array.isArray(resultaten) || !naam) return [];
+  const gezocht = kaal(naam).trim();
+  return resultaten
+    .filter((r) => /^Q\d+$/.test(r?.id ?? '') && [r?.match?.text, r?.label].some((t) => typeof t === 'string' && kaal(t).trim() === gezocht))
+    .map((r) => r.id);
+}
+
+// Welke van deze Wikidata-nummers zijn personen (en dus geen plaats, band of boek)?
+// Eén vraag voor allemaal. Gooit een fout als het ophalen mislukte.
+export async function mensen(ids) {
+  const geldig = [...new Set(ids)].filter((id) => /^Q\d+$/.test(id ?? ''));
+  if (!geldig.length) return new Set();
+  const vraag = `SELECT ?x WHERE { VALUES ?x { ${geldig.map((id) => `wd:${id}`).join(' ')} } ?x wdt:P31 wd:Q5 }`;
+  const d = await haal(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(vraag)}`);
+  if (!Array.isArray(d?.results?.bindings)) throw new Error('geen antwoord');
+  return new Set(d.results.bindings.map((r) => String(r?.x?.value ?? '').split('/').pop()));
 }
 
 async function viaWikidata(naam) {
@@ -207,6 +237,14 @@ export async function extraFoto(naam, { wikidata = true } = {}) {
         const foto = await wikidataFoto(id);
         if (foto) return foto;
         break;
+      }
+      // Geen schrijver gevonden: de eerste persoon met precies deze naam die een foto heeft.
+      for (const ander of kiesOpNaam(zoek?.search, naam).slice(0, 2)) {
+        const d = await haal(`https://www.wikidata.org/wiki/Special:EntityData/${ander}.json`);
+        const persoon = d?.entities?.[ander];
+        if (!persoon?.claims?.P31?.some((c) => c?.mainsnak?.datavalue?.value?.id === 'Q5')) continue;
+        const foto = commonsFotoUrl(persoon.claims.P18?.[0]?.mainsnak?.datavalue?.value);
+        if (foto) return foto;
       }
     }
   }
@@ -309,8 +347,8 @@ export async function schrijverGegevens(naam) {
 // Per vijftig namen één vraag aan Wikipedia (eerst Nederlands, dan Engels), zodat een grote
 // kast niet tegen de grens van het aantal vragen per minuut loopt. Alleen een foto als de
 // korte omschrijving zegt dat het om een schrijver gaat. Per naam een maand bewaard.
-const FOTOS = 'schrijverFotos3';
-const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2'];
+const FOTOS = 'schrijverFotos4';
+const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2', 'schrijverFotos3'];
 const TALEN = ['nl', 'en', 'de', 'sv', 'no', 'da', 'fr'];
 const PER_KEER = 50;
 
@@ -327,6 +365,26 @@ export function fotosUitAntwoord(d, namen) {
     if (!p || p.missing) continue;
     const foto = veiligeUrl(p.thumbnail?.source);
     if (foto.startsWith('https://') && SCHRIJVERWOORDEN.test(p.description ?? '')) uit.set(naam, foto);
+  }
+  return uit;
+}
+
+// Pagina's met een foto maar zonder 'schrijver' in de omschrijving (zoals een sporter):
+// naam → { foto, id }. Die gaan nog langs Wikidata: alleen een persoon telt.
+export function teControleren(d, namen) {
+  const q = d?.query ?? {};
+  const naar = new Map();
+  for (const x of [...(q.normalized ?? []), ...(q.redirects ?? [])]) if (typeof x?.from === 'string' && typeof x?.to === 'string') naar.set(x.from, x.to);
+  const paginas = new Map((Array.isArray(q.pages) ? q.pages : []).map((p) => [p?.title, p]));
+  const uit = new Map();
+  for (const naam of namen) {
+    let titel = naam;
+    for (let i = 0; i < 3 && naar.has(titel); i++) titel = naar.get(titel);
+    const p = paginas.get(titel);
+    if (!p || p.missing || SCHRIJVERWOORDEN.test(p.description ?? '')) continue;
+    const foto = veiligeUrl(p.thumbnail?.source);
+    const id = p.pageprops?.wikibase_item;
+    if (foto.startsWith('https://') && /^Q\d+$/.test(id ?? '') && !('disambiguation' in (p.pageprops ?? {}))) uit.set(naam, { foto, id });
   }
   return uit;
 }
@@ -358,9 +416,14 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
       try {
         const titels = groep.map(zoekNaam);
         const d = await haal(
-          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titels.join('|'))}`
+          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description|pageprops&ppprop=wikibase_item|disambiguation&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titels.join('|'))}`
         );
         const antwoord = fotosUitAntwoord(d, titels);
+        const twijfel = teControleren(d, titels);
+        if (twijfel.size) {
+          const echt = await mensen([...twijfel.values()].map((x) => x.id));
+          for (const [t, x] of twijfel) if (echt.has(x.id)) antwoord.set(t, x.foto);
+        }
         groep.forEach((n, i) => {
           const f = antwoord.get(titels[i]);
           if (!f) return;
