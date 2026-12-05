@@ -286,3 +286,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Instellingen: Bibliotheek inklapbaar, met Aan/Uit in de kop |
 | 2026-12-05 | Aantekeningen (boekpagina en overzicht): Deel en Wijzig als ronde icoonknopjes; verwijderen door naar links te vegen met 'Ongedaan maken' (zelfde vegen als de boekenlijst, `maakVeegbaar` werkt nu op `.veeg-deel` of `.boek`); prullenbakje alleen zonder touchscreen |
 | 2026-12-05 | Fout hersteld: in het aantekeningen-overzicht deden Bewaren en Annuleren niets na Wijzig (de knoppen van de opmaakbalk werden voor Bewaren en Annuleren aangezien) |
+| 2026-12-05 | Startscherm: in het logo slaat een bladzijde om (van rechts naar links, met schaduw halverwege), daarna is de gouden legger te zien. SVG-animatie in `index.html` (betrouwbaar op de iPhone), niet bij 'beweging beperken' |

@@ -1568,3 +1568,4 @@ div.erbij-cover .gc-titel { display: none; }
 .aant-kaarten .aant-veeg + .aant-veeg { margin-top: 0; border-top: 1px solid var(--lijn); }
 .aant-kaarten .veeg .aantekening { background: color-mix(in srgb, var(--goud) 6%, var(--bg)); }
 .aant-veeg .veeg-actie { height: min(72px, calc(100% - 16px)); }
+@media (prefers-reduced-motion: reduce) { .st-blad { display: none; } }
