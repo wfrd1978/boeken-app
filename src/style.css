@@ -610,7 +610,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .analyse-zin span { display: block; font-style: normal; color: var(--zacht); font-size: 0.85rem; margin-top: 4px; }
 .analyse-maanden { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .analyse-maanden a { display: inline-block; padding: 7px 14px; border: 1px solid var(--lijn); border-radius: 999px; color: var(--accent); text-decoration: none; text-transform: capitalize; }
-#analyse-claude.tweede-knop { margin: 16px 0 4px; }
+#analyse-claude.tweede-knop, #jaar-claude.tweede-knop { margin: 16px 0 4px; }
 
 /* Stijl 'strak': vette koppen, rubriekskopjes in hoofdletters, hoekigere covers. */
 .woordmerk h1 { font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.7rem; }

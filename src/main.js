@@ -3606,7 +3606,7 @@ async function toonProfiel() {
           <h1 id="profiel-naam-kop">${veilig(profiel.naam || 'Mijn profiel')}</h1>
           <p class="zacht">${(() => {
             const n = boeken.filter((b) => b.status === 'Gelezen').length;
-            return `${n === 1 ? '1 boek' : `${n} boeken`} gelezen · ${top.length} met vijf sterren`;
+            return `${n === 1 ? '1 boek' : `${n} boeken`} gelezen${top.length ? ` · ${top.length} met vijf sterren` : ''}`;
           })()}</p>
           <div class="foto-knoppen naam-nu">
             <label class="link-knop" for="p-foto">${foto ? 'Andere foto' : 'Foto toevoegen'}</label>

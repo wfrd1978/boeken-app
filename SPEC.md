@@ -314,3 +314,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Voorkeuren doorlopen in drie stappen (naam en foto, bibliotheek, leesdoel) via Instellingen; alleen het profiel verandert. Ter test. |
 | 2026-12-05 | Backupblok: één brede knop, status op een eigen regel, terugzetten als link. Ter test. |
 | 2026-12-05 | Backupblok inklapbaar zoals de andere blokken; open als een backup nodig is. Ter test. |
+| 2026-12-05 | Controle beide apps: kleine verschillen gelijkgetrokken (marge knoppen jaaranalyse en welkomstscherm, label 'Gekocht' zonder e-reader, '0 met vijf sterren' niet meer tonen). |

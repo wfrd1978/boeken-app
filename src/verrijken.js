@@ -2,12 +2,12 @@
 // Titel en auteur uit de lijst blijven altijd zoals ze zijn ingevuld.
 import { db } from './db.js';
 import { vertaalNaarNl, lijktEngels, VertaalPauze } from './vertalen.js';
-
-// Waar de vertaalteller staat (in de deelbare app: het eigen 'lokaal').
-const OPSLAG = () => globalThis.localStorage;
 import { zoekBijpassend, zoekCover, zoekWerk, zoekSynopsis, TijdelijkeFout, googleStand, haalPlaatje, googleId, zoekBoeken } from './zoeken.js';
 import { kbOpIsbn } from './kb.js';
 import { titelKern, eersteAuteur } from './dubbel.js';
+
+// Waar de vertaalteller staat (in de deelbare app: het eigen 'lokaal').
+const OPSLAG = () => globalThis.localStorage;
 
 const AANVULLEN = ['isbn', 'werk', 'coverUrl', 'uitgever', 'jaar', 'paginas', 'taal', 'synopsis'];
 // Rustig tempo: Google heeft naast een daglimiet ook een limiet per minuut.
