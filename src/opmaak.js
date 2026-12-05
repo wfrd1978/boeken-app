@@ -15,11 +15,15 @@ export function kaal(tekst) {
 // Tekst met tekentjes naar veilige HTML om te tonen. Eerst alles onschadelijk maken, dan alleen
 // onze eigen drie soorten opmaak terugzetten.
 export function opmaakHtml(tekst) {
-  return veilig(tekst)
+  return inlineOpmaak(veilig(tekst)).replace(/\n/g, '<br>');
+}
+
+// Alleen de drie soorten opmaak, op tekst die al veilig gemaakt is (ook voor het lezersprofiel).
+export function inlineOpmaak(veiligeTekst) {
+  return veiligeTekst
     .replace(/&lt;u&gt;(.+?)&lt;\/u&gt;/gs, '<u>$1</u>')
     .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>')
-    .replace(/(^|[^*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])/gs, '$1<i>$2</i>')
-    .replace(/\n/g, '<br>');
+    .replace(/(^|[^*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])/gs, '$1<i>$2</i>');
 }
 
 // Wat er in het bewerkvak staat terug naar tekst met tekentjes.

@@ -1,4 +1,4 @@
-// Actueel inrichten: welke blokken je op Actueel ziet, en in welke volgorde.
+// Actueel en het profiel inrichten: welke blokken je op Actueel ziet, en in welke volgorde.
 // Overgenomen uit de Kijkwijzer. Bewaard op de telefoon (en in de backup) als
 // JSON-tekst [{ id, aan }]. Niets ingericht: de vaste volgorde.
 // De tegels bovenaan (Wrapped, leesmaand, backup) staan er altijd en schuiven niet mee.
@@ -10,14 +10,21 @@ export const ACTUEEL_BLOKKEN = [
   { id: 'tips', naam: 'Tips voor jou', uitleg: 'Elke keer een andere greep' },
   { id: 'wil', naam: 'Wil ik lezen', uitleg: 'Wat er nog op je wacht' },
 ];
-const SLEUTEL = 'actueelBlokken';
+// Het profiel richt je op dezelfde manier in. De kop met je foto staat er altijd.
+export const PROFIEL_BLOKKEN = [
+  { id: 'tegels', naam: 'Lezersprofiel en aantekeningen', uitleg: 'De twee tegels onder je foto' },
+  { id: 'leesdoel', naam: 'Leesdoel', uitleg: 'Je doel voor dit jaar, met je leeslijst' },
+  { id: 'statistieken', naam: 'Statistieken', uitleg: 'Per maand, per categorie, sterren' },
+  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je jaren en maanden' },
+  { id: 'top', naam: 'Mijn vijfsterrenboeken', uitleg: 'Je beste boeken op een rij' },
+];
 
 // opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
-export function maakInrichten(opslag) {
+export function maakInrichten(opslag, BLOKKEN = ACTUEEL_BLOKKEN, SLEUTEL = 'actueelBlokken') {
   const lees = () => {
     try {
       const d = JSON.parse(opslag.getItem(SLEUTEL) || 'null');
-      return Array.isArray(d) ? d.filter((x) => ACTUEEL_BLOKKEN.some((b) => b.id === x?.id)) : null;
+      return Array.isArray(d) ? d.filter((x) => BLOKKEN.some((b) => b.id === x?.id)) : null;
     } catch {
       return null;
     }
@@ -25,8 +32,8 @@ export function maakInrichten(opslag) {
   // Alle blokken in jouw volgorde, met aan of uit. Nieuwe blokken komen achteraan, aan.
   const indeling = () => {
     const bewaard = lees();
-    const ids = [...(bewaard ?? []).map((x) => x.id), ...ACTUEEL_BLOKKEN.map((b) => b.id).filter((id) => !bewaard?.some((x) => x.id === id))];
-    return ids.map((id) => ({ ...ACTUEEL_BLOKKEN.find((b) => b.id === id), aan: bewaard?.find((x) => x.id === id)?.aan !== false }));
+    const ids = [...(bewaard ?? []).map((x) => x.id), ...BLOKKEN.map((b) => b.id).filter((id) => !bewaard?.some((x) => x.id === id))];
+    return ids.map((id) => ({ ...BLOKKEN.find((b) => b.id === id), aan: bewaard?.find((x) => x.id === id)?.aan !== false }));
   };
   const bewaar = (lijst) => {
     try {

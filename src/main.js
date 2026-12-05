@@ -1,7 +1,7 @@
 import { maakDeelkaart } from './deelkaart.js';
-import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, kaal as zonderOpmaak } from './opmaak.js';
+import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, inlineOpmaak, kaal as zonderOpmaak } from './opmaak.js';
 import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
-import { maakInrichten, inrichtenHtml, koppelInrichten } from './inrichten.js';
+import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
 import './style.css';
@@ -763,7 +763,7 @@ function toonDeelkaart(boek, recensie) {
          <div class="laag-kop"><h2>Delen</h2><button class="link-knop" id="laag-sluit">Sluiten</button></div>
          <div class="deelkaart-vak" id="deelkaart-vak"><p class="zacht">Kaart maken…</p></div>
          <button class="hoofdknop" id="deel-beeld" disabled>Deel als afbeelding</button>
-         <button class="tweede-knop" id="deel-tekst">Deel als tekst</button>
+         <button class="tweede-knop" id="deel-tekst">Deel als tekst, met afbeelding</button>
        </div>
      </div>`
   );
@@ -805,7 +805,7 @@ function toonDeelkaart(boek, recensie) {
   });
   document.getElementById('deel-tekst').addEventListener('click', async () => {
     try {
-      const uit = await deelBoek(deelTekst(boek, recensie));
+      const uit = await deelBoek(deelTekst(boek, recensie), bestand);
       if (uit === 'gekopieerd') melding('Tekst gekopieerd. Plak hem waar je wilt.');
       if (uit !== 'geannuleerd') sluit();
     } catch {
@@ -1329,6 +1329,8 @@ async function toonKoboCheck() {
 }
 
 const INRICHTEN = maakInrichten(localStorage);
+const PROFIEL_INRICHTEN = maakInrichten(localStorage, PROFIEL_BLOKKEN, 'profielBlokken');
+let profielInrichtenOpen = false;
 
 // Nieuw ontwerp: de titel bij Nu aan het lezen wordt kleiner tot het langste woord heel past,
 // in plaats van dat een woord als RADIOJAAR halverwege wordt afgebroken.
@@ -2706,29 +2708,45 @@ function maandTekst(maand, kort = false) {
 }
 
 // Een zacht leesdoel: alleen een richting, zonder streaks, meldingen of 'achter op schema'.
+// Met een rijtje covers van je leeslijst: wat er nog op je wacht.
 function leesdoelHtml(boeken, profiel, wijzigen = false) {
   const jaar = String(new Date().getFullYear());
   const doel = profiel.leesdoelen?.[jaar];
   const gelezen = jaarRapport(boeken, jaar).aantal;
+  const lijst = boeken.filter((b) => b.status === 'Wil ik lezen').sort((a, b) => b.toegevoegdOp.localeCompare(a.toegevoegdOp));
+  const stapel = lijst.length
+    ? `<div class="ld-leeslijst">
+         <div class="ld-stapel">${lijst
+           .slice(0, 6)
+           .map((b) => `<a class="ld-boek" href="#/boek/${b.id}" aria-label="${veilig(b.titel)}">${coverHtml(b, 'ld-cover')}</a>`)
+           .join('')}</div>
+         <button class="link-knop ld-alles" data-naar-tab="Wil ik lezen">Op je leeslijst: ${lijst.length === 1 ? '1 boek' : `${lijst.length} boeken`} ›</button>
+       </div>`
+    : '';
   if (!doel || wijzigen) {
     return `
       <section class="leesdoel" id="leesdoel">
         <h2 class="stat-kop">Leesdoel ${jaar}</h2>
-        <p class="zacht">Geen druk, alleen een richting.</p>
+        <p class="zacht">Geen druk, alleen een richting. Hoeveel boeken wil je dit jaar lezen?</p>
         <div class="leesdoel-invoer">
           <input type="number" id="leesdoel-aantal" inputmode="numeric" min="1" max="999" placeholder="Bijvoorbeeld 20" value="${doel ?? ''}" />
           <button class="keuze actief" id="leesdoel-bewaar">Bewaar</button>
         </div>
         ${doel ? '<button class="link-knop zacht" id="leesdoel-weg">Geen leesdoel</button>' : ''}
+        ${stapel}
       </section>`;
   }
   const deel = Math.min(100, Math.round((gelezen / doel) * 100));
+  const nog = doel - gelezen;
   return `
     <section class="leesdoel" id="leesdoel">
-      <h2 class="stat-kop">Leesdoel ${jaar}</h2>
-      <p class="leesdoel-stand"><strong>${gelezen}</strong> van ${doel} boeken${gelezen >= doel ? ' · gehaald' : ''}</p>
+      <div class="ld-kop">
+        <h2 class="stat-kop">Leesdoel ${jaar}</h2>
+        <button class="link-knop zacht" id="leesdoel-wijzig">Wijzig</button>
+      </div>
+      <p class="leesdoel-stand"><strong>${gelezen}</strong> van ${doel} boeken <span class="zacht">· ${nog > 0 ? `nog ${nog} te gaan` : 'gehaald'}</span></p>
       <span class="staaf leesdoel-staaf"><span style="width:${Math.max(2, deel)}%"></span></span>
-      <button class="link-knop zacht" id="leesdoel-wijzig">Wijzig</button>
+      ${stapel}
     </section>`;
 }
 
@@ -2821,13 +2839,15 @@ function aantekeningHtml(a, bewerkbaar) {
 function profielTegels(profiel, boeken) {
   const met = boeken.filter((b) => b.aantekeningen?.length);
   const aantal = met.reduce((n, b) => n + b.aantekeningen.length, 0);
-  const proef = (profiel.lezersprofiel || '').replace(/[#*_>-]/g, ' ').replace(/\s+/g, ' ').trim();
+  // De eerste woorden van Over mij; nog niets ingevuld, dan het begin van je lezersprofiel.
+  const bron = profiel.overMij || profiel.lezersprofiel || '';
+  const proef = zonderOpmaak(bron).replace(/[#*_>-]/g, ' ').replace(/\s+/g, ' ').trim();
   return `
     <div class="profiel-tegels">
       <a class="p-tegel p-tegel-lezer" href="#/lezer">
         <i aria-hidden="true">✦</i>
         <strong>Lezers&shy;profiel</strong>
-        <small>${proef ? veilig(proef.slice(0, 70)) + (proef.length > 70 ? '…' : '') : 'Wat voor lezer ben jij?'}</small>
+        <small>${proef ? veilig(proef.length > 70 ? `${proef.slice(0, 70).replace(/\s+\S*$/, '')}…` : proef) : 'Wat voor lezer ben jij?'}</small>
       </a>
       <a class="p-tegel p-tegel-aant" href="#/aantekeningen">
         <i aria-hidden="true">❝</i>
@@ -2912,7 +2932,7 @@ async function toonAantekeningen() {
 
 // Je lezersprofiel als nette pagina: foto, naam, over mij en het profiel zelf, met eenvoudige opmaak.
 function opmaakTekst(tekst) {
-  const regels = veilig(tekst).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n');
+  const regels = veilig(tekst).split('\n').map(inlineOpmaak);
   let html = '';
   let lijst = false;
   let alinea = [];
@@ -2942,12 +2962,14 @@ function opmaakTekst(tekst) {
   if (lijst) html += '</ul>';
   return html;
 }
-async function toonLezer() {
+async function toonLezer(bewerken = false) {
   const nr = schermNr;
   ruimCoversOp();
   const [profiel, boeken, foto] = await Promise.all([haalProfiel(), alleBoeken(), profielFotoAdres()]);
   if (nr !== schermNr) return;
   const gelezen = boeken.filter((b) => b.status === 'Gelezen').length;
+  const leeg = !profiel.lezersprofiel && !profiel.overMij;
+  if (leeg && !profiel.naam) bewerken = true;
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
@@ -2957,23 +2979,119 @@ async function toonLezer() {
         ${avatarHtml('profiel-groot', profiel, foto, '?')}
         <div>
           <p class="lezer-label">Lezersprofiel</p>
-          <h1>${veilig(profiel.naam || 'Mijn profiel')}</h1>
+          <h1 id="lezer-naam">${veilig(profiel.naam || 'Mijn profiel')}</h1>
           <p class="zacht">${gelezen === 1 ? '1 boek' : `${gelezen} boeken`} gelezen</p>
         </div>
       </div>
-      ${profiel.overMij ? `<h2 class="stat-kop">Over mij</h2><div class="lezer-tekst">${opmaakTekst(profiel.overMij)}</div>` : ''}
-      <h2 class="stat-kop">Mijn lezersprofiel</h2>
       ${
-        profiel.lezersprofiel
-          ? `<div class="lezer-tekst">${opmaakTekst(profiel.lezersprofiel)}</div>`
-          : '<p class="zacht">Nog geen lezersprofiel. Schrijf het zelf of laat Claude het maken op basis van wat je las.</p>'
+        bewerken
+          ? `<div class="lezer-bewerk">
+               <label class="veld">Naam<input id="p-naam" value="${veilig(profiel.naam)}" placeholder="Je voornaam" autocomplete="given-name" /></label>
+               <div class="veld"><span>Over mij</span>${opmaakVeldHtml('p-over', profiel.overMij, 'Bijvoorbeeld wat je doet, waar en wanneer je leest', 'over-veld')}</div>
+               <div class="veld"><span>Mijn lezersprofiel</span>${opmaakVeldHtml('p-profiel', profiel.lezersprofiel, "Wat lees je graag, en waarom? Welke schrijvers of thema's raken je?", 'profiel-veld')}</div>
+               <button class="link-knop" id="p-leesprofiel">✎ Maak mijn leesprofiel met Claude</button>
+               <p class="opgeslagen" id="p-opgeslagen">&nbsp;</p>
+               <button class="hoofdknop lezer-klaar" id="lezer-klaar">Klaar</button>
+             </div>`
+          : `${profiel.overMij ? `<h2 class="stat-kop">Over mij</h2><div class="lezer-tekst">${opmaakTekst(profiel.overMij)}</div>` : ''}
+             <h2 class="stat-kop">Mijn lezersprofiel</h2>
+             ${
+               profiel.lezersprofiel
+                 ? `<div class="lezer-tekst">${opmaakTekst(profiel.lezersprofiel)}</div>`
+                 : '<p class="zacht">Nog geen lezersprofiel. Schrijf het zelf of laat Claude het maken op basis van wat je las.</p>'
+             }
+             <button class="tweede-knop lezer-wijzig" id="lezer-wijzig">${leeg ? 'Lezersprofiel maken' : 'Wijzigen'}</button>`
       }
-      <button class="tweede-knop lezer-wijzig" id="lezer-wijzig">${profiel.lezersprofiel || profiel.overMij ? 'Wijzigen' : 'Lezersprofiel maken'}</button>
     </section>`;
-  document.getElementById('lezer-wijzig').addEventListener('click', () => {
-    toonProfiel.openOverJou = true;
-    location.hash = '#/profiel';
+  if (!bewerken) {
+    document.getElementById('lezer-wijzig').addEventListener('click', () => toonLezer(true));
+    return;
+  }
+
+  // Vanzelf bewaren, kort nadat je stopt met typen.
+  const naam = document.getElementById('p-naam');
+  const over = document.getElementById('p-over');
+  const tekst = document.getElementById('p-profiel');
+  const opgeslagen = document.getElementById('p-opgeslagen');
+  let timer;
+  const bewaar = async () => {
+    clearTimeout(timer);
+    const nieuw = { naam: naam.value.trim(), overMij: opmaakUitHtml(over).trim(), lezersprofiel: opmaakUitHtml(tekst).trim() };
+    if (Object.keys(nieuw).every((k) => nieuw[k] === (profiel[k] ?? ''))) return;
+    Object.assign(profiel, nieuw);
+    await bewaarProfiel(profiel);
+    document.getElementById('lezer-naam').textContent = profiel.naam || 'Mijn profiel';
+    opgeslagen.textContent = 'Opgeslagen';
+  };
+  for (const veld of [naam, over, tekst]) {
+    veld.addEventListener('input', () => {
+      opgeslagen.innerHTML = '&nbsp;';
+      clearTimeout(timer);
+      timer = setTimeout(bewaar, 800);
+    });
+    veld.addEventListener('blur', bewaar);
+  }
+  toonBoek.bewaarOpenstaand = bewaar;
+  document.getElementById('lezer-klaar').addEventListener('click', async () => {
+    await bewaar();
+    toonLezer();
+    window.scrollTo(0, 0);
   });
+
+  // Leesprofiel: Claude schrijft het op basis van alles wat je las; het komt in het vak hierboven.
+  document.getElementById('p-leesprofiel').addEventListener('click', async () => {
+    await bewaar();
+    toonClaudeHulp({
+      kop: 'Je leesprofiel',
+      uitleg: 'Claude schrijft een profiel op basis van alles wat je las: titels, schrijvers, categorieën, sterren en een paar zinnen uit je beste recensies. Plak het hier terug; het komt in Mijn lezersprofiel.',
+      opdracht: profielOpdracht(boeken),
+      plakKnop: 'Plak het profiel van Claude',
+      opPlak: async (nieuw) => {
+        const veld = document.getElementById('p-profiel');
+        if (!veld) return;
+        const huidig = opmaakUitHtml(veld).trim();
+        if (huidig && huidig !== nieuw && !confirm('Je huidige lezersprofiel vervangen door de tekst van Claude?')) return;
+        veld.innerHTML = opmaakHtml(nieuw);
+        await bewaar();
+        melding('Lezersprofiel bijgewerkt');
+      },
+    });
+  });
+}
+
+// Jaar- en maandoverzichten op het profiel: de jaren en de laatste drie maanden, de rest ingeklapt.
+function terugblikHtml(boeken) {
+  // Jaar- en maandoverzichten samen: de jaren en de laatste drie maanden, de rest ingeklapt.
+  const jaren = jarenMetLezen(boeken).slice(0, 6);
+  const maanden = maandenMetLezen(boeken).slice(0, 12);
+  if (!jaren.length && !maanden.length) return '';
+  const knop = (href, tekst) => `<li><a href="${href}">${veilig(tekst)}</a></li>`;
+  return `<h2 class="stat-kop">Terugblikken</h2>
+    <ul class="analyse-maanden">${jaren.map((j) => knop(`#/jaar/${j}`, `Jaar ${j}`)).join('')}${maanden
+      .slice(0, 3)
+      .map((m) => knop(`#/analyse/${m}`, maandNaam(m)))
+      .join('')}</ul>
+    ${
+      maanden.length > 3
+        ? `<details class="uitleg"><summary>Eerdere maanden</summary>
+             <ul class="analyse-maanden">${maanden.slice(3).map((m) => knop(`#/analyse/${m}`, maandNaam(m))).join('')}</ul>
+           </details>`
+        : ''
+    }`;
+}
+
+// Op het profiel: 'Alles ›' bij een rij en de leeslijst bij het leesdoel openen die tab op Boeken.
+function profielNaarTab(e) {
+  const knop = e.target.closest('[data-naar-tab]');
+  if (!knop || location.hash !== '#/profiel') return;
+  app.removeEventListener('click', profielNaarTab);
+  tab = knop.dataset.naarTab;
+  try {
+    localStorage.setItem('tab', tab);
+  } catch {
+    // Niet erg.
+  }
+  location.hash = '#/boeken';
 }
 
 async function toonProfiel() {
@@ -3023,104 +3141,51 @@ async function toonProfiel() {
         </div>
       </div>
 
-      ${profielTegels(profiel, boeken)}
-      ${statistiekenHtml(berekenStatistieken(boeken, profiel.statsVanaf), profiel.statsVanaf)}
-      ${leesdoelHtml(boeken, profiel)}
       ${(() => {
-        // Jaar- en maandoverzichten samen: de jaren en de laatste drie maanden, de rest ingeklapt.
-        const jaren = jarenMetLezen(boeken).slice(0, 6);
-        const maanden = maandenMetLezen(boeken).slice(0, 12);
-        if (!jaren.length && !maanden.length) return '';
-        const knop = (href, tekst) => `<li><a href="${href}">${veilig(tekst)}</a></li>`;
-        return `<h2 class="stat-kop">Terugblikken</h2>
-          <ul class="analyse-maanden">${jaren.map((j) => knop(`#/jaar/${j}`, `Jaar ${j}`)).join('')}${maanden
-            .slice(0, 3)
-            .map((m) => knop(`#/analyse/${m}`, maandNaam(m)))
-            .join('')}</ul>
-          ${
-            maanden.length > 3
-              ? `<details class="uitleg"><summary>Eerdere maanden</summary>
-                   <ul class="analyse-maanden">${maanden.slice(3).map((m) => knop(`#/analyse/${m}`, maandNaam(m))).join('')}</ul>
-                 </details>`
-              : ''
-          }`;
+        // De blokken van het profiel; de volgorde en wat aan staat kies je zelf (Profiel inrichten).
+        const blok = {
+          tegels: () => profielTegels(profiel, boeken),
+          leesdoel: () => leesdoelHtml(boeken, profiel),
+          statistieken: () => statistiekenHtml(berekenStatistieken(boeken, profiel.statsVanaf), profiel.statsVanaf),
+          terugblik: () => terugblikHtml(boeken),
+          top: () => `</section>${rijHtml('Mijn vijfsterrenboeken', top, 'Gelezen')}<section class="profiel profiel-vervolg">`,
+        };
+        return PROFIEL_INRICHTEN.indeling()
+          .filter((x) => x.aan)
+          .map((x) => blok[x.id]?.() ?? '')
+          .join('');
       })()}
-
-    </section>
-    ${rijHtml('Mijn vijfsterrenboeken', top, 'Gelezen')}
-    <section class="profiel over-jou-vak">
-      <details class="inklap over-jou" id="over-jou"${profiel.naam || profiel.overMij || profiel.lezersprofiel ? '' : ' open'}>
-      <summary><h2 class="stat-kop">Over jou</h2><span class="zacht">Naam, over mij, lezersprofiel</span></summary>
-
-      <label class="veld">Naam<input id="p-naam" value="${veilig(profiel.naam)}" placeholder="Je voornaam" autocomplete="given-name" /></label>
-      <label class="veld">Over mij<textarea id="p-over" rows="3" placeholder="Bijvoorbeeld wat je doet, waar en wanneer je leest">${veilig(profiel.overMij)}</textarea></label>
-      <label class="veld">Mijn lezersprofiel<textarea id="p-profiel" rows="12" placeholder="Wat lees je graag, en waarom? Welke schrijvers of thema's raken je?">${veilig(profiel.lezersprofiel)}</textarea></label>
-      <button class="link-knop" id="p-leesprofiel">✎ Maak mijn leesprofiel met Claude</button>
-      <p class="opgeslagen" id="p-opgeslagen">&nbsp;</p>
-      </details>
+      <div class="inrichten-onder">
+        <button class="link-knop stil-link" id="p-inrichten-knop" aria-expanded="${profielInrichtenOpen}">${profielInrichtenOpen ? 'Klaar met inrichten' : 'Profiel inrichten ›'}</button>
+        ${
+          profielInrichtenOpen
+            ? `<div class="inrichten-vak" id="p-inrichten">
+                 <p class="zacht klein">Zet blokken aan of uit. Houd ⠿ vast en sleep een blok naar zijn plek.</p>
+                 ${inrichtenHtml(PROFIEL_INRICHTEN.indeling(), veilig)}
+               </div>`
+            : ''
+        }
+      </div>
     </section>
   `;
-  document.querySelector('.rij-kop .link-knop')?.remove();
-
-  // Vanzelf bewaren, kort nadat je stopt met typen.
-  const velden = { naam: 'p-naam', overMij: 'p-over', lezersprofiel: 'p-profiel' };
-  // De tekstvakken groeien mee, zodat vegen over je tekst gewoon de pagina laat scrollen.
-  const groeiOver = laatMeegroeien(document.getElementById('p-over'));
-  const groeiProfiel = laatMeegroeien(document.getElementById('p-profiel'));
-  // Ingeklapt meten de vakken nul; bij openklappen opnieuw de goede hoogte.
-  if (toonProfiel.openOverJou) {
-    toonProfiel.openOverJou = false;
-    const vak = document.getElementById('over-jou');
-    vak.open = true;
-    requestAnimationFrame(() => vak.scrollIntoView({ block: 'start' }));
-  }
-  document.getElementById('over-jou').addEventListener('toggle', () => {
-    groeiOver();
-    groeiProfiel();
+  // 'Alles ›' en de leeslijst bij het leesdoel: naar die tab op de pagina Boeken.
+  app.removeEventListener('click', profielNaarTab);
+  app.addEventListener('click', profielNaarTab);
+  document.getElementById('p-inrichten-knop').addEventListener('click', () => {
+    profielInrichtenOpen = !profielInrichtenOpen;
+    const y = window.scrollY;
+    toonProfiel().then(() => window.scrollTo(0, y));
   });
-  const opgeslagen = document.getElementById('p-opgeslagen');
-  let timer;
-  const bewaar = async () => {
-    clearTimeout(timer);
-    const nieuw = Object.fromEntries(Object.entries(velden).map(([k, id]) => [k, document.getElementById(id).value.trim()]));
-    if (Object.keys(velden).every((k) => nieuw[k] === profiel[k])) return;
-    Object.assign(profiel, nieuw);
-    await bewaarProfiel(profiel);
-    document.getElementById('profiel-naam-kop').textContent = profiel.naam || 'Mijn profiel';
-    const letter = document.querySelector('div.profiel-groot');
-    if (letter) letter.textContent = profiel.naam ? profiel.naam.charAt(0).toUpperCase() : '?';
-    opgeslagen.textContent = 'Opgeslagen';
-  };
-  for (const id of Object.values(velden)) {
-    const veld = document.getElementById(id);
-    veld.addEventListener('input', () => {
-      opgeslagen.innerHTML = '&nbsp;';
-      clearTimeout(timer);
-      timer = setTimeout(bewaar, 800);
+  const pInricht = document.getElementById('p-inrichten');
+  if (pInricht) {
+    koppelInrichten(pInricht, PROFIEL_INRICHTEN, (focus) => {
+      const y = window.scrollY;
+      toonProfiel().then(() => {
+        window.scrollTo(0, y);
+        if (focus) document.querySelector(`#p-inrichten ${focus}`)?.focus();
+      });
     });
-    veld.addEventListener('blur', bewaar);
   }
-  toonBoek.bewaarOpenstaand = bewaar;
-
-  // Leesprofiel: Claude schrijft het op basis van alles wat je las; het komt in het vak hierboven.
-  document.getElementById('p-leesprofiel').addEventListener('click', async () => {
-    await bewaar();
-    toonClaudeHulp({
-      kop: 'Je leesprofiel',
-      uitleg: 'Claude schrijft een profiel op basis van alles wat je las: titels, schrijvers, categorieën, sterren en een paar zinnen uit je beste recensies. Plak het hier terug; het komt in Mijn lezersprofiel.',
-      opdracht: profielOpdracht(boeken),
-      plakKnop: 'Plak het profiel van Claude',
-      opPlak: async (tekst) => {
-        const veld = document.getElementById('p-profiel');
-        if (!veld) return;
-        if (veld.value.trim() && veld.value.trim() !== tekst && !confirm('Je huidige lezersprofiel vervangen door de tekst van Claude?')) return;
-        veld.value = tekst;
-        veld.dispatchEvent(new Event('input'));
-        await bewaar();
-        melding('Lezersprofiel bijgewerkt');
-      },
-    });
-  });
 
   document.getElementById('p-foto').addEventListener('change', async (e) => {
     const bestand = e.target.files?.[0];
@@ -3131,15 +3196,13 @@ async function toonProfiel() {
       melding('Deze foto kan ik niet lezen. Kies een andere.');
       return;
     }
-    await bewaar();
     melding('Profielfoto bewaard');
     toonProfiel();
   });
   document.querySelectorAll('[data-foto-weg]').forEach((knop) =>
     knop.addEventListener('click', async () => {
       await bewaarProfielFoto(null);
-      await bewaar();
-      toonProfiel();
+        toonProfiel();
     })
   );
   // Het potloodje bij de foto: toont of verbergt 'Andere foto' en 'Weghalen'.
@@ -3174,7 +3237,7 @@ async function toonProfiel() {
 
   // Andere startmaand: bewaren en de cijfers opnieuw tekenen.
   const koppelVanaf = () =>
-    document.getElementById('stat-vanaf').addEventListener('change', async (e) => {
+    document.getElementById('stat-vanaf')?.addEventListener('change', async (e) => {
       const vanaf = geldigeStartmaand(e.target.value);
       if (!vanaf || vanaf > huidigeMaand()) return;
       profiel.statsVanaf = vanaf;

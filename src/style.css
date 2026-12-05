@@ -1444,3 +1444,24 @@ button.aant-nieuw span { font-family: Georgia, serif; font-size: 1.4rem; line-he
 .opmaak-balk button.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
 .aantekening p { font-style: normal; white-space: normal; }
 .aant-formulier .opmaak-tekst { font-family: Georgia, 'Times New Roman', serif; }
+
+/* ===== Profiel: leesdoel met je leeslijst, bewerken op de lezerspagina ===== */
+.ld-kop { display: flex; justify-content: space-between; align-items: baseline; }
+.ld-kop .link-knop { padding: 0; }
+.leesdoel-stand .zacht { font-size: 0.95rem; }
+.ld-leeslijst { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lijn); }
+.proef .ld-leeslijst { border-top-color: color-mix(in srgb, var(--tekst) 10%, transparent); }
+.ld-stapel { display: flex; padding-left: 10px; overflow: hidden; }
+.ld-boek { flex: none; margin-left: -10px; transition: transform 0.15s; }
+.ld-boek:nth-child(odd) { transform: rotate(-2deg); }
+.ld-boek:nth-child(even) { transform: rotate(2deg) translateY(3px); }
+.ld-cover { display: block; width: 60px; height: 90px; object-fit: cover; border-radius: 2px; background: var(--cover-leeg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 12px -4px rgb(0 0 0 / 0.35); border: 2px solid var(--vlak); }
+div.ld-cover { display: grid; place-items: center; font-family: var(--schreef); font-size: 1.4rem; font-weight: 800; }
+div.ld-cover > :not(:first-child) { display: none; }
+.ld-alles { margin-top: 10px; padding: 0; font-weight: 700; }
+.profiel-vervolg:empty { display: none; }
+.lezer-bewerk { margin-top: 18px; }
+.lezer-bewerk .veld > .opmaak-veld { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--tekst); }
+.over-veld .opmaak-tekst { min-height: 90px; }
+.profiel-veld .opmaak-tekst { min-height: 240px; }
+.lezer-klaar { width: 100%; margin-top: 8px; }

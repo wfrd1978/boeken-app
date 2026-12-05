@@ -42,10 +42,12 @@ export function deelTekst(boek, recensieMetOpmaak = boek.recensie) {
 }
 
 // Geeft 'gedeeld', 'gekopieerd' of 'geannuleerd'.
-export async function deelBoek(tekst) {
+// Met een afbeelding erbij (de deelkaart) als het toestel tekst en foto samen kan delen.
+export async function deelBoek(tekst, bestand = null) {
   if (navigator.share) {
     try {
-      await navigator.share({ text: tekst });
+      const metFoto = bestand && navigator.canShare?.({ text: tekst, files: [bestand] });
+      await navigator.share(metFoto ? { text: tekst, files: [bestand] } : { text: tekst });
       return 'gedeeld';
     } catch (e) {
       if (e.name === 'AbortError') return 'geannuleerd';
