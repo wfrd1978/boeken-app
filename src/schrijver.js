@@ -7,6 +7,9 @@ import { veiligeUrl } from './veilig.js';
 import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
+// Niets gevonden (geen tekst of geen foto): na een week opnieuw zoeken, want Wikipedia,
+// Wikidata en Open Library worden steeds aangevuld.
+const OPNIEUW_ZOEKEN_DAGEN = 7;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
 const VERSIE = 10;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
@@ -359,13 +362,39 @@ export function filmsVoorBoek(boek, films, extraTitels = []) {
 }
 
 // Info over de schrijver en zijn verfilmingen, uit de opslag of opnieuw opgehaald.
+// Moet deze schrijver (opnieuw) opgezocht worden?
+export function verlopen(bewaard, nu = Date.now()) {
+  if (!bewaard || bewaard.v !== VERSIE) return true;
+  const compleet = bewaard.info && (bewaard.foto || bewaard.info.foto);
+  const houdbaar = bewaard.onvolledig ? OPNIEUW_NA : (compleet ? BEWAARDAGEN : OPNIEUW_ZOEKEN_DAGEN) * 86400000;
+  return !(nu - Date.parse(bewaard.op) < houdbaar);
+}
+
+// Op de achtergrond, bij het openen van de app: een paar schrijvers opzoeken die nog niet (of
+// te lang geleden) zijn opgezocht, eerst wie nog nooit is opgezocht. Eén tegelijk met een pauze,
+// zodat Wikipedia niet 'te druk' zegt. Stopt zonder internet of als de app naar de achtergrond gaat.
+export async function schrijversAanvullen(namen, { max = 12, pauze = 2500 } = {}) {
+  const alle = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+  const open = namen
+    .filter((n, i) => n && namen.indexOf(n) === i && verlopen(alle[kaal(n).trim()]))
+    .sort((a, b) => Number(Boolean(alle[kaal(a).trim()])) - Number(Boolean(alle[kaal(b).trim()])))
+    .slice(0, max);
+  let gedaan = 0;
+  for (const naam of open) {
+    if (!navigator.onLine || document.visibilityState === 'hidden') break;
+    await schrijverGegevens(naam).catch(() => null);
+    gedaan += 1;
+    await new Promise((k) => setTimeout(k, pauze));
+  }
+  return gedaan;
+}
+
 export async function schrijverGegevens(naam) {
   if (!naam) return null;
   const sleutel = kaal(naam).trim();
   const alle = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
   const bewaard = alle[sleutel];
-  const houdbaar = bewaard?.onvolledig ? OPNIEUW_NA : BEWAARDAGEN * 86400000;
-  if (bewaard?.v === VERSIE && Date.now() - Date.parse(bewaard.op) < houdbaar) return bewaard;
+  if (!verlopen(bewaard)) return bewaard;
   if (!navigator.onLine) return bewaard ?? null;
   const [info, films] = await Promise.all([wikipedia(zoekNaam(naam)).catch(() => undefined), wikidata(zoekNaam(naam)).catch(() => null)]);
   const fotoMislukt = Boolean(info?.fotoMislukt);

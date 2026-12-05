@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
+import { commonsFotoUrl, fotosUitAntwoord, teControleren, kiesOpNaam, bioUit, verlopen, zoekNaam, kiesSchrijver, filmsVoorBoek, leesFilms, wikiNaarInfo, zinnenUitExtract } from '../src/schrijver.js';
 
 describe('Over de schrijver', () => {
   it('neemt alleen een pagina over een schrijver', () => {
@@ -111,5 +111,21 @@ describe('bio van Open Library', () => {
     expect(bioUit({ bio: { type: '/type/text', value: 'Jan is a [Dutch](https://x.nl) writer. ([Source][1])\n\n[1]: https://nl.wikipedia.org/' } })).toBe('Jan is a Dutch writer.');
     expect(bioUit({ bio: 'Gewoon tekst.' })).toBe('Gewoon tekst.');
     expect(bioUit({})).toBe('');
+  });
+});
+
+describe('opnieuw zoeken', () => {
+  const dag = 86400000;
+  const nu = Date.parse('2026-12-05T12:00:00Z');
+  const op = (dagen) => new Date(nu - dagen * dag).toISOString();
+  it('compleet: een maand goed, zonder foto of tekst: een week', () => {
+    const v = 10;
+    expect(verlopen(undefined, nu)).toBe(true);
+    expect(verlopen({ v, op: op(20), info: { tekst: 'x' }, foto: 'f' }, nu)).toBe(false);
+    expect(verlopen({ v, op: op(31), info: { tekst: 'x' }, foto: 'f' }, nu)).toBe(true);
+    expect(verlopen({ v, op: op(5), info: null, foto: '' }, nu)).toBe(false);
+    expect(verlopen({ v, op: op(8), info: null, foto: '' }, nu)).toBe(true);
+    expect(verlopen({ v, op: op(8), info: { tekst: 'x' }, foto: '' }, nu)).toBe(true);
+    expect(verlopen({ v: 1, op: op(1), info: { tekst: 'x' }, foto: 'f' }, nu)).toBe(true);
   });
 });

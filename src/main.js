@@ -59,7 +59,7 @@ import { deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht } from './de
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken } from './schrijver.js';
+import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -5292,6 +5292,23 @@ function startschermWeg() {
       .finished.then(klaar, klaar);
   }, Math.max(0, 2000 - performance.now()));
 }
+
+// Schrijversinformatie (tekst en foto) op de achtergrond aanvullen: kort na het openen een
+// groepje, en opnieuw als je de app na een paar uur weer voor je haalt. Wie nog niets heeft,
+// komt elke week opnieuw aan de beurt.
+let schrijversLaatst = 0;
+function schrijversBijwerken() {
+  if (Date.now() - schrijversLaatst < 3 * 3600000 || !navigator.onLine) return;
+  schrijversLaatst = Date.now();
+  setTimeout(async () => {
+    const namen = sorteerSchrijvers(schrijversUit(await alleBoeken()), 'boeken').map((x) => x.naam);
+    await schrijversAanvullen(namen).catch(() => 0);
+  }, 8000);
+}
+schrijversBijwerken();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') schrijversBijwerken();
+});
 
 wrappedOpenen()
   .catch(() => false)
