@@ -1477,3 +1477,4 @@ html:has(:is(textarea, [contenteditable="true"], input:not([type="checkbox"], [t
 .opmaak-zweef button.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
 @media (pointer: coarse) { .opmaak-balk { display: none; } }
 @media (pointer: coarse) { html:has(.opmaak-tekst:focus) #app { padding-bottom: 90px; } }
+html.typt .balk { display: none !important; }

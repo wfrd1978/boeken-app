@@ -121,6 +121,16 @@ export function startOpmaak() {
   document.body.append(zweef);
   window.visualViewport?.addEventListener('resize', plaatsZweef);
   window.visualViewport?.addEventListener('scroll', plaatsZweef);
+  // Typen: een klasse op de pagina, zodat de balk onderin verdwijnt (ook als de browser :has niet kent).
+  const typVeld = (el) => el?.matches?.('textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="button"], [type="submit"])');
+  document.addEventListener('focusin', (e) => {
+    if (typVeld(e.target)) document.documentElement.classList.add('typt');
+  });
+  document.addEventListener('focusout', () =>
+    setTimeout(() => {
+      if (!typVeld(document.activeElement)) document.documentElement.classList.remove('typt');
+    }, 50)
+  );
   document.addEventListener('focusin', (e) => {
     const vak = e.target.closest?.('.opmaak-tekst');
     if (!vak) return;
