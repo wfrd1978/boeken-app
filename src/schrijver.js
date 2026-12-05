@@ -8,7 +8,7 @@ import { zoekVanSchrijver, boekenVanSchrijver } from './zoeken.js';
 
 const BEWAARDAGEN = 30;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
-const VERSIE = 8;
+const VERSIE = 9;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -125,6 +125,14 @@ async function wikipedia(naam) {
   return mislukt ? undefined : null;
 }
 
+async function artikelFoto(titel, taal) {
+  const d = await haal(
+    `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=400&pilicense=any&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titel)}`
+  );
+  const foto = veiligeUrl(d?.query?.pages?.[0]?.thumbnail?.source);
+  return foto.startsWith('https://') ? foto : '';
+}
+
 // Een te korte tekst aanvullen en, zonder foto bij het artikel, de vrije foto van Wikidata nemen.
 async function aanvullen(info, pagina, foto = '') {
   if (!info) return null;
@@ -133,6 +141,15 @@ async function aanvullen(info, pagina, foto = '') {
     if (langer.length > info.tekst.length) info.tekst = langer;
   }
   if (!info.foto && foto) info.foto = foto;
+  // De samenvatting geeft alleen vrije foto's; bij sommige schrijvers (vaak overleden) heeft
+  // Wikipedia alleen een niet-vrije foto. Die ook nemen: dit is een persoonlijke app.
+  if (!info.foto) {
+    try {
+      info.foto = await artikelFoto(info.naam, info.taal);
+    } catch {
+      // Niet gelukt: dan de andere bronnen hieronder.
+    }
+  }
   if (!info.foto && /^Q\d+$/.test(pagina?.wikibase_item ?? '')) {
     try {
       info.foto = await wikidataFoto(pagina.wikibase_item);
@@ -347,8 +364,8 @@ export async function schrijverGegevens(naam) {
 // Per vijftig namen één vraag aan Wikipedia (eerst Nederlands, dan Engels), zodat een grote
 // kast niet tegen de grens van het aantal vragen per minuut loopt. Alleen een foto als de
 // korte omschrijving zegt dat het om een schrijver gaat. Per naam een maand bewaard.
-const FOTOS = 'schrijverFotos4';
-const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2', 'schrijverFotos3'];
+const FOTOS = 'schrijverFotos5';
+const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2', 'schrijverFotos3', 'schrijverFotos4'];
 const TALEN = ['nl', 'en', 'de', 'sv', 'no', 'da', 'fr'];
 const PER_KEER = 50;
 
@@ -416,7 +433,7 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
       try {
         const titels = groep.map(zoekNaam);
         const d = await haal(
-          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description|pageprops&ppprop=wikibase_item|disambiguation&piprop=thumbnail&pithumbsize=200&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titels.join('|'))}`
+          `https://${taal}.wikipedia.org/w/api.php?action=query&prop=pageimages|description|pageprops&ppprop=wikibase_item|disambiguation&piprop=thumbnail&pithumbsize=200&pilicense=any&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(titels.join('|'))}`
         );
         const antwoord = fotosUitAntwoord(d, titels);
         const twijfel = teControleren(d, titels);
