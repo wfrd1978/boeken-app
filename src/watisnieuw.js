@@ -96,6 +96,22 @@ export const SCHERMEN = [
     beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">✦</span>', 'Lezersprofiel · Leesdoel · Inrichten'),
     kleur: ['#2a6b52', '#0b2219'],
   },
+  {
+    label: 'Je boeken',
+    titel: 'Meer rond elk boek',
+    tekst: 'Tik op de naam van een schrijver voor een eigen pagina met <b>foto</b> en al zijn boeken in je kast. Onder een boek uit een reeks staat het <b>volgende deel</b>, herlezen boeken krijgen <b>2× gelezen</b>, en op Actueel zie je soms wat je <b>vandaag, jaren geleden</b> uitlas.',
+    waar: 'Op de boekpagina en op Actueel',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">↺</span>', 'Een jaar geleden las je…'),
+    kleur: ['#3c4f7d', '#141c31'],
+  },
+  {
+    label: 'Delen',
+    titel: 'Deel een mooie passage',
+    tekst: 'Een aantekening of je leesmaand deel je nu als <b>afbeelding</b>. Lid van de bibliotheek? Zet het aan in Instellingen, dan kun je elk boek met één tik <b>lenen</b> bij de online bibliotheek.',
+    waar: 'Bij een aantekening en in je maandanalyse',
+    beeld: symbool('<span style="font: 900 72px/1 Georgia, serif; color: #f3cf6e">❝</span>', 'Deel als afbeelding'),
+    kleur: ['#1d5a43', '#0b2219'],
+  },
 ];
 
 // Een eenvoudige schets: een tekening of teken in het midden, met een regel eronder.
