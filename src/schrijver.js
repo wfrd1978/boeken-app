@@ -368,6 +368,7 @@ const FOTOS = 'schrijverFotos5';
 const OUDE_FOTOS = ['schrijverFotos', 'schrijverFotos2', 'schrijverFotos3', 'schrijverFotos4'];
 const TALEN = ['nl', 'en', 'de', 'sv', 'no', 'da', 'fr'];
 const PER_KEER = 50;
+const PER_START = 25;
 
 export function fotosUitAntwoord(d, namen) {
   const q = d?.query ?? {};
@@ -453,13 +454,20 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
       tussendoor(new Map(uit));
     }
   }
-  // Nog steeds niets: per schrijver Wikidata en Open Library, twee tegelijk.
+  // Nog steeds niets: per schrijver Wikidata en Open Library, één tegelijk en hooguit
+  // PER_START namen per keer, zodat we niet tegen de grens van Wikipedia lopen. Zegt een bron
+  // toch 'te druk', dan stoppen we; de rest komt de volgende keer aan de beurt.
   const rest = zoek.filter((n) => !gevonden.has(n));
-  const misluktPer = new Set();
+  const misluktPer = new Set(rest.slice(PER_START));
   let volgende = 0;
+  let teDruk = false;
   const werker = async () => {
-    while (volgende < rest.length) {
+    while (volgende < Math.min(rest.length, PER_START)) {
       const n = rest[volgende++];
+      if (teDruk) {
+        misluktPer.add(n);
+        continue;
+      }
       try {
         const f = await extraFoto(zoekNaam(n));
         if (f) {
@@ -467,12 +475,13 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
           uit.set(n, f);
           tussendoor(new Map(uit));
         }
-      } catch {
+      } catch (e) {
         misluktPer.add(n);
+        if (/429|503/.test(e?.message ?? '')) teDruk = true;
       }
     }
   };
-  await Promise.all([werker(), werker()]);
+  await werker();
 
   // Bewaren: gevonden foto's altijd, 'geen foto' alleen als niets mislukte (anders later opnieuw).
   const nu = (await db.instellingen.get(FOTOS))?.waarde ?? {};

@@ -1,10 +1,15 @@
 // Service worker: zorgt dat de app snel opent, ook met slecht of geen internet.
-const CACHE = 'boeken-v6';
+const CACHE = 'boeken-v7';
 // Covers van Google Books en Open Library apart bewaren, zodat ze na een herstart meteen
 // van de telefoon komen in plaats van opnieuw van internet.
 const COVERS = 'covers-v1';
 const COVER_ADRESSEN = ['books.google.com', 'books.googleusercontent.com', 'covers.openlibrary.org', 'static.unbidan.nl', 'cover.biblion.nl'];
 const MAX_COVERS = 600;
+// Foto's van schrijvers (Wikipedia en Wikimedia Commons) ook apart bewaren: Wikipedia telt
+// elke foto mee in het aantal vragen per minuut, dus één keer ophalen is genoeg.
+const FOTOS = 'fotos-v1';
+const FOTO_ADRESSEN = ['thumb.wikimedia.org', 'upload.wikimedia.org', 'commons.wikimedia.org'];
+const MAX_FOTOS = 1500;
 const WACHT_OP_NETWERK = 3000;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -14,7 +19,7 @@ self.addEventListener('activate', (event) => {
     caches
       // Alleen eigen opslag opruimen: de app Boeken (/boeken/) op hetzelfde adres heeft zijn eigen deel-…
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => /^(boeken|covers)-v\d+$/.test(k) && k !== CACHE && k !== COVERS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^(boeken|covers|fotos)-v\d+$/.test(k) && k !== CACHE && k !== COVERS && k !== FOTOS).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -113,14 +118,14 @@ async function paginaVanInternet(request, event) {
 }
 
 // Is er genoeg ruimte? De boeken zelf gaan altijd voor: bij twijfel geen cover bewaren.
-async function ruimteVoorCovers(cache) {
+async function ruimteVoorCovers(cache, max = MAX_COVERS) {
   try {
     const { usage, quota } = await navigator.storage.estimate();
     if (usage > quota * 0.5) return false;
   } catch {
     // Geen schatting mogelijk: dan alleen de grens op het aantal covers.
   }
-  return (await cache.keys()).length < MAX_COVERS;
+  return (await cache.keys()).length < max;
 }
 
 async function coverEerst(request) {
@@ -135,10 +140,29 @@ async function coverEerst(request) {
   return antwoord;
 }
 
+// Schrijversfoto: eerst van de telefoon. Anders van internet, liefst 'open' (dan zien we of het
+// goed ging; Wikipedia staat dat toe), en alleen een goede foto bewaren, nooit 'te druk'.
+async function fotoEerst(request) {
+  const cache = await caches.open(FOTOS);
+  const bewaard = await cache.match(request.url);
+  if (bewaard) return bewaard;
+  let antwoord;
+  try {
+    antwoord = await fetch(request.url, { mode: 'cors', credentials: 'omit' });
+  } catch {
+    // Doorverwijzingen van Commons zijn niet 'open': dan gewoon zoals de pagina het vroeg.
+    antwoord = await fetch(request);
+  }
+  if ((antwoord.ok || antwoord.type === 'opaque') && (await ruimteVoorCovers(cache, MAX_FOTOS))) {
+    cache.put(request.url, antwoord.clone()).catch(() => {});
+  }
+  return antwoord;
+}
+
 // Laadt een bewaarde cover toch niet, dan vraagt de app hem weg te gooien.
 self.addEventListener('message', (event) => {
   if (typeof event.data?.coverWeg === 'string') {
-    event.waitUntil(caches.open(COVERS).then((cache) => cache.delete(event.data.coverWeg)));
+    event.waitUntil(Promise.all([COVERS, FOTOS].map((n) => caches.open(n).then((cache) => cache.delete(event.data.coverWeg)))));
   }
 });
 
@@ -148,6 +172,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (request.destination === 'image' && COVER_ADRESSEN.includes(url.hostname)) {
     event.respondWith(coverEerst(request));
+    return;
+  }
+  if (request.destination === 'image' && FOTO_ADRESSEN.includes(url.hostname)) {
+    event.respondWith(fotoEerst(request));
     return;
   }
   if (url.origin !== self.location.origin) return;
