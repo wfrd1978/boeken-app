@@ -697,7 +697,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .doel-kiezer input { width: 110px; text-align: center; font-family: var(--schreef); font-weight: 900; font-size: 2.8rem; color: var(--accent); border: 0; background: transparent; -moz-appearance: textfield; }
 .doel-kiezer input::-webkit-outer-spin-button, .doel-kiezer input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .doel-eenheid { text-align: center; margin: -4px 0 12px; color: var(--zacht); }
-.doel-blad .ld-cijfers { justify-content: center; }
+.doel-blad .ld-cijfers, .doel-midden { justify-content: center; }
+.doel-kiezer.uit { opacity: 0.35; }
+.v-geen { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 16px 0 0; color: var(--zacht); font-size: 0.95rem; }
+/* --- Voorkeuren doorlopen (zelfde opmaak als het welkomstscherm van de deelbare app) --- */
+.welkom { max-width: 32rem; margin: 0 auto; padding: 32px 0 48px; }
+.welkom h1 { margin: 6px 0 10px; }
+.welkom p { line-height: 1.5; }
+.welkom .keuzes { margin-top: 14px; }
+.welkom .hoofdknop { margin-top: 28px; }
+.welkom-stap { color: var(--zacht); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+.welkom-foto { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.welkom-foto p { margin: 0; }
+.welkom-foto .link-knop { padding: 0; }
+.welkom-backup { display: block; margin-top: 8px; font-size: 0.9rem; text-decoration: none; }
+.proef .welkom h1 { font-family: var(--schreef); font-weight: 900; font-stretch: 72%; text-transform: uppercase; font-size: 2.4rem; line-height: 1; letter-spacing: -0.005em; }
 .doel-zin { margin: 12px 0 0; text-align: center; font-size: 0.95rem; line-height: 1.45; }
 .doel-blad .hoofdknop { margin-top: 18px; }
 

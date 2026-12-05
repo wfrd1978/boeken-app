@@ -311,3 +311,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Leesdoel: twee omrekeningen (per maand en bladzijden per dag), per week weggelaten. Ter test. |
 | 2026-12-05 | Ontbrekende schrijvers: KB vult de schrijver aan bij zoeken op ISBN en bij nieuwe boeken; knop in Instellingen voor bestaande boeken (alleen lege velden). Backup terugzetten voegt het profiel samen en bewaart `bieb`. Ter test. |
 | 2026-12-05 | Geen knop Schrijvers in de balk; de knop Boeken opent de laatst gebruikte weergave (Boeken of Schrijvers). Ter test. |
+| 2026-12-05 | Voorkeuren doorlopen in drie stappen (naam en foto, bibliotheek, leesdoel) via Instellingen; alleen het profiel verandert. Ter test. |

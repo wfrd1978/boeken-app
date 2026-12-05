@@ -1918,6 +1918,11 @@ async function toonInstellingen() {
       <span><strong>Wat is nieuw</strong><small>Alle vernieuwingen in de app, maand voor maand</small></span>
       <b aria-hidden="true">›</b>
     </a>
+    <a class="wn-ingang" href="#/voorkeuren">
+      <i aria-hidden="true">☺</i>
+      <span><strong>Voorkeuren doorlopen</strong><small>Naam en foto, bibliotheek en je leesdoel, in drie stappen</small></span>
+      <b aria-hidden="true">›</b>
+    </a>
 
     <section class="blok" id="backup-blok">
       <div class="blok-kop"><h2>Backup</h2><span class="zacht" id="backup-status">${backupTekst()}</span></div>
@@ -2892,6 +2897,122 @@ async function profielFotoAdres() {
 function avatarHtml(klasse, profiel, foto, reserve) {
   if (foto) return `<img class="${klasse} met-foto" src="${veilig(foto)}" alt="" />`;
   return `<div class="${klasse}">${profiel.naam ? veilig(profiel.naam.charAt(0).toUpperCase()) : reserve}</div>`;
+}
+
+// Voorkeuren doorlopen (via Instellingen): drie korte stappen met wat in deze app echt iets doet.
+// Elke stap wordt meteen bewaard; alleen het profiel verandert, je boeken niet.
+const VOORKEUR_STAPPEN = 3;
+async function toonVoorkeuren(stap = 1) {
+  const nr = schermNr;
+  const [profiel, foto, boeken] = await Promise.all([haalProfiel(), profielFotoAdres(), alleBoeken()]);
+  if (nr !== schermNr) return;
+  const jaar = String(new Date().getFullYear());
+  const doel = profiel.leesdoelen?.[jaar];
+  const vorig = jaarRapport(boeken, String(Number(jaar) - 1)).aantal;
+  const inhoud = {
+    1: `
+      <h1>Hoe heet je?</h1>
+      <p>Je naam en foto staan op je profiel en op je lezerskaart.</p>
+      <label class="veld">Naam<input id="v-naam" value="${veilig(profiel.naam ?? '')}" placeholder="Je voornaam" autocomplete="given-name" /></label>
+      <div class="welkom-foto">
+        <label class="profiel-foto-kiezen" aria-label="Kies een foto">
+          <span>${avatarHtml('profiel-groot', profiel, foto, '?')}</span>
+          <input type="file" accept="image/*" id="v-foto" hidden />
+        </label>
+        <div>
+          <label class="link-knop" for="v-foto">${foto ? 'Andere foto' : 'Foto toevoegen'}</label>
+          <p class="zacht">Niet verplicht.</p>
+        </div>
+      </div>`,
+    2: `
+      <h1>Ben je lid van de bibliotheek?</h1>
+      <p>Dan staat bij elk boek een knop om het te lenen bij de online bibliotheek.</p>
+      <div class="keuzes" id="v-bieb">
+        <button class="keuze${profiel.bieb === true ? ' actief' : ''}" data-ja="1">Ja</button>
+        <button class="keuze${profiel.bieb !== true ? ' actief' : ''}" data-ja="0">Nee</button>
+      </div>`,
+    3: `
+      <h1>Je leesdoel voor ${jaar}</h1>
+      <p>${vorig ? `Vorig jaar las je ${vorig === 1 ? '1 boek' : `${vorig} boeken`}. ` : ''}Geen druk, alleen een richting.</p>
+      <div class="doel-kiezer">
+        <button class="keuze" data-stap="-1" aria-label="Eén minder">−</button>
+        <input type="number" id="v-doel" inputmode="numeric" min="1" max="999" value="${doel ?? (vorig || 12)}" aria-label="Aantal boeken" />
+        <button class="keuze" data-stap="1" aria-label="Eén meer">+</button>
+      </div>
+      <p class="doel-eenheid">boeken</p>
+      <p class="ld-cijfers doel-midden" id="v-cijfers"></p>
+      <p class="doel-zin" id="v-zin"></p>
+      <label class="v-geen"><input type="checkbox" id="v-geen-doel"${profiel.leesdoelen && !doel ? ' checked' : ''} /> Liever geen leesdoel</label>`,
+  }[stap];
+  app.innerHTML = `
+    <section class="welkom">
+      <p class="welkom-stap">Stap ${stap} van ${VOORKEUR_STAPPEN}</p>
+      ${inhoud}
+      <button class="hoofdknop" id="v-verder">${stap === VOORKEUR_STAPPEN ? 'Klaar' : 'Volgende'}</button>
+      ${stap > 1 ? '<button class="link-knop" id="v-terug">‹ Terug</button>' : '<a class="link-knop zacht welkom-backup" href="#/instellingen">Terug naar Instellingen</a>'}
+    </section>`;
+
+  const bewaar = async () => {
+    const p = await haalProfiel();
+    if (stap === 1) p.naam = document.getElementById('v-naam').value.trim();
+    if (stap === 2) p.bieb = document.querySelector('#v-bieb .keuze.actief')?.dataset.ja === '1';
+    if (stap === 3) {
+      const n = Number(document.getElementById('v-doel').value);
+      p.leesdoelen = { ...(p.leesdoelen ?? {}) };
+      if (document.getElementById('v-geen-doel').checked) delete p.leesdoelen[jaar];
+      else if (Number.isInteger(n) && n >= 1 && n <= 999) p.leesdoelen[jaar] = n;
+    }
+    await bewaarProfiel(p);
+  };
+
+  document.getElementById('v-bieb')?.addEventListener('click', (e) => {
+    const knop = e.target.closest('.keuze');
+    if (knop) document.querySelectorAll('#v-bieb .keuze').forEach((k) => k.classList.toggle('actief', k === knop));
+  });
+  const veld = document.getElementById('v-doel');
+  if (veld) {
+    const geen = document.getElementById('v-geen-doel');
+    const teken = () => {
+      const n = Number(veld.value);
+      const geldig = !geen.checked && Number.isInteger(n) && n >= 1 && n <= 999;
+      document.getElementById('v-cijfers').innerHTML = geldig ? doelCijfersHtml(n, boeken) : '';
+      document.getElementById('v-zin').textContent = geldig ? doelAanmoediging(n, doelInCijfers(n, gemiddeldeBladzijden(boeken)), vorig) : '';
+      document.querySelector('.doel-kiezer').classList.toggle('uit', geen.checked);
+    };
+    teken();
+    veld.addEventListener('input', teken);
+    geen.addEventListener('change', teken);
+    app.querySelectorAll('[data-stap]').forEach((k) =>
+      k.addEventListener('click', () => {
+        veld.value = Math.min(999, Math.max(1, (Number(veld.value) || 0) + Number(k.dataset.stap)));
+        geen.checked = false;
+        teken();
+      })
+    );
+  }
+  document.getElementById('v-foto')?.addEventListener('change', async (e) => {
+    const bestand = e.target.files?.[0];
+    if (!bestand) return;
+    try {
+      await bewaar();
+      await bewaarProfielFoto(await vierkanteFoto(bestand));
+    } catch {
+      melding('Deze foto kan ik niet lezen. Kies een andere.');
+      return;
+    }
+    toonVoorkeuren(1);
+  });
+  document.getElementById('v-terug')?.addEventListener('click', async () => {
+    await bewaar();
+    toonVoorkeuren(stap - 1);
+  });
+  document.getElementById('v-verder').addEventListener('click', async () => {
+    await bewaar();
+    if (stap < VOORKEUR_STAPPEN) return toonVoorkeuren(stap + 1);
+    melding('Je voorkeuren zijn bewaard');
+    location.hash = '#/instellingen';
+  });
+  window.scrollTo(0, 0);
 }
 
 // Een rij staafjes: label, staaf naar verhouding, aantal. De grootste staaf is vol.
@@ -5255,7 +5376,7 @@ async function route({ naarBoven = false } = {}) {
   });
   bovenaan.observe(app, { childList: true });
   const boekId = location.hash.match(/^#\/boek\/(\d+)$/);
-  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken' }[location.hash] || 'lijst';
+  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/voorkeuren': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken' }[location.hash] || 'lijst';
   document.querySelectorAll('.balk a').forEach((a) => a.classList.toggle('actief', a.dataset.plek === plek));
   if (location.hash === '#/toevoegen') toonToevoegen();
   else if (location.hash === '#/toevoegen/boek') gekozenBoek ? toonBevestigen(gekozenBoek) : toonToevoegen();
@@ -5266,6 +5387,7 @@ async function route({ naarBoven = false } = {}) {
   else if (location.hash === '#/nieuws') toonNieuwsPagina();
   else if (location.hash === '#/watisnieuw') toonWatIsNieuwPagina();
   else if (location.hash === '#/aantekeningen') toonAantekeningen();
+  else if (location.hash === '#/voorkeuren') toonVoorkeuren(1);
   else if (location.hash === '#/schrijvers') {
     const nr = schermNr;
     await toonSchrijvers();
