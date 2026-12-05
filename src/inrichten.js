@@ -21,8 +21,8 @@ export const PROFIEL_BLOKKEN = [
   { id: 'tegels', naam: 'Lezersprofiel en aantekeningen', uitleg: 'De twee tegels onder je foto' },
   { id: 'leesdoel', naam: 'Leesdoel', uitleg: 'Je doel voor dit jaar, met je leeslijst' },
   { id: 'statistieken', naam: 'Statistieken', uitleg: 'Per maand, per categorie, sterren' },
-  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je jaren en maanden' },
   { id: 'top', naam: 'Mijn vijfsterrenboeken', uitleg: 'Je beste boeken op een rij' },
+  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je jaren en maanden' },
 ];
 
 // opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
