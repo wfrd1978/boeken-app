@@ -17,7 +17,6 @@ export const ACHTERGRONDEN = [
 const LETTER = "'Archivo', -apple-system, system-ui, sans-serif";
 const SIER = "'Kaushan', 'Snell Roundhand', cursive";
 const SCHREEF = "'Cormorant', Georgia, serif";
-const GOUD = '#f3cf6b';
 
 // Steeds dezelfde 'willekeurige' getallen, zodat de sterren en halmen elke keer gelijk staan.
 function toeval(zaad = 7) {
@@ -235,7 +234,7 @@ function teken({ plek, vers, notitie, vertaling, achtergrond }) {
   const tekst = kaal(notitie).replace(/\s+/g, ' ').trim();
   ctx.font = `500 36px ${LETTER}`;
   const nr = tekst ? regels(ctx, tekst, W - 2 * rand - 72, vers ? 6 : 10) : [];
-  const vakH = nr.length ? 120 + nr.length * 50 : 0;
+  const vakH = nr.length ? 52 + nr.length * 50 : 0;
   const voetY = H - 70;
   const vakY = voetY - 50 - vakH;
 
@@ -299,13 +298,10 @@ function teken({ plek, vers, notitie, vertaling, achtergrond }) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = GOUD;
-    ctx.font = `800 24px ${LETTER}`;
-    spatie(ctx, 'MIJN AANTEKENING', rand + 36, vakY + 60, 5, 'left');
     ctx.fillStyle = '#fff';
     ctx.font = `500 36px ${LETTER}`;
     ctx.textAlign = 'left';
-    let y = vakY + 116;
+    let y = vakY + 64;
     for (const regel of nr) {
       ctx.fillText(regel, rand + 36, y);
       y += 50;
@@ -316,7 +312,7 @@ function teken({ plek, vers, notitie, vertaling, achtergrond }) {
   ctx.fillStyle = '#fff';
   ctx.globalAlpha = 0.7;
   ctx.font = `700 22px ${LETTER}`;
-  spatie(ctx, [vertaling, 'UITGELEZEN'].filter(Boolean).join(' · ').toUpperCase(), W / 2, voetY, 6);
+  if (vertaling) spatie(ctx, vertaling.toUpperCase(), W / 2, voetY, 6);
   ctx.globalAlpha = 1;
   return c;
 }

@@ -350,3 +350,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Speler: 15 seconden terug en vooruit als icoon, groter tikvlak. |
 | 2026-12-07 | Bijbelaantekening delen als afbeelding of tekst: vers in sierschrift, aantekening eronder, zes achtergronden (Sterrenhemel, Gras, Lucht, Zee, Druppels, Waterlelies). |
 | 2026-12-07 | BasisBijbel als epub te lezen: losse tekst aan het begin van een hoofdstuk, Zefanja, dichtregels als regels. Ook de NBV krijgt zo de verzen die ontbraken (opnieuw inladen). |
+| 2026-12-07 | Bijbeldeelkaart: label 'Mijn aantekening' en 'Uitgelezen' in de voet weggehaald. |
