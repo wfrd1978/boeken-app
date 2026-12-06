@@ -1776,30 +1776,56 @@ img.laadt {
 @media (prefers-reduced-motion: reduce) { img.laadt { animation: none; } }
 
 /* --- De Bijbel in twee jaar: kaartje bovenaan Actueel en leesvenster --- */
-.bijbel-kaart { position: relative; background: var(--bg); border: 1px solid var(--lijn); border-radius: 18px; padding: 16px 16px 12px; margin: 0 0 20px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05); }
-.bk-kop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.bk-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
-.bk-label svg { width: 18px; height: 18px; fill: none; stroke: var(--goud); stroke-width: 1.8; stroke-linejoin: round; }
-.bk-dag { font-size: 0.82rem; font-weight: 700; color: var(--tekst); text-align: right; white-space: nowrap; }
-.bk-dag small { font-weight: 400; color: var(--zacht); font-size: 0.78rem; }
-.bk-voortgang { height: 3px; border-radius: 2px; background: var(--lijn); margin: 10px 0 12px; overflow: hidden; }
-.bk-voortgang i { display: block; height: 100%; min-width: 3px; background: var(--goud); border-radius: 2px; }
+.bijbel-kaart { --bk-licht: #fff; --bk-zacht: rgb(255 255 255 / 0.72); --bk-vlak: rgb(255 255 255 / 0.13); --bk-goud: #f3cf6b;
+  position: relative; overflow: hidden; isolation: isolate; color: var(--bk-licht); border-radius: 22px; padding: 16px 16px 12px; margin: 0 0 22px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 14px 34px rgb(15 61 46 / 0.22); }
+.bijbel-kaart::before { content: ''; position: absolute; inset: 0; z-index: -2; }
+.bijbel-kaart::after { content: ''; position: absolute; z-index: -1; width: 260px; height: 260px; right: -90px; top: -110px; border-radius: 50%; filter: blur(8px); }
+/* Dageraad, dag, avondrood en nacht */
+.bijbel-kaart.ochtend::before { background: linear-gradient(165deg, #23395b 0%, #6a4a72 52%, #c97a55 100%); }
+.bijbel-kaart.ochtend::after { background: radial-gradient(circle, rgb(255 206 120 / 0.85), rgb(255 160 90 / 0.25) 45%, transparent 70%); }
+.bijbel-kaart.middag::before { background: linear-gradient(165deg, #0f3d2e 0%, #1d6650 55%, #3f8c6e 100%); }
+.bijbel-kaart.middag::after { background: radial-gradient(circle, rgb(243 207 107 / 0.55), rgb(243 207 107 / 0.12) 45%, transparent 70%); }
+.bijbel-kaart.avond::before { background: linear-gradient(165deg, #2a1d47 0%, #74364f 55%, #b85a3a 100%); }
+.bijbel-kaart.avond::after { background: radial-gradient(circle, rgb(255 170 100 / 0.6), rgb(230 110 80 / 0.2) 45%, transparent 70%); }
+.bijbel-kaart.nacht::before { background: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 18%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 85% 60%, rgb(255 255 255 / 0.8) 50%, transparent 51%), radial-gradient(1px 1px at 40% 75%, rgb(255 255 255 / 0.7) 50%, transparent 51%), radial-gradient(1px 1px at 55% 40%, rgb(255 255 255 / 0.6) 50%, transparent 51%), linear-gradient(165deg, #0a1628 0%, #142a4a 60%, #1e3d5e 100%); }
+.bijbel-kaart.nacht::after { width: 120px; height: 120px; right: 22px; top: -40px; background: radial-gradient(circle, rgb(240 232 200 / 0.5), transparent 65%); }
+.bk-watermerk { position: absolute; z-index: -1; right: -18px; bottom: -22px; width: 150px; height: 150px; fill: none; stroke: rgb(255 255 255 / 0.07); stroke-width: 1.2; stroke-linejoin: round; }
+.bk-kop { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bk-ring { position: relative; flex: none; width: 52px; height: 52px; }
+.bk-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.bk-ring circle { fill: none; stroke-width: 4; }
+.bk-ring-spoor { stroke: rgb(255 255 255 / 0.18); }
+.bk-ring-vol { stroke: var(--bk-goud); stroke-linecap: round; }
+.bk-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--schreef); font-weight: 800; font-size: 1.05rem; }
+.voltooid .bk-ring span { color: var(--bk-goud); font-size: 1.4rem; }
+.bk-koptekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bk-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: var(--bk-goud); }
+.bk-dag { font-family: var(--schreef); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
 .bk-delen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bk-gedeelte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border: 0; border-radius: 12px; padding: 12px 12px 10px; background: var(--vlak); color: var(--tekst); font: inherit; cursor: pointer; min-height: 104px; }
+.bk-gedeelte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 14px; padding: 12px 12px 10px; background: var(--bk-vlak); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--bk-licht); font: inherit; cursor: pointer; min-height: 104px; }
 .bk-gedeelte:only-child { grid-column: 1 / -1; }
-.bk-soort { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--zacht); }
-.bk-gedeelte strong { font-family: var(--schreef); font-size: 1.12rem; line-height: 1.2; flex: 1; }
+.bk-soort { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bk-zacht); }
+.bk-gedeelte strong { font-family: var(--schreef); font-size: 1.15rem; line-height: 1.2; flex: 1; }
 .bk-gedeelte .heel { white-space: nowrap; }
-.bk-lees { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.bk-lees { font-size: 0.8rem; font-weight: 700; color: var(--bk-goud); }
 .bk-lees b { font-size: 1rem; }
+.bk-gedeelte.gelezen { background: rgb(243 207 107 / 0.16); border-color: rgb(243 207 107 / 0.45); }
 .bk-speler { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.bk-speel { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-tekst); font-size: 0.9rem; cursor: pointer; }
+.bk-speel { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--bk-goud); color: #1d1a12; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 12px rgb(0 0 0 / 0.2); }
 .bk-spoor { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .bk-tekst { font-size: 0.85rem; font-weight: 600; }
-.bk-balk { height: 4px; border-radius: 2px; background: var(--lijn); overflow: hidden; }
-.bk-balk i { display: block; height: 100%; width: 0; background: var(--goud); }
-.bk-terug { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 0.85rem; cursor: pointer; padding: 6px; }
-.bk-geen { margin: 10px 0 0; }
+.bk-balk { height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.bk-balk i { display: block; height: 100%; width: 0; background: var(--bk-goud); }
+.bk-terug { flex: none; border: 0; background: none; color: var(--bk-licht); font-weight: 700; font-size: 0.85rem; cursor: pointer; padding: 6px; }
+.bk-geen { margin: 10px 0 0; font-size: 0.82rem; color: var(--bk-zacht); }
+.bk-voet { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 0.15); }
+.bk-vink { border: 1px solid rgb(255 255 255 / 0.4); background: none; color: var(--bk-licht); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.bk-vink.licht-op { background: var(--bk-goud); border-color: var(--bk-goud); color: #1d1a12; }
+.bk-gedaan { font-size: 0.82rem; font-weight: 800; color: var(--bk-goud); }
+.bk-alvast { border: 0; background: none; color: var(--bk-licht); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 0; text-align: left; }
+.bk-alvast u { text-decoration-color: var(--bk-goud); text-underline-offset: 3px; }
+.bk-plan { font-size: 0.8rem; color: var(--bk-zacht); text-decoration: none; white-space: nowrap; }
 
 .bijbel-venster { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
 .bv-kop { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--lijn); }
@@ -1866,11 +1892,6 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .bijbel-omslag b { font-family: var(--schreef); font-size: 1.35rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #f4ead0; }
 
 /* Bijbel: afvinken en voortgang */
-.bk-af { color: var(--goud); font-weight: 800; }
-.bk-gedeelte.gelezen { background: var(--accent-zacht); }
-.bk-gedeelte.gelezen .bk-lees { color: var(--accent); }
-.bk-plan { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lijn); font-size: 0.8rem; color: var(--zacht); text-decoration: none; }
-.bk-plan b { color: var(--accent); white-space: nowrap; }
 .bl-voltooi b { font-size: 1.2rem; }
 .bb-tegels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
 .bb-tegel { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--vlak); color: var(--tekst); text-decoration: none; }
@@ -1925,3 +1946,10 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .ba-plek { border: 0; background: none; padding: 0; margin: 0 0 4px; font: inherit; font-family: var(--schreef); font-size: 1.05rem; font-weight: 700; color: var(--tekst); cursor: pointer; }
 .ba-plek b { color: var(--accent); }
 .ba-leeg { text-align: center; }
+
+/* Basisbijbel als knop, net iets anders dan de groene */
+.bl-verder { column-gap: 14px; }
+.bl-extern { background: none; color: var(--accent); border: 2px solid var(--accent); text-decoration: none; box-sizing: border-box; }
+.bl-extern span { opacity: 0.75; }
+.bl-extern b { color: var(--accent); font-size: 1.2rem; }
+.bijbel-kaft { object-fit: cover; }

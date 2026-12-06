@@ -6,7 +6,10 @@ import { BIJBELBOEKEN, DAGEN } from './bijbel.js';
 const VOORTGANG = 'bijbelVoortgang';
 const AANTEKENINGEN = 'bijbelAantekeningen';
 const CODES = new Set(BIJBELBOEKEN.map(([c]) => c));
-const vandaagIso = () => new Date().toISOString().slice(0, 10);
+// De datum van vandaag op de telefoon zelf (niet in Londense tijd).
+export function vandaagIso(nu = new Date()) {
+  return `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
+}
 
 // --- Voortgang: { '12': { ot: '2027-01-12', nt: '2027-01-12' }, ... } ---
 
@@ -38,21 +41,27 @@ export function dagKlaar(v, e) {
   return Boolean(e) && delenVan(e).every((k) => v?.[e.d]?.[k]);
 }
 
-// De eerste dag tot en met vandaag die nog niet helemaal gelezen is; anders vandaag zelf.
-export function dagOmTeLezen(rooster, v, vandaag) {
-  for (let d = 1; d <= vandaag; d++) if (!dagKlaar(v, rooster[d - 1])) return d;
-  return vandaag;
+// Het plan loopt op dagen, niet op de kalender: je leest dag 1, dan dag 2, enzovoort.
+// Heb je vandaag een dag voltooid, dan blijft die staan (met een vinkje) tot morgen;
+// anders is het de eerste dag die nog niet gelezen is.
+export function voltooidOp(v, e) {
+  if (!dagKlaar(v, e)) return '';
+  return delenVan(e)
+    .map((k) => v[e.d][k])
+    .sort()
+    .at(-1);
+}
+
+export function huidigeDag(rooster, v, vandaag = vandaagIso()) {
+  let vandaagKlaar = 0;
+  for (const e of rooster) if (voltooidOp(v, e) === vandaag) vandaagKlaar = Math.max(vandaagKlaar, e.d);
+  const eersteOpen = rooster.find((e) => !dagKlaar(v, e))?.d ?? 0;
+  if (vandaagKlaar) return { dag: vandaagKlaar, klaar: true, volgende: eersteOpen };
+  return { dag: eersteOpen || rooster.length, klaar: !eersteOpen, volgende: eersteOpen };
 }
 
 export function telKlaar(rooster, v) {
   return rooster.filter((e) => dagKlaar(v, e)).length;
-}
-
-// Hoeveel dagen tot en met vandaag nog niet gelezen zijn.
-export function achterstand(rooster, v, vandaag) {
-  let n = 0;
-  for (let d = 1; d <= vandaag; d++) if (!dagKlaar(v, rooster[d - 1])) n++;
-  return n;
 }
 
 export function schoneVoortgang(x) {
@@ -129,4 +138,29 @@ export function schoneBijbelAantekeningen(x) {
       datum: typeof a.datum === 'string' ? a.datum : '',
       ...(typeof a.gewijzigd === 'string' ? { gewijzigd: a.gewijzigd } : {}),
     }));
+}
+
+// De cover van de Bijbel bij Nu aan het lezen: de NBV21 Standaardeditie (ISBN 9789089124005),
+// één keer opgehaald en op de telefoon bewaard. zoek: functie die een cover zoekt (zoeken.js).
+const COVER = 'bijbelCover';
+let coverAdres = null;
+export async function bijbelCover(zoek, haal) {
+  if (coverAdres !== null) return coverAdres;
+  const op = (await db.instellingen.get(COVER))?.waarde;
+  if (op?.cover instanceof Blob) return (coverAdres = URL.createObjectURL(op.cover));
+  if (op?.coverUrl) return (coverAdres = op.coverUrl);
+  if (op?.geprobeerd && Date.now() - op.geprobeerd < 7 * 86400000) return '';
+  let gevonden = await zoek({ isbn: '9789089124005', titel: 'NBV21 Standaardeditie', auteurs: [] }, { opTitel: false }).catch(() => ({}));
+  // Reserve: dezelfde kaft (de editie met deuterocanonieke boeken) bij Open Library.
+  if (!gevonden?.cover && !gevonden?.coverUrl) {
+    const url = 'https://covers.openlibrary.org/b/id/13175340-L.jpg';
+    const blob = await haal(url).catch(() => null);
+    gevonden = blob ? { cover: blob, coverUrl: url } : {};
+  }
+  if (gevonden.cover || gevonden.coverUrl) {
+    await db.instellingen.put({ sleutel: COVER, waarde: { cover: gevonden.cover ?? null, coverUrl: gevonden.coverUrl ?? '' } });
+    return (coverAdres = gevonden.cover ? URL.createObjectURL(gevonden.cover) : gevonden.coverUrl);
+  }
+  await db.instellingen.put({ sleutel: COVER, waarde: { geprobeerd: Date.now() } });
+  return '';
 }

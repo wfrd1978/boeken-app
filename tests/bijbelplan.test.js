@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dagKlaar, dagOmTeLezen, telKlaar, achterstand, schoneVoortgang, versLabel, sorteerAantekeningen, schoneBijbelAantekeningen } from '../src/bijbelplan.js';
+import { dagKlaar, huidigeDag, vandaagIso, telKlaar, schoneVoortgang, versLabel, sorteerAantekeningen, schoneBijbelAantekeningen } from '../src/bijbelplan.js';
 
 const rooster = [
   { d: 1, ot: 'Genesis 1', nt: 'Matteüs 1' },
@@ -15,13 +15,21 @@ describe('voortgang Bijbel in twee jaar', () => {
     expect(dagKlaar(v, rooster[1])).toBe(false);
     expect(dagKlaar(v, rooster[2])).toBe(true); // alleen Oude Testament die dag
   });
-  it('de eerste ongelezen dag tot en met vandaag', () => {
-    expect(dagOmTeLezen(rooster, v, 4)).toBe(2);
-    expect(dagOmTeLezen(rooster, { ...v, 2: { ot: 'x', nt: 'x' }, 4: { ot: 'x', nt: 'x' } }, 4)).toBe(4);
+  it('op dagen: de eerste ongelezen dag, of de dag die je vandaag hebt voltooid (tot morgen)', () => {
+    expect(huidigeDag(rooster, v, '2027-01-05')).toEqual({ dag: 2, klaar: false, volgende: 2 });
+    const w = { ...v, 2: { ot: '2027-01-02', nt: '2027-01-05' } };
+    expect(huidigeDag(rooster, w, '2027-01-05')).toEqual({ dag: 2, klaar: true, volgende: 4 });
+    expect(huidigeDag(rooster, w, '2027-01-06')).toEqual({ dag: 4, klaar: false, volgende: 4 });
+  });
+  it('alles gelezen', () => {
+    const alles = { 1: { ot: 'a', nt: 'a' }, 2: { ot: 'a', nt: 'a' }, 3: { ot: 'a' }, 4: { ot: 'a', nt: 'a' } };
+    expect(huidigeDag(rooster, alles, '2030-01-01')).toEqual({ dag: 4, klaar: true, volgende: 0 });
   });
   it('tellen', () => {
     expect(telKlaar(rooster, v)).toBe(2);
-    expect(achterstand(rooster, v, 4)).toBe(2);
+  });
+  it('datum van vandaag op de telefoon', () => {
+    expect(vandaagIso(new Date(2027, 0, 5, 23, 30))).toBe('2027-01-05');
   });
   it('backup: alleen geldige dagen en datums', () => {
     expect(schoneVoortgang({ 1: { ot: '2027-01-01T10:00', nt: 5 }, 999: { ot: '2027-01-01' }, x: {} })).toEqual({ 1: { ot: '2027-01-01' } });
