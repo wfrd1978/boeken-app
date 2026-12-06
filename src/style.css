@@ -2182,7 +2182,7 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .ns-veld .opmaak-balk { opacity: 1; padding-bottom: 8px; border-bottom: 1px solid var(--papier-rand); }
 .ns-veld .opmaak-balk button { border: 0; background: none; }
 .ns-veld .opmaak-balk button.aan { background: var(--accent-zacht); color: var(--accent); }
-.ns-veld .opmaak-tekst, .ns-veld .opmaak-tekst:focus { min-height: 55vh; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: var(--notitieletter); font-size: 22px; line-height: 1.55; }
+.ns-veld .opmaak-tekst, .ns-veld .opmaak-tekst:focus { min-height: 55vh; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: var(--schreefloos); font-size: 19px; line-height: 1.6; letter-spacing: -0.005em; }
 .ns-weg { display: block; margin: 28px auto 0; border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--rood); cursor: pointer; }
 
 /* Bijbelkaartje: Leesplan als duidelijke knop (het aantal dagen staat al onder de titel) */

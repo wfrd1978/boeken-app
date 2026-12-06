@@ -356,3 +356,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Schakelaar Boeken / Schrijvers / Aantekeningen als brede balk met icoontjes. Aantekening schrijven op een eigen notitiescherm; opmaakknoppen als strook vast boven het toetsenbord met Klaar. |
 | 2026-12-07 | De Bijbel in Mijn boeken: kaft van de NBV als cover, zin 'Bijbel in twee jaar' weg. |
 | 2026-12-07 | Synopsis en schrijverstekst ook uit het Frans, Duits, Spaans en meer vertaald; schrijversnaam zonder lage streepjes. Bijbelkaartje: '0/730' weg, Leesplan als grotere knop. |
+| 2026-12-07 | Notitiescherm: systeemletter in plaats van Cormorant. |
