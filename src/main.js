@@ -73,6 +73,7 @@ import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand,
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening } from './bijbelplan.js';
+import { openNotitie } from './notitie.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
@@ -3743,28 +3744,15 @@ async function toonAantekeningen() {
         await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
         return opnieuw();
       }
-      const kaart = knop.closest('.aant-veeg') ?? knop.closest('.aantekening');
-      const vorm = document.createElement('div');
-      vorm.className = 'aant-formulier';
-      vorm.innerHTML = `
-        ${opmaakVeldHtml('', a.tekst, 'Een mooie passage of wijze les…')}
-        <label class="aant-pagina">Bladzijde <input type="number" inputmode="numeric" min="1" value="${a.pagina ?? ''}" placeholder="niet verplicht" /></label>
-        <div class="knoppen-rij"><button class="hoofdknop">Bewaren</button><button class="tweede-knop">Annuleren</button></div>`;
-      kaart.replaceWith(vorm);
-      const veld = vorm.querySelector('.opmaak-tekst');
-      veld.focus();
-      const bewaarKnop = vorm.querySelector('.hoofdknop');
-      const annuleer = vorm.querySelector('.tweede-knop');
-      annuleer.addEventListener('click', opnieuw);
-      bewaarKnop.addEventListener('click', async () => {
-        const tekst = opmaakUitHtml(veld).trim();
-        if (!tekst) return veld.focus();
-        const pagina = Number.parseInt(vorm.querySelector('input').value, 10);
-        const nieuw = { ...a, tekst, pagina: pagina > 0 ? pagina : null };
-        await boekBijwerken(id, { aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? nieuw : x)) });
-        melding('Aantekening bewaard');
-        opnieuw();
-      });
+      const uit = await openNotitie({ kop: boek.titel, sub: (boek.auteurs ?? []).join(', '), tekst: a.tekst, op: a.op, pagina: a.pagina ?? null, plaatshouder: 'Een mooie passage of wijze les…', verwijder: true });
+      if (!uit) return;
+      if (uit.verwijder) {
+        await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
+        return opnieuw();
+      }
+      await boekBijwerken(id, { aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? { ...a, tekst: uit.tekst, pagina: uit.pagina } : x)) });
+      melding('Aantekening bewaard');
+      opnieuw();
     });
   });
 }
@@ -4306,11 +4294,18 @@ function aantKeuze(actief) {
   </nav>`;
 }
 
+// Bovenaan Mijn boeken: Boeken, Schrijvers of Aantekeningen, als brede schakelaar met een icoontje,
+// zodat hij duidelijk anders is dan de filterknopjes eronder.
+const WEERGAVE_ICOON = {
+  boeken: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M9 4h4v16H9z"/><path d="m14.5 5.2 3.4-.9 3 13.9-3.4.9z"/>',
+  schrijvers: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+  aantekeningen: '<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4"/><path d="M9 12h7M9 15.5h5"/>',
+};
 function weergaveKeuze(actief) {
+  const knop = (id, href, naam) =>
+    `<a href="${href}"${actief === id ? ' class="actief" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${WEERGAVE_ICOON[id]}</svg><span>${naam}</span></a>`;
   return `<nav class="weergave" aria-label="Kies wat je ziet">
-    <a href="#/boeken"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Boeken</a>
-    <a href="#/schrijvers"${actief === 'schrijvers' ? ' class="actief" aria-current="page"' : ''}>Schrijvers</a>
-    <a href="#/aantekeningen"${actief === 'aantekeningen' ? ' class="actief" aria-current="page"' : ''}>Aantekeningen</a>
+    ${knop('boeken', '#/boeken', 'Boeken')}${knop('schrijvers', '#/schrijvers', 'Schrijvers')}${knop('aantekeningen', '#/aantekeningen', 'Aantekeningen')}
   </nav>`;
 }
 
@@ -5562,7 +5557,6 @@ async function toonBoek(id) {
 
   // Aantekeningen: mooie passages en wijze lessen, los van de recensie.
   const aantLijst = document.getElementById('aantekeningen');
-  const aantVak = document.getElementById('aant-vak');
   const aantNieuw = document.getElementById('aant-nieuw');
   const tekenAantekeningen = () => {
     const lijst = gesorteerdeAantekeningen(boek.aantekeningen);
@@ -5570,35 +5564,27 @@ async function toonBoek(id) {
       ? lijst.map((a) => aantekeningHtml(a, true)).join('')
       : '';
   };
-  const aantFormulier = (a) => {
-    aantNieuw.hidden = true;
-    aantVak.innerHTML = `
-      <div class="aant-formulier">
-        ${opmaakVeldHtml('aant-tekst', a?.tekst ?? '', 'Een mooie passage of wijze les…')}
-        <label class="aant-pagina">Bladzijde <input id="aant-pagina" type="number" inputmode="numeric" min="1" value="${a?.pagina ?? ''}" placeholder="niet verplicht" /></label>
-        <div class="knoppen-rij">
-          <button class="hoofdknop" id="aant-bewaar">Bewaren</button>
-          <button class="tweede-knop" id="aant-annuleer">Annuleren</button>
-        </div>
-      </div>`;
-    const veld = document.getElementById('aant-tekst');
-    veld.focus();
-    const sluit = () => {
-      aantVak.innerHTML = '';
-      aantNieuw.hidden = false;
-    };
-    document.getElementById('aant-annuleer').addEventListener('click', sluit);
-    document.getElementById('aant-bewaar').addEventListener('click', async () => {
-      const tekst = opmaakUitHtml(veld).trim();
-      if (!tekst) return veld.focus();
-      const pagina = Number.parseInt(document.getElementById('aant-pagina').value, 10);
-      const nieuw = { id: a?.id ?? nieuwAantekeningId(), tekst, pagina: pagina > 0 ? pagina : null, op: a?.op ?? new Date().toISOString() };
-      const lijst = (boek.aantekeningen ?? []).filter((x) => x.id !== nieuw.id);
-      await bewaar({ aantekeningen: [...lijst, nieuw] });
-      sluit();
-      tekenAantekeningen();
-      melding('Aantekening bewaard');
+  const aantFormulier = async (a) => {
+    const uit = await openNotitie({
+      kop: boek.titel,
+      sub: (boek.auteurs ?? []).join(', '),
+      tekst: a?.tekst ?? '',
+      op: a?.op,
+      pagina: a?.pagina ?? null,
+      plaatshouder: 'Een mooie passage of wijze les…',
+      verwijder: Boolean(a),
     });
+    if (!uit) return;
+    const lijst = (boek.aantekeningen ?? []).filter((x) => x.id !== a?.id);
+    if (uit.verwijder) {
+      await bewaar({ aantekeningen: lijst });
+      tekenAantekeningen();
+      return melding('Aantekening verwijderd');
+    }
+    const nieuw = { id: a?.id ?? nieuwAantekeningId(), tekst: uit.tekst, pagina: uit.pagina, op: a?.op ?? new Date().toISOString() };
+    await bewaar({ aantekeningen: [...lijst, nieuw] });
+    tekenAantekeningen();
+    melding('Aantekening bewaard');
   };
   aantNieuw.addEventListener('click', () => aantFormulier(null));
   maakVeegbaar(aantLijst, async (vak) => {
@@ -6493,30 +6479,23 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     const { d } = nu;
     const bestaand = id ? (await bijbelAantekeningen()).find((a) => a.id === id) : null;
     const v = bestaand ? bestaand.vers : vers;
-    const sectie = vak.querySelector('.bl-notities');
-    sectie.innerHTML = `
-      <div class="bl-notities-kop"><h3>${bestaand ? 'Aantekening wijzigen' : 'Nieuwe aantekening'}</h3></div>
-      <p class="bl-notitie-plek">${veilig(boekNaam(d.code))} ${d.hoofdstuk}${v ? `:${veilig(v)}` : ''}</p>
-      ${opmaakVeldHtml('', bestaand?.tekst ?? '', 'Wat raakt je, wat neem je mee?')}
-      <div class="knoppen-rij"><button class="hoofdknop" data-bewaar>Bewaren</button><button class="tweede-knop" data-annuleer>Annuleren</button></div>
-      ${bestaand ? '<button class="link-knop rood-link" data-verwijder>Verwijder deze aantekening</button>' : ''}`;
-    sectie.scrollIntoView({ block: 'start' });
-    const veld = sectie.querySelector('.opmaak-tekst');
-    veld.focus();
     const opnieuw = () => toon(nu.d, nu.i, nu.heel, { blijf: true });
-    sectie.querySelector('[data-annuleer]').addEventListener('click', opnieuw);
-    sectie.querySelector('[data-bewaar]').addEventListener('click', async () => {
-      const tekst = opmaakUitHtml(veld).trim();
-      if (!tekst) return veld.focus();
-      await bewaarBijbelAantekening({ id: bestaand?.id, code: d.code, hoofdstuk: d.hoofdstuk, vers: v, tekst, vertaling: bestaand?.vertaling || info.kort });
+    const plekTekst = `${boekNaam(d.code)} ${d.hoofdstuk}${v ? `:${v}` : ''}`;
+    const uit = await openNotitie({
+      kop: plekTekst,
+      sub: bestaand?.vertaling || info.kort,
+      tekst: bestaand?.tekst ?? '',
+      op: bestaand?.datum,
+      plaatshouder: 'Wat raakt je, wat neem je mee?',
+      verwijder: Boolean(bestaand),
+    });
+    if (!uit) return opnieuw();
+    if (uit.verwijder) await verwijderBijbelAantekening(bestaand.id);
+    else {
+      await bewaarBijbelAantekening({ id: bestaand?.id, code: d.code, hoofdstuk: d.hoofdstuk, vers: v, tekst: uit.tekst, vertaling: bestaand?.vertaling || info.kort });
       melding('Aantekening bewaard');
-      opnieuw();
-    });
-    sectie.querySelector('[data-verwijder]')?.addEventListener('click', async () => {
-      if (!confirm('Deze aantekening verwijderen?')) return;
-      await verwijderBijbelAantekening(bestaand.id);
-      opnieuw();
-    });
+    }
+    opnieuw();
   };
 
   // Verzen kiezen: tik op een vers (nog een keer tikken haalt hem weg).

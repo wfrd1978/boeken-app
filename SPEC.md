@@ -353,3 +353,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Bijbeldeelkaart: label 'Mijn aantekening' en 'Uitgelezen' in de voet weggehaald. |
 | 2026-12-07 | Bijbel in Gewone Taal als epub te lezen (andere opmaak, lange boeknamen, bestandsnaam als reserve). |
 | 2026-12-07 | Vertaling kiezen via een venster met kaarten (lezer) en knoppen naast elkaar (De Bijbel); in Mijn boeken één Bijbel met stapeltje kaften en de vertalingen als labels. |
+| 2026-12-07 | Schakelaar Boeken / Schrijvers / Aantekeningen als brede balk met icoontjes. Aantekening schrijven op een eigen notitiescherm; opmaakknoppen als strook vast boven het toetsenbord met Klaar. |

@@ -85,10 +85,13 @@ export function opmaakVeldHtml(id, tekst, plaatshouder, klasse = '') {
 // en plakken gebeurt als gewone tekst (geen vreemde opmaak van andere apps).
 // Op een telefoon staan de knoppen in een zwevend balkje net boven het toetsenbord,
 // zodat ze ook bij een lange tekst in beeld blijven en niet botsen met het menu Knip/Kopieer.
+// Een strook over de hele breedte, vast boven het toetsenbord (zoals in Notities), met rechts Klaar.
 const KNOPPEN = `
   <button type="button" data-opmaak="bold" aria-label="Vet"><b>B</b></button>
   <button type="button" data-opmaak="italic" aria-label="Cursief"><i>I</i></button>
-  <button type="button" data-opmaak="underline" aria-label="Onderstreept"><u>U</u></button>`;
+  <button type="button" data-opmaak="underline" aria-label="Onderstreept"><u>U</u></button>
+  <span class="oz-ruimte"></span>
+  <button type="button" class="oz-klaar" data-opmaak-klaar>Klaar</button>`;
 let zweef = null;
 let actiefVak = null;
 const opTelefoon = () => window.matchMedia?.('(pointer: coarse)').matches;
@@ -97,7 +100,7 @@ function plaatsZweef() {
   if (!zweef || zweef.hidden) return;
   const vv = window.visualViewport;
   const onder = vv ? vv.offsetTop + vv.height : window.innerHeight;
-  zweef.style.top = `${Math.round(onder - zweef.offsetHeight - 8)}px`;
+  zweef.style.top = `${Math.round(onder - zweef.offsetHeight)}px`;
 }
 
 // Typ je onderaan, dan schuift de pagina een stukje zodat de cursor niet achter het balkje valt.
@@ -153,6 +156,11 @@ export function startOpmaak() {
     if (e.target.closest('[data-opmaak]')) e.preventDefault();
   });
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-opmaak-klaar]')) {
+      document.activeElement?.blur?.();
+      zweef.hidden = true;
+      return;
+    }
     const knop = e.target.closest('[data-opmaak]');
     if (!knop) return;
     const vak = knop.closest('.opmaak-veld')?.querySelector('.opmaak-tekst') ?? actiefVak;

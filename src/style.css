@@ -1535,12 +1535,14 @@ div.ld-cover > :not(:first-child) { display: none; }
 /* Typen: de balk onderin weg, zodat hij niet boven het toetsenbord in beeld schuift. */
 html:has(:is(textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"])):focus) .balk { display: none; }
 /* Op een telefoon: B/I/U zwevend boven het toetsenbord in plaats van boven het vak. */
-.opmaak-zweef { position: fixed; left: 50%; top: 0; z-index: 95; display: flex; gap: 8px; padding: 6px; transform: translateX(-50%); border-radius: 14px; background: var(--bg); border: 1px solid var(--lijn); box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35); }
+.opmaak-zweef { position: fixed; left: 0; right: 0; top: 0; z-index: 120; display: flex; align-items: center; gap: 4px; padding: 5px 10px; background: color-mix(in srgb, var(--vlak) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--lijn); }
 .opmaak-zweef[hidden] { display: none; }
-.opmaak-zweef button { width: 56px; height: 42px; border: 1px solid var(--lijn); border-radius: 10px; background: var(--vlak); color: var(--tekst); font: inherit; font-size: 1.1rem; }
+.opmaak-zweef button { min-width: 46px; height: 38px; border: 0; border-radius: 9px; background: none; color: var(--tekst); font: inherit; font-size: 1.15rem; cursor: pointer; }
 .opmaak-zweef button b { font-weight: 900; }
-.opmaak-zweef button i { font-family: Georgia, serif; font-size: 1.2rem; }
-.opmaak-zweef button.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+.opmaak-zweef button i { font-family: Georgia, serif; font-size: 1.25rem; }
+.opmaak-zweef button.aan { background: var(--accent-zacht); color: var(--accent); }
+.opmaak-zweef .oz-ruimte { flex: 1; }
+.opmaak-zweef .oz-klaar { font-size: 0.95rem; font-weight: 700; color: var(--accent); padding: 0 8px; }
 @media (pointer: coarse) { .opmaak-balk { display: none; } }
 @media (pointer: coarse) { html:has(.opmaak-tekst:focus) #app { padding-bottom: 90px; } }
 html.typt .balk { display: none !important; }
@@ -1655,9 +1657,12 @@ div.erbij-cover .gc-titel { display: none; }
 
 /* Boeken | Schrijvers: een kleine schakelaar rechts in de kop van de pagina Boeken. */
 .boeken-kop:has(.weergave) { flex-direction: column; align-items: flex-start; gap: 10px; }
-.weergave { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--vlak); }
-.weergave a { padding: 6px 13px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--zacht); text-decoration: none; }
-.weergave a.actief { background: var(--diep); color: var(--diep-tekst); }
+.boeken-kop:has(.weergave) { align-items: stretch; }
+.weergave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; padding: 4px; border-radius: 14px; background: var(--vlak); box-sizing: border-box; }
+.weergave a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 4px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; color: var(--zacht); text-decoration: none; transition: background 0.15s, color 0.15s; }
+.weergave a svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.weergave a.actief { background: var(--diep); color: var(--diep-tekst); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+@media (max-width: 360px) { .weergave a svg { display: none; } }
 
 /* Het overzicht van schrijvers: rond fotootje (of de beginletter), naam en cijfers. */
 .schrijver-lijst li { list-style: none; }
@@ -2158,3 +2163,24 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .bijbel-vt { display: inline-flex; gap: 4px; }
 .bijbel-vt b { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--lijn); color: var(--zacht); }
 .bijbel-vt b.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+
+/* Aantekening schrijven op een eigen scherm, zoals in een notitie-app */
+.notitie-scherm { position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column; background: var(--papier); color: var(--tekst); opacity: 0; transform: translateY(16px); transition: opacity 0.18s, transform 0.18s; }
+.notitie-scherm.open { opacity: 1; transform: none; }
+html.notitie-open, html.notitie-open body { overflow: hidden; }
+.ns-kop { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; border-bottom: 1px solid var(--papier-rand); }
+.ns-titel { font-size: 0.95rem; font-weight: 700; }
+.ns-knop { justify-self: start; border: 0; background: none; font: inherit; font-size: 1rem; color: var(--accent); padding: 8px 10px; cursor: pointer; }
+.ns-bewaar { justify-self: end; font-weight: 800; }
+.ns-vel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 22px 120px; max-width: 680px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.ns-bij { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; margin-bottom: 14px; }
+.ns-bij strong { font-size: 0.95rem; }
+.ns-bij span { font-size: 0.8rem; color: var(--papier-zacht); }
+.ns-pagina { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 6px; padding: 3px 4px 3px 10px; border-radius: 999px; border: 1px solid var(--papier-rand); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; color: var(--papier-zacht); text-transform: uppercase; }
+.ns-pagina input { width: 4.2em; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--tekst); text-transform: none; outline: none; padding: 2px 4px; }
+.ns-veld { gap: 10px; }
+.ns-veld .opmaak-balk { opacity: 1; padding-bottom: 8px; border-bottom: 1px solid var(--papier-rand); }
+.ns-veld .opmaak-balk button { border: 0; background: none; }
+.ns-veld .opmaak-balk button.aan { background: var(--accent-zacht); color: var(--accent); }
+.ns-veld .opmaak-tekst, .ns-veld .opmaak-tekst:focus { min-height: 55vh; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: var(--notitieletter); font-size: 22px; line-height: 1.55; }
+.ns-weg { display: block; margin: 28px auto 0; border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--rood); cursor: pointer; }
