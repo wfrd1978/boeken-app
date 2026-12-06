@@ -2093,3 +2093,12 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .bijbel-kaart .bk-watermerk { width: 110px; height: 110px; bottom: -16px; }
 .bk-soort { white-space: nowrap; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; }
 .bk-lees { font-size: 1.1rem; line-height: 1; }
+
+/* De Bijbel: Oude en Nieuwe Testament als twee knoppen naast elkaar (7 dec) */
+.bb-testament { display: flex; width: 100%; box-sizing: border-box; margin: 14px 0 10px; }
+.bb-testament button { flex: 1; border: 0; background: none; padding: 9px 8px; border-radius: 999px; font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--zacht); cursor: pointer; }
+.bb-testament button.actief { background: var(--diep); color: var(--diep-tekst); }
+.bb-testament[hidden] { display: none; }
+.bb-deel { margin-top: 0; }
+.bb-deelkop { display: none; margin: 14px 4px 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.bb-deel.met-kop .bb-deelkop { display: block; }

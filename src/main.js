@@ -6446,6 +6446,14 @@ async function verwijderBijbelNotitie(rij, daarna) {
 }
 
 // De pagina De Bijbel: verder lezen waar je was, of een boek en hoofdstuk kiezen.
+function bewaardTestament() {
+  try {
+    return localStorage.getItem('bijbelTestament') === 'nt' ? 'nt' : 'ot';
+  } catch {
+    return 'ot';
+  }
+}
+
 async function toonBijbel() {
   ruimCoversOp();
   const info = await bijbelInfo().catch(() => null);
@@ -6472,11 +6480,14 @@ async function toonBijbel() {
         </details>`
       )
       .join('');
-  const deel = (soort, titel, rij, open) => `
-    <details class="bb-deel" data-deel="${soort}"${open ? ' open' : ''}>
-      <summary><span>${titel}</span>${pijl}</summary>
+  // Oude en Nieuwe Testament als twee knoppen naast elkaar; je ziet er één tegelijk.
+  // Standaard het deel waar je het laatst las, anders je laatste keuze.
+  let testament = plek && aantallen[plek.code] ? (plekInNt ? 'nt' : 'ot') : bewaardTestament();
+  const deel = (soort, titel, rij) => `
+    <div class="bb-deel" data-deel="${soort}"${soort === testament ? '' : ' hidden'}>
+      <h3 class="bb-deelkop">${titel}</h3>
       <div class="bb-lijst">${lijst(rij)}</div>
-    </details>`;
+    </div>`;
   app.innerHTML = `${kop}
     ${
       !info
@@ -6498,8 +6509,12 @@ async function toonBijbel() {
     </div>
     <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>
     <div id="bb-sprong"></div>
-    ${deel('ot', 'Oude Testament', boeken.slice(0, nt), !plekInNt)}
-    ${deel('nt', 'Nieuwe Testament', boeken.slice(nt), plekInNt)}
+    <nav class="weergave bb-testament" aria-label="Kies Oude of Nieuwe Testament">
+      <button data-testament="ot"${testament === 'ot' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Oude Testament</button>
+      <button data-testament="nt"${testament === 'nt' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Nieuwe Testament</button>
+    </nav>
+    ${deel('ot', 'Oude Testament', boeken.slice(0, nt))}
+    ${deel('nt', 'Nieuwe Testament', boeken.slice(nt))}
     <p class="zacht klein bb-leeg" hidden>Geen boek gevonden.</p>`;
   app.querySelector('.bb-vertaalrij .vertaling-kies')?.addEventListener('change', (ev) => {
     kiesVertaling(ev.target.value);
@@ -6511,6 +6526,21 @@ async function toonBijbel() {
     openBijbelVenster(`${boekNaam(code)} ${h}`);
     toonBijbel();
   };
+  app.querySelectorAll('[data-testament]').forEach((k) =>
+    k.addEventListener('click', () => {
+      testament = k.dataset.testament;
+      try {
+        localStorage.setItem('bijbelTestament', testament);
+      } catch {
+        // Geen opslag: dan alleen voor nu.
+      }
+      app.querySelectorAll('[data-testament]').forEach((x) => {
+        x.classList.toggle('actief', x === k);
+        x.setAttribute('aria-pressed', String(x === k));
+      });
+      app.querySelectorAll('.bb-deel').forEach((d) => (d.hidden = d.dataset.deel !== testament));
+    })
+  );
   // Eén boek tegelijk open.
   app.querySelectorAll('.bb-boek').forEach((d) =>
     d.addEventListener('toggle', () => {
@@ -6540,10 +6570,12 @@ async function toonBijbel() {
         eerste ??= d;
       }
     });
+    // Tijdens het zoeken: beide delen (met een kopje), alleen waar iets gevonden is.
+    app.querySelector('.bb-testament').hidden = Boolean(zoek);
     app.querySelectorAll('.bb-deel').forEach((d) => {
       const zichtbaar = d.querySelector('.bb-boek:not([hidden])');
-      d.hidden = !zichtbaar;
-      if (zoek && zichtbaar) d.open = true;
+      d.classList.toggle('met-kop', Boolean(zoek));
+      d.hidden = zoek ? !zichtbaar : d.dataset.deel !== testament;
     });
     app.querySelector('.bb-leeg').hidden = treffers > 0;
     const sprong = app.querySelector('#bb-sprong');
