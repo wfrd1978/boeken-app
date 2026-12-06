@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { delen, bibleUrl, roosterDag, datumVanDag } from '../src/bijbel.js';
+import { delen, bibleUrl, leesplanMaanden } from '../src/bijbel.js';
 
 describe('Bijbelgedeelten', () => {
   it('één hoofdstuk', () => {
@@ -23,26 +23,24 @@ describe('Bijbelgedeelten', () => {
   });
 });
 
-describe('roosterdag', () => {
-  it('vóór de start dag 1', () => {
-    expect(roosterDag('2026-12-06')).toMatchObject({ dag: 1, voor: true });
+describe('leesplan in maanden', () => {
+  it('begint bij je eerste leesdag, niet op 1 januari', () => {
+    const m = leesplanMaanden('2026-12-06');
+    expect(m[0]).toEqual({ nr: 1, van: 1, tot: 31 });
+    expect(m[1]).toEqual({ nr: 2, van: 32, tot: 62 });
+    expect(m.at(-1).tot).toBe(730);
+    expect(m.length).toBe(24);
   });
-  it('volgt de kalender', () => {
-    expect(roosterDag('2027-01-01').dag).toBe(1);
-    expect(roosterDag('2027-03-01').dag).toBe(60);
-    expect(roosterDag('2027-12-31').dag).toBe(365);
-    expect(roosterDag('2028-01-01').dag).toBe(366);
+  it('vanaf 1 januari: kalendermaanden, 29 februari overgeslagen', () => {
+    const m = leesplanMaanden('2027-01-01');
+    expect(m[0]).toEqual({ nr: 1, van: 1, tot: 31 });
+    expect(m[1]).toEqual({ nr: 2, van: 32, tot: 59 });
+    expect(m.length).toBe(24);
   });
-  it('29 februari is een inhaaldag', () => {
-    expect(roosterDag('2028-02-28').dag).toBe(424);
-    expect(roosterDag('2028-02-29')).toMatchObject({ dag: 424, inhaal: true });
-    expect(roosterDag('2028-03-01').dag).toBe(425);
-    expect(roosterDag('2028-12-31').dag).toBe(730);
-  });
-  it('datum van een dag', () => {
-    expect(datumVanDag(1)).toBe('2027-01-01');
-    expect(datumVanDag(425)).toBe('2028-03-01');
-    expect(datumVanDag(730)).toBe('2028-12-31');
+  it('start op de 31e: korte maanden tellen tot hun laatste dag', () => {
+    const m = leesplanMaanden('2027-01-31');
+    expect(m[0].tot).toBe(28);
+    expect(m.every((x, i) => x.nr === i + 1)).toBe(true);
   });
 });
 

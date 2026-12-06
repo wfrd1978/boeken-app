@@ -70,3 +70,11 @@ describe('vertaling bij een aantekening', () => {
     expect(a.vertaling).toBe('HSV');
   });
 });
+
+describe('start van het leesplan', () => {
+  it('de vroegste afgevinkte datum, anders vandaag', async () => {
+    const { startDatum } = await import('../src/bijbelplan.js');
+    expect(startDatum({}, '2026-12-07')).toBe('2026-12-07');
+    expect(startDatum({ 2: { ot: '2026-12-09' }, 1: { ot: '2026-12-08', nt: '2026-12-10' } }, '2026-12-20')).toBe('2026-12-08');
+  });
+});

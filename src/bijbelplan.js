@@ -60,6 +60,13 @@ export function huidigeDag(rooster, v, vandaag = vandaagIso()) {
   return { dag: eersteOpen || rooster.length, klaar: !eersteOpen, volgende: eersteOpen };
 }
 
+// Wanneer je begon met het leesplan: de vroegste datum waarop je iets afvinkte. Nog niet
+// begonnen? Dan vandaag (de maanden schuiven mee tot je start).
+export function startDatum(v, vandaag = vandaagIso()) {
+  const datums = Object.values(v ?? {}).flatMap((d) => [d?.ot, d?.nt]).filter((x) => typeof x === 'string');
+  return datums.length ? datums.sort()[0] : vandaag;
+}
+
 export function telKlaar(rooster, v) {
   return rooster.filter((e) => dagKlaar(v, e)).length;
 }

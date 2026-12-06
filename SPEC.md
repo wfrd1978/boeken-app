@@ -343,3 +343,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Aantekeningen in één nieuwe stijl (crèmekleurige kaart, schreefletter, bij de Bijbel het vers erboven); plan voor delen als afbeelding, tekst en pdf. |
 | 2026-12-06 | Voorkeuren doorlopen vraagt of je meedoet met De Bijbel in twee jaar (kaartje bovenaan Actueel of weg) en of je een eigen epub hebt (anders BasisBijbel). Bijbelkaartje is een blok van Actueel inrichten. De Bijbel zonder epub: alle hoofdstukken via de BasisBijbel in een venster. |
 | 2026-12-06 | Bijbelvragen bij Voorkeuren doorlopen en De Bijbel via de BasisBijbel: getest en goed. |
+| 2026-12-07 | Bijbelleesplan begint niet meer op 1 januari: de maanden in het Leesplan tellen vanaf je eerste leesdag (Maand 1 tot 24, Jaar 1 en Jaar 2). |

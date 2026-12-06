@@ -70,8 +70,8 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
-import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag, HOOFDSTUKKEN_BB } from './bijbel.js';
-import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
+import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
+import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
@@ -3180,7 +3180,7 @@ async function toonVoorkeuren(stap = 1) {
       <label class="v-geen"><input type="checkbox" id="v-geen-doel"${profiel.leesdoelen && !doel ? ' checked' : ''} /> Liever geen leesdoel</label>`,
     4: `
       <h1>Doe je mee met De Bijbel in twee jaar?</h1>
-      <p>Elke dag een gedeelte uit het Oude en het Nieuwe Testament, met de podcast van Groot Nieuws Radio erbij. Je begint op 1 januari 2027 of wanneer je wilt; het plan loopt op dagen, niet op de kalender.</p>
+      <p>Elke dag een gedeelte uit het Oude en het Nieuwe Testament, met de podcast van Groot Nieuws Radio erbij. Je begint wanneer je wilt; het plan loopt op dagen, niet op de kalender.</p>
       <div class="keuzes" id="v-bijbel">
         <button class="keuze${meeBijbel ? ' actief' : ''}" data-ja="1">Ja, doe mee</button>
         <button class="keuze${!meeBijbel ? ' actief' : ''}" data-ja="0">Nee</button>
@@ -6572,24 +6572,11 @@ async function toonBijbel() {
   });
 }
 
-// Leesplan per maand van het rooster (januari 2027 = dag 1 tot 31, enzovoort; 24 maanden).
-// Bovenaan een raster met alle maanden (hoe ver je in elke maand bent); daaronder alleen de dagen
-// van de gekozen maand, standaard de maand waarin je nu leest.
+// Leesplan per maand, geteld vanaf de dag waarop je begon (Maand 1 tot 24; nog niet begonnen:
+// vanaf vandaag). Bovenaan een raster met alle maanden (hoe ver je in elke maand bent); daaronder
+// alleen de dagen van de gekozen maand, standaard de maand waarin je nu leest.
 // Tik op een dag om te lezen, op het rondje om hem (weer) af te vinken.
 let lpBlok = null;
-const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-let lpMaanden = null;
-function leesplanMaanden(rooster) {
-  if (lpMaanden?.length) return lpMaanden;
-  const uit = [];
-  for (const e of rooster) {
-    const [jaar, maand] = datumVanDag(e.d).split('-').map(Number);
-    const laatste = uit.at(-1);
-    if (laatste && laatste.jaar === jaar && laatste.maand === maand) laatste.tot = e.d;
-    else uit.push({ jaar, maand, van: e.d, tot: e.d });
-  }
-  return (lpMaanden = uit);
-}
 async function toonBijbelRooster(blijf = false) {
   const scroll = window.scrollY;
   ruimCoversOp();
@@ -6600,17 +6587,17 @@ async function toonBijbelRooster(blijf = false) {
   const vandaagDag = nu.dag;
   const klaar = telKlaar(rooster, v);
   const procent = Math.round((klaar / 730) * 1000) / 10;
-  const maanden = leesplanMaanden(rooster);
+  const maanden = leesplanMaanden(startDatum(v), rooster.length);
   const blokVan = (d) => Math.max(0, maanden.findIndex((m) => d >= m.van && d <= m.tot));
   const blokken = maanden.length;
   if (!blijf || lpBlok === null) lpBlok = blokVan(vandaagDag);
   let raster = '';
   maanden.forEach((m, b) => {
-    if (b === 0 || m.jaar !== maanden[b - 1].jaar) raster += `${b ? '</div>' : ''}<span class="lp-jaar">${m.jaar}</span><div class="lp-raster">`;
+    if (b % 12 === 0) raster += `${b ? '</div>' : ''}<span class="lp-jaar">Jaar ${b / 12 + 1}</span><div class="lp-raster">`;
     const dagen = rooster.slice(m.van - 1, m.tot);
     const af = dagen.filter((e) => dagKlaar(v, e)).length;
-    raster += `<button class="lp-blok${b === lpBlok ? ' gekozen' : ''}${b === blokVan(vandaagDag) ? ' nu' : ''}${af === dagen.length ? ' vol' : ''}" data-blok="${b}" aria-label="${MAANDEN[m.maand - 1]} ${m.jaar}, dag ${m.van} tot ${m.tot}">
-        <span>${m.maand === 3 ? 'mrt' : MAANDEN[m.maand - 1].slice(0, 3)}</span><i style="height:${Math.round((af / dagen.length) * 100)}%"></i>
+    raster += `<button class="lp-blok${b === lpBlok ? ' gekozen' : ''}${b === blokVan(vandaagDag) ? ' nu' : ''}${af === dagen.length ? ' vol' : ''}" data-blok="${b}" aria-label="Maand ${m.nr}, dag ${m.van} tot ${m.tot}">
+        <span>${m.nr}</span><i style="height:${Math.round((af / dagen.length) * 100)}%"></i>
       </button>`;
   });
   raster += '</div>';
@@ -6630,7 +6617,6 @@ async function toonBijbelRooster(blijf = false) {
       </div>`;
     })
     .join('');
-  const naam = MAANDEN[gekozen.maand - 1];
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
@@ -6642,11 +6628,11 @@ async function toonBijbelRooster(blijf = false) {
       <div class="tegel"><strong>${procent.toLocaleString('nl-NL')}<small>%</small></strong><span>van de Bijbel</span></div>
       <div class="tegel"><strong>${730 - klaar}</strong><span>dagen te gaan</span></div>
     </div>
-    <div class="lp-raster-kop"><h3 class="lp-maand">Per maand</h3><span class="zacht klein">volgens het rooster</span></div>
+    <div class="lp-raster-kop"><h3 class="lp-maand">Per maand</h3><span class="zacht klein">${klaar ? 'vanaf je eerste leesdag' : 'begint als je gaat lezen'}</span></div>
     ${raster}
     <div class="lp-blokkop">
       <button class="lp-pijl" data-stap="-1" aria-label="Vorige maand"${lpBlok === 0 ? ' disabled' : ''}>‹</button>
-      <h3>${naam[0].toUpperCase() + naam.slice(1)} ${gekozen.jaar}<small>Dag ${gekozen.van} – ${gekozen.tot}</small></h3>
+      <h3>Maand ${gekozen.nr}<small>Dag ${gekozen.van} – ${gekozen.tot}</small></h3>
       <button class="lp-pijl" data-stap="1" aria-label="Volgende maand"${lpBlok >= blokken - 1 ? ' disabled' : ''}>›</button>
     </div>
     ${lpBlok !== blokVan(vandaagDag) ? `<button class="link-knop lp-naar-vandaag">Terug naar dag ${vandaagDag}</button>` : ''}
