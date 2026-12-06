@@ -2457,7 +2457,10 @@ function tekenMeerdere(rijen, mijnBoeken, nr) {
   const vak = document.getElementById('meer-uitslag');
   if (!vak) return;
   ruimOp(lijstLinks);
-  let status = 'Wil ik lezen';
+  // Status en Kobo-keuzes op de lijst zelf bewaren, zodat ze blijven staan als je 'Ander resultaat' kiest.
+  rijen.status ??= 'Wil ik lezen';
+  rijen.bezit ??= {};
+  const bezitZichtbaar = () => ['Wil ik lezen', 'Bezig'].includes(rijen.status);
   const aantal = () => rijen.filter((r) => r.aan).length;
   vak.innerHTML = `
     <p class="label">Gevonden</p>
@@ -2484,7 +2487,13 @@ function tekenMeerdere(rijen, mijnBoeken, nr) {
     </ul>
     <p class="label">Zet ze op</p>
     <div class="keuzes" id="meer-status">
-      ${['Wil ik lezen', 'Bezig', 'Gelezen'].map((s) => `<button class="keuze${s === status ? ' actief' : ''}" data-s="${s}">${statusNaam(s)}</button>`).join('')}
+      ${['Wil ik lezen', 'Bezig', 'Gelezen'].map((s) => `<button class="keuze${s === rijen.status ? ' actief' : ''}" data-s="${s}">${statusNaam(s)}</button>`).join('')}
+    </div>
+    <div id="meer-bezit-blok"${bezitZichtbaar() ? '' : ' hidden'}>
+      <p class="label">Kobo en boek <span class="zacht">(voor alle aangevinkte boeken)</span></p>
+      <div class="keuzes" id="meer-bezit">
+        ${Object.values(BEZIT).map((x) => `<button class="keuze${rijen.bezit[x.veld] ? ' actief' : ''}" data-veld="${x.veld}">${x.naam}</button>`).join('')}
+      </div>
     </div>
     <button class="hoofdknop" id="meer-voeg">Voeg ${aantal()} ${aantal() === 1 ? 'boek' : 'boeken'} toe</button>`;
   const voegKnop = document.getElementById('meer-voeg');
@@ -2511,8 +2520,16 @@ function tekenMeerdere(rijen, mijnBoeken, nr) {
   document.getElementById('meer-status').addEventListener('click', (e) => {
     const k = e.target.closest('.keuze');
     if (!k) return;
-    status = k.dataset.s;
+    rijen.status = k.dataset.s;
     document.querySelectorAll('#meer-status .keuze').forEach((x) => x.classList.toggle('actief', x === k));
+    document.getElementById('meer-bezit-blok').hidden = !bezitZichtbaar();
+  });
+  // Net als bij één boek toevoegen: elk aan of uit, meerdere tegelijk kan.
+  document.getElementById('meer-bezit').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-veld]');
+    if (!knop) return;
+    rijen.bezit[knop.dataset.veld] = !rijen.bezit[knop.dataset.veld];
+    knop.classList.toggle('actief', rijen.bezit[knop.dataset.veld]);
   });
   voegKnop.addEventListener('click', async () => {
     voegKnop.disabled = true;
@@ -2520,13 +2537,15 @@ function tekenMeerdere(rijen, mijnBoeken, nr) {
     const gekozen = rijen.filter((r) => r.aan);
     // Twee regels die op hetzelfde boek uitkomen ('Inferno' en 'Inferno – Dan Brown'): één keer toevoegen.
     const toegevoegd = [];
+    const status = rijen.status;
+    const labels = bezitZichtbaar() ? Object.fromEntries(Object.entries(rijen.bezit).filter(([, aan]) => aan)) : {};
     try {
       for (const r of gekozen) {
         const b = r.gevonden[r.keuze] ?? { titel: r.regel.titel, auteurs: r.regel.auteur ? [r.regel.auteur] : [] };
         if (vindDubbel(b, toegevoegd)) continue;
         toegevoegd.push(b);
         // Cover, gegevens, synopsis en reeks komen daarna vanzelf op de achtergrond.
-        await boekToevoegen({ ...b, status, categorie: raadCategorie(b, mijnBoeken), bron: 'meerdere', verrijkt: false });
+        await boekToevoegen({ ...b, ...labels, status, categorie: raadCategorie(b, mijnBoeken), bron: 'meerdere', verrijkt: false });
       }
     } catch {
       melding('Toevoegen lukte niet helemaal. Kijk even in je lijst wat er al staat.');

@@ -316,3 +316,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-05 | Backupblok inklapbaar zoals de andere blokken; open als een backup nodig is. Ter test. |
 | 2026-12-05 | Controle beide apps: kleine verschillen gelijkgetrokken (marge knoppen jaaranalyse en welkomstscherm, label 'Gekocht' zonder e-reader, '0 met vijf sterren' niet meer tonen). |
 | 2026-12-05 | De gebruiker heeft alles getest: alle onderdelen die op 'ter test' stonden, staan op 'getest en goed'. |
+| 2026-12-06 | Meerdere boeken: blok Kobo en boek (Wacht op Kobo Plus, Gedownload in Kobo, Papieren boek gekocht) onder Zet ze op, alleen bij Wil ik lezen en Aan het lezen; geldt voor alle aangevinkte boeken. Status en keuzes blijven staan bij Ander resultaat. Ook in de deelbare app. |

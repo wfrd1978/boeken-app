@@ -96,7 +96,7 @@ Volgorde en keuzes bepaalt de gebruiker; bij elk idee eerst kort de opties en ko
 - ~~**Nieuw logo**~~ — getest en klaar (7 nov): open boek met gouden legger, in beide apps.
 - ~~**Instellingen en profiel compacter**~~ — getest en klaar (7 nov).
 - ~~**Ondertitel apart in beeld**~~ — getest en klaar (8 nov), in beide apps.
-- ~~**Kobo- en boekkeuzes bij het toevoegen**~~ — getest en klaar (8 nov): Wacht op Kobo Plus, Gedownload in Kobo en Papieren boek gekocht al bij Wil ik lezen en Aan het lezen. Ook in de deelbare app (8 nov). Nog niet bij Meerdere boeken.
+- ~~**Kobo- en boekkeuzes bij het toevoegen**~~ — getest en klaar (8 nov): Wacht op Kobo Plus, Gedownload in Kobo en Papieren boek gekocht al bij Wil ik lezen en Aan het lezen. Ook in de deelbare app (8 nov). Sinds 6 dec ook bij Meerdere boeken, voor alle aangevinkte boeken tegelijk (ter test), in beide apps.
 - ~~**Zoekveld boven het toetsenbord**~~ — getest en klaar (28 nov): tik je in het zoekveld, dan komt het bovenaan het scherm te staan in plaats van achter het toetsenbord. Ook in de deelbare app.
 - **Engelse synopsis vertalen** — eerst niet (29 nov), op 5 dec toch gekozen: Engelse synopsissen worden automatisch vertaald met MyMemory (getest en goed). Sinds 5 dec wordt ook een Engelse schrijverstekst (Engelse Wikipedia, Open Library) vertaald, pas als je hem bekijkt, één keer, en bewaard (`tekstNl`); tekst tussen sterretjes (*titel*) wordt vetgedrukt getoond — getest en goed (5 dec).
 - ~~**Boeken Wrapped**~~ — getest en klaar (4 dec): het leesjaar als schermvullende kaarten met covers, eigen recensiezinnen, lezerstype, Wil ik lezen-plank en deelafbeelding; opent vanzelf op 31 december (of daarna in januari); tegel op het startscherm in plaats van de gele melding. Ook in de deelbare app.
