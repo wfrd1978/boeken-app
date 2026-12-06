@@ -2198,3 +2198,21 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .ns-rechts { justify-self: end; display: inline-flex; align-items: center; gap: 2px; }
 .ns-deel { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--accent); cursor: pointer; border-radius: 50%; }
 .ns-deel svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* De Bijbel rustiger: vertaling als knopje bij de titel, slanke Verder lezen, kleine snelknoppen */
+.bb-titelrij { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.bb-titelrij h1 { flex: 1 1 auto; }
+.bb-titelrij .bv-vertaling { flex: none; font-size: 0.8rem; padding: 7px 12px; }
+.bb-verder { padding: 12px 16px; margin: 0 0 12px; border-radius: 14px; grid-template-columns: auto 1fr auto; column-gap: 12px; }
+.bb-verder span { grid-column: 1; grid-row: 1; font-size: 0.68rem; }
+.bb-verder strong { grid-column: 2; grid-row: 1; font-size: 1.1rem; }
+.bb-verder b { grid-column: 3; grid-row: 1; font-size: 1.3rem; }
+.bb-snel { display: flex; gap: 8px; margin: 0 0 16px; }
+.bb-snel a { flex: 1; display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--vlak); color: var(--tekst); text-decoration: none; font-size: 0.9rem; font-weight: 700; }
+.bb-snel small { font-weight: 500; color: var(--zacht); }
+.bb-snel b { margin-left: auto; color: var(--accent); }
+.bb-volgorde { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin: -4px 0 8px; font-size: 0.8rem; }
+.bb-volgorde span { color: var(--zacht); margin-right: 4px; }
+.bb-volgorde button { border: 0; background: none; padding: 6px 7px; font: inherit; font-weight: 600; color: var(--zacht); cursor: pointer; border-radius: 8px; }
+.bb-volgorde button.aan { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.bb-boek > summary { padding: 12px 16px; font-size: 1rem; }

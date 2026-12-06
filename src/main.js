@@ -6631,17 +6631,17 @@ function bewaardTestament() {
 async function toonBijbel() {
   ruimCoversOp();
   const info = await bijbelInfo().catch(() => null);
-  const kop = `
-    <header class="kop">
-      <a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Actueel</a>
-      <h1>${tweeKleur('De ', 'Bijbel')}</h1>
-    </header>`;
   // Zonder eigen epub: de hele Bijbel via de BasisBijbel, elk hoofdstuk in een venster.
   const aantallen = info ? await hoofdstukAantallen() : HOOFDSTUKKEN_BB;
   const plek = bijbelLeesplek();
   const boeken = BIJBELBOEKEN.filter(([c]) => aantallen[c]);
   const keuzeVertaling = info ? await vertalingKeuze(info, 'bb-kies') : '';
-  const alleVertalingen = info ? await bijbelVertalingen().catch(() => []) : [];
+  // Rustige kop: de vertaling als klein knopje naast de titel (tik: kies een andere).
+  const kop = `
+    <header class="kop">
+      <a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Actueel</a>
+      <div class="bb-titelrij"><h1>${tweeKleur('De ', 'Bijbel')}</h1>${info ? keuzeVertaling : ''}</div>
+    </header>`;
   const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
   const plekInNt = plek && boeken.findIndex(([c]) => c === plek.code) >= nt;
   const pijl = '<svg class="bb-pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -6685,17 +6685,10 @@ async function toonBijbel() {
       <h3 class="bb-deelkop">${titel}</h3>
       <div class="bb-lijst">${lijst(rij)}</div>
     </div>`;
+  const planKlaar = telKlaar((await haalBijbelRooster()) ?? [], await bijbelVoortgang());
+  const aantN = (await bijbelAantekeningen()).length;
   app.innerHTML = `${kop}
-    ${
-      !info
-        ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>`
-        : keuzeVertaling.includes('vertaling-kies')
-          ? `<div class="bb-vertalingen" role="tablist" aria-label="Vertaling">${alleVertalingen
-              .map((v) => `<button role="tab" class="bb-vt${v.id === info.id ? ' aan' : ''}" data-id="${veilig(v.id)}" aria-selected="${v.id === info.id}"><strong>${veilig(v.kort)}</strong></button>`)
-              .join('')}</div>
-             <p class="zacht bb-vertaling">${veilig(info.titel)}<span class="bb-vt-uitleg">${VERTALING_UITLEG[info.kort] ? ` · ${veilig(VERTALING_UITLEG[info.kort])}` : ''}</span></p>`
-          : `<p class="zacht bb-vertaling">${veilig(info.titel)}</p>`
-    }
+    ${!info ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>` : ''}
     ${
       plek && aantallen[plek.code]
         ? `<button class="bb-verder" data-code="${plek.code}" data-h="${plek.hoofdstuk}">
@@ -6703,9 +6696,9 @@ async function toonBijbel() {
            </button>`
         : ''
     }
-    <div class="bb-tegels">
-      <a class="bb-tegel" href="#/bijbel/rooster"><span>Leesplan</span><strong>${telKlaar((await haalBijbelRooster()) ?? [], await bijbelVoortgang())} <small>van 730</small></strong><em>Bijbel in twee jaar ›</em></a>
-      <a class="bb-tegel" href="#/bijbel/aantekeningen"><span>Aantekeningen</span><strong>${(await bijbelAantekeningen()).length}</strong><em>Bekijk alle ›</em></a>
+    <div class="bb-snel">
+      <a href="#/bijbel/rooster">Leesplan <small>${planKlaar}/730</small> <b aria-hidden="true">›</b></a>
+      <a href="#/bijbel/aantekeningen">Aantekeningen <small>${aantN}</small> <b aria-hidden="true">›</b></a>
     </div>
     <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>
     <div id="bb-sprong"></div>
@@ -6713,7 +6706,7 @@ async function toonBijbel() {
       <button data-testament="ot"${testament === 'ot' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Oude Testament</button>
       <button data-testament="nt"${testament === 'nt' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Nieuwe Testament</button>
     </nav>
-    <div class="bb-sorteer" role="group" aria-label="Volgorde van de boeken">
+    <div class="bb-volgorde" role="group" aria-label="Volgorde van de boeken"><span>Volgorde</span>
       ${[['bijbel', 'Bijbel'], ['alfabet', 'A–Z'], ['laatst', 'Laatst gelezen']].map(([id, naam]) => `<button data-sorteer="${id}"${sortering === id ? ' class="aan" aria-pressed="true"' : ' aria-pressed="false"'}>${naam}</button>`).join('')}
     </div>
     ${deel('ot', 'Oude Testament', boeken.slice(0, nt))}
@@ -6729,13 +6722,12 @@ async function toonBijbel() {
       toonBijbel();
     })
   );
-  app.querySelectorAll('.bb-vt').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.classList.contains('aan')) return;
-      kiesVertaling(b.dataset.id);
-      toonBijbel();
-    })
-  );
+  app.querySelector('.bb-titelrij .vertaling-kies')?.addEventListener('click', async () => {
+    const id = await kiesVertalingVenster();
+    if (id == null) return;
+    kiesVertaling(id);
+    toonBijbel();
+  });
   const lees = (code, h) => {
     if (info) return openBijbelLezer({ los: { code, hoofdstuk: h } });
     bewaarLeesplek(code, h);
