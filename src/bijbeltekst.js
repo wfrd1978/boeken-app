@@ -45,7 +45,7 @@ const RANG = { eerste: '1 ', tweede: '2 ', derde: '3 ' };
 export function kaleBoeknaam(t) {
   return t
     .replace(/^het evangelie volgens\s+/i, '')
-    .replace(/^de handelingen van de apostelen$/i, 'Handelingen')
+    .replace(/^(?:de\s+)?handelingen van de apostelen$/i, 'Handelingen')
     .replace(/^openbaring van johannes$/i, 'Openbaring')
     .replace(/^de\s+(?:(eerste|tweede|derde)\s+)?brief\s+(?:aan|van)\s+(?:de\s+)?/i, (_, r) => RANG[r?.toLowerCase()] ?? '')
     .trim();
@@ -66,14 +66,60 @@ function tekstBlok(html, regels) {
   return v.length ? { k: 'p', v } : null;
 }
 
+// Bestandsnamen in deze epubs volgen de OSIS-afkortingen ('1Chr-2.html'): de reserve als de kop geen
+// bekende boeknaam heeft (de BGT schrijft bijvoorbeeld 'Het eerste boek Kronieken').
+const OSIS = { Gen: 'GEN', Exod: 'EXO', Lev: 'LEV', Num: 'NUM', Deut: 'DEU', Josh: 'JOS', Judg: 'JDG', Ruth: 'RUT', '1Sam': '1SA', '2Sam': '2SA', '1Kgs': '1KI', '2Kgs': '2KI', '1Chr': '1CH', '2Chr': '2CH', Ezra: 'EZR', Neh: 'NEH', Esth: 'EST', Job: 'JOB', Ps: 'PSA', Prov: 'PRO', Eccl: 'ECC', Song: 'SNG', Isa: 'ISA', Jer: 'JER', Lam: 'LAM', Ezek: 'EZK', Dan: 'DAN', Hos: 'HOS', Joel: 'JOL', Amos: 'AMO', Obad: 'OBA', Jonah: 'JON', Mic: 'MIC', Nah: 'NAM', Hab: 'HAB', Zeph: 'ZEP', Hag: 'HAG', Zech: 'ZEC', Mal: 'MAL', Matt: 'MAT', Mark: 'MRK', Luke: 'LUK', John: 'JHN', Acts: 'ACT', Rom: 'ROM', '1Cor': '1CO', '2Cor': '2CO', Gal: 'GAL', Eph: 'EPH', Phil: 'PHP', Col: 'COL', '1Thess': '1TH', '2Thess': '2TH', '1Tim': '1TI', '2Tim': '2TI', Titus: 'TIT', Phlm: 'PHM', Heb: 'HEB', Jas: 'JAS', '1Pet': '1PE', '2Pet': '2PE', '1John': '1JN', '2John': '2JN', '3John': '3JN', Jude: 'JUD', Rev: 'REV' };
+export function uitBestand(naam) {
+  const m = String(naam ?? '').match(/([1-3]?[A-Za-z]+)-(\d+)\.x?html?$/);
+  return m && OSIS[m[1]] && Number(m[2]) > 0 ? { code: OSIS[m[1]], hoofdstuk: Number(m[2]) } : null;
+}
+
+// BGT-opmaak: elke alinea, kop en dichtregel is een eigen <p> met een soort (p, pvolg, q, s, ms, cl, sp).
+// Opeenvolgende dichtregels vormen samen één blok; een lege alinea sluit het blok af.
+function alineas(xhtml) {
+  const blokken = [];
+  let lied = null;
+  for (const [, soort = '', html] of xhtml.matchAll(/<p(?: class="([^"]*)")?>([\s\S]*?)<\/p>/g)) {
+    if (/^q\d?$/.test(soort)) {
+      const rij = verzen(html);
+      if (!rij.length) continue;
+      if (!lied) blokken.push((lied = { k: 'q', r: [] }));
+      lied.r.push(rij);
+      continue;
+    }
+    lied = null;
+    const t = tekstVan(html).trim();
+    if (!t) continue;
+    if (/^(s|ms|cl|s\d)$/.test(soort)) blokken.push({ k: 'kop', t });
+    else if (soort === 'sp') blokken.push({ k: 'spreker', t });
+    else {
+      const v = verzen(html);
+      if (v.length) blokken.push({ k: 'p', v });
+    }
+  }
+  return blokken;
+}
+
 // Eén hoofdstuk (XHTML uit de epub) -> { boek, code, hoofdstuk, blokken }.
 // Blokken: { k: 'kop', t } | { k: 'spreker', t } | { k: 'p', v: [[vers, tekst]] } | { k: 'q', r: [[[vers, tekst]], ...] }
 // regels: losse regels in de HTML zijn dichtregels (BasisBijbel).
-export function leesHoofdstuk(xhtml, { regels = false } = {}) {
-  const titel = tekstVan(xhtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
+export function leesHoofdstuk(xhtml, { regels = false, bestand = '' } = {}) {
+  const kop = (tag) => tekstVan(xhtml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? '').trim();
+  let titel = kop('h2');
+  // BGT: het eerste hoofdstuk heet 'Hoofdstuk 1' onder de boeknaam (h1); een psalm heeft geen h2,
+  // dan staat de boeknaam in de paginatitel en het nummer in 'Psalm 23'.
+  const hfd = titel.match(/^hoofdstuk\s+(\d+)$/i);
+  if (hfd) titel = `${kop('h1')} ${hfd[1]}`;
+  else if (!titel && /<p class="cl">/.test(xhtml)) titel = `${kop('title')} ${tekstVan(xhtml.match(/<p class="cl">([\s\S]*?)<\/p>/)[1]).replace(/\D/g, '')}`;
   const m = titel.match(/^(.*?)(?:\s+(\d+))?$/);
-  const code = boekCode(kaleBoeknaam(m?.[1] ?? ''));
+  let code = boekCode(kaleBoeknaam(m?.[1] ?? ''));
+  const reserve = uitBestand(bestand);
+  if (!code && reserve && titel) {
+    code = reserve.code;
+    m[2] = String(reserve.hoofdstuk);
+  }
   if (!code) return null;
+  if (/<p class="(?:p|q\d?|pvolg)">/.test(xhtml)) return { boek: m[1], code, hoofdstuk: Number(m[2] ?? 1), blokken: alineas(xhtml) };
   let lijf = xhtml.slice(xhtml.indexOf('</h2>') + 5);
   // Voetnoten en de regel van de uitgever ('bedankt … voor het aanschaffen') horen niet bij de tekst.
   lijf = lijf.replace(/<div class="notesContainer">[\s\S]*$/, '').replace(/<div class="socont">[\s\S]*$/, '');
@@ -158,7 +204,7 @@ export async function laadBijbel(buffer, voortgang = () => {}) {
   const boeken = {};
   let hoofdstukken = 0;
   for (let i = 0; i < html.length; i++) {
-    const h = leesHoofdstuk(await leesTekst(bestanden, html[i]), { regels });
+    const h = leesHoofdstuk(await leesTekst(bestanden, html[i]), { regels, bestand: html[i] });
     if (h?.blokken.length) {
       (boeken[h.code] ??= {})[h.hoofdstuk] = h.blokken;
       hoofdstukken++;

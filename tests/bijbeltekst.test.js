@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leesHoofdstuk, vertalingNaam } from '../src/bijbeltekst.js';
+import { leesHoofdstuk, vertalingNaam, uitBestand } from '../src/bijbeltekst.js';
 
 // Verzonnen voorbeeld in dezelfde opbouw als een Bijbel-epub (geen echte Bijbeltekst).
 const PROSA = `<html><body><div><div class="chapnavcontainer"><a href="x">[INHOUD]</a></div><h2>Genesis 1</h2>
@@ -82,5 +82,25 @@ describe('BasisBijbel-opmaak', () => {
   });
   it('herkent de BasisBijbel aan de titel', () => {
     expect(vertalingNaam('BasisBijbel')).toEqual({ kort: 'BB', telling: 'bb' });
+  });
+});
+
+describe('BGT-opmaak', () => {
+  // Verzonnen tekst: elke alinea, kop en dichtregel een eigen <p>.
+  it('leest alinea’s, koppen en dichtregels', () => {
+    const x = '<h2>Genesis 2</h2><p class="s">Kop</p><p class="p"><span class="verseNum">1 </span>Een. <span class="verseNum">2-3 </span>Twee.</p><p class="q"><span class="verseNum">4 </span>Regel a,</p><p class="q">regel b.</p><p> </p><p class="q"><span class="verseNum">5 </span>Regel c.</p>';
+    expect(leesHoofdstuk(x).blokken).toEqual([
+      { k: 'kop', t: 'Kop' },
+      { k: 'p', v: [[1, 'Een.'], ['2-3', 'Twee.']] },
+      { k: 'q', r: [[[4, 'Regel a,']], [[null, 'regel b.']]] },
+      { k: 'q', r: [[[5, 'Regel c.']]] },
+    ]);
+  });
+  it('vindt het boek via h1, de psalmkop of de bestandsnaam', () => {
+    expect(leesHoofdstuk('<title>Ruth</title><h1>Ruth</h1><h2>Hoofdstuk 1</h2><p class="p"><span class="verseNum">1 </span>A.</p>')).toMatchObject({ code: 'RUT', hoofdstuk: 1 });
+    expect(leesHoofdstuk('<title>Psalmen</title><p class="cl">Psalm 23</p><p class="q"><span class="verseNum">1 </span>A.</p>')).toMatchObject({ code: 'PSA', hoofdstuk: 23 });
+    expect(leesHoofdstuk('<h1>Het eerste boek Kronieken</h1><h2>Hoofdstuk 1</h2><p class="p"><span class="verseNum">1 </span>A.</p>', { bestand: 'Ops/1Chr-1.html' })).toMatchObject({ code: '1CH', hoofdstuk: 1 });
+    expect(uitBestand('Ops/Ps-0.html')).toBe(null);
+    expect(vertalingNaam('Bijbel in Gewone Taal')).toEqual({ kort: 'BGT', telling: 'nbg' });
   });
 });
