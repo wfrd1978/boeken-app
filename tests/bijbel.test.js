@@ -78,3 +78,16 @@ describe('bereik met samen genummerde verzen', () => {
     expect(inBereik('23-24', '26-40')).toBe(false);
   });
 });
+
+import { buurHoofdstuk, BIJBELBOEKEN } from '../src/bijbel.js';
+describe('bladeren', () => {
+  const aantal = { GEN: 50, EXO: 40, MAL: 3, MAT: 28, REV: 22 };
+  it('volgend en vorig hoofdstuk, ook over een boek heen', () => {
+    expect(buurHoofdstuk('GEN', 6, 1, aantal)).toMatchObject({ code: 'GEN', hoofdstuk: 7 });
+    expect(buurHoofdstuk('GEN', 50, 1, aantal)).toMatchObject({ code: 'EXO', hoofdstuk: 1, boek: 'Exodus' });
+    expect(buurHoofdstuk('MAT', 1, -1, aantal)).toMatchObject({ code: 'MAL', hoofdstuk: 3 });
+    expect(buurHoofdstuk('GEN', 1, -1, aantal)).toBe(null);
+    expect(buurHoofdstuk('REV', 22, 1, aantal)).toBe(null);
+  });
+  it('66 boeken', () => expect(BIJBELBOEKEN.length).toBe(66));
+});

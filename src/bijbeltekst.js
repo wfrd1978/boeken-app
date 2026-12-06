@@ -103,7 +103,15 @@ export async function laadBijbel(buffer, voortgang = () => {}) {
     const oud = (await db.instellingen.get(META))?.waarde;
     for (const code of oud?.boeken ?? []) await db.instellingen.delete(BOEK(code));
     for (const [code, h] of Object.entries(boeken)) await db.instellingen.put({ sleutel: BOEK(code), waarde: h });
-    await db.instellingen.put({ sleutel: META, waarde: { titel, ...naam, boeken: Object.keys(boeken), hoofdstukken, op: new Date().toISOString() } });
+    await db.instellingen.put({ sleutel: META, waarde: {
+        titel,
+        ...naam,
+        boeken: Object.keys(boeken),
+        aantallen: Object.fromEntries(Object.entries(boeken).map(([c, h]) => [c, Math.max(...Object.keys(h).map(Number))])),
+        hoofdstukken,
+        op: new Date().toISOString(),
+      },
+    });
   });
   return { titel, ...naam, hoofdstukken };
 }
@@ -122,4 +130,21 @@ export async function verwijderBijbel() {
     for (const code of oud?.boeken ?? []) await db.instellingen.delete(BOEK(code));
     await db.instellingen.delete(META);
   });
+}
+
+// Hoeveel hoofdstukken elk boek in de ingeladen Bijbel heeft (één keer uitgerekend en onthouden).
+let aantallenCache = null;
+export async function hoofdstukAantallen() {
+  const info = await bijbelInfo();
+  if (!info) return {};
+  if (info.aantallen) return info.aantallen;
+  if (aantallenCache?.op === info.op) return aantallenCache.a;
+  const a = {};
+  for (const code of info.boeken) {
+    const h = (await db.instellingen.get(BOEK(code)))?.waarde ?? {};
+    a[code] = Math.max(0, ...Object.keys(h).map(Number));
+  }
+  aantallenCache = { op: info.op, a };
+  await db.instellingen.put({ sleutel: META, waarde: { ...info, aantallen: a } });
+  return a;
 }

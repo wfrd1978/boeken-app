@@ -327,3 +327,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Kaartje 'Je leesmaand' in de kleur van de covers van die maand (anders groen, niet meer blauw), in beide apps. |
 | 2026-12-06 | De Bijbel in twee jaar, stap 1: kaartje bovenaan Actueel met leesvenster (bible.com, BasisBijbel) en speler voor de Bijbelpodcast; rooster `public/bijbel.json`, `src/bijbel.js`; CSP: media-src https:, frame-src www.bible.com. |
 | 2026-12-06 | De Bijbel in twee jaar, stap 2: eigen Bijbel (epub, bijv. NBV) inladen in Instellingen en lezen in de app; alleen op de telefoon, niet in de backup; `src/epub.js`, `src/bijbeltekst.js`, telling NBG bij Joël en Maleachi. |
+| 2026-12-06 | De Bijbel in twee jaar, stap 2b: doorklikken naar het tweede gedeelte en het volgende hoofdstuk, nieuw kaartje, pagina De Bijbel (`#/bijbel`) met boeken en hoofdstukken, de Bijbel bij Nu aan het lezen. |

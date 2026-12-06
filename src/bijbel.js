@@ -122,3 +122,40 @@ export function datumVanDag(dag, start = START) {
 export function minuten(seconden) {
   return Math.max(1, Math.round((seconden || 0) / 60));
 }
+
+// Alle boeken in de gewone volgorde, met hun naam zoals de NBV ze schrijft.
+export const BIJBELBOEKEN = [
+  ['GEN', 'Genesis'], ['EXO', 'Exodus'], ['LEV', 'Leviticus'], ['NUM', 'Numeri'], ['DEU', 'Deuteronomium'],
+  ['JOS', 'Jozua'], ['JDG', 'Rechters'], ['RUT', 'Ruth'], ['1SA', '1 Samuel'], ['2SA', '2 Samuel'],
+  ['1KI', '1 Koningen'], ['2KI', '2 Koningen'], ['1CH', '1 Kronieken'], ['2CH', '2 Kronieken'], ['EZR', 'Ezra'],
+  ['NEH', 'Nehemia'], ['EST', 'Ester'], ['JOB', 'Job'], ['PSA', 'Psalmen'], ['PRO', 'Spreuken'], ['ECC', 'Prediker'],
+  ['SNG', 'Hooglied'], ['ISA', 'Jesaja'], ['JER', 'Jeremia'], ['LAM', 'Klaagliederen'], ['EZK', 'Ezechiël'],
+  ['DAN', 'Daniël'], ['HOS', 'Hosea'], ['JOL', 'Joël'], ['AMO', 'Amos'], ['OBA', 'Obadja'], ['JON', 'Jona'],
+  ['MIC', 'Micha'], ['NAM', 'Nahum'], ['HAB', 'Habakuk'], ['ZEP', 'Sefanja'], ['HAG', 'Haggai'], ['ZEC', 'Zacharia'],
+  ['MAL', 'Maleachi'],
+  ['MAT', 'Matteüs'], ['MRK', 'Marcus'], ['LUK', 'Lucas'], ['JHN', 'Johannes'], ['ACT', 'Handelingen'],
+  ['ROM', 'Romeinen'], ['1CO', '1 Korintiërs'], ['2CO', '2 Korintiërs'], ['GAL', 'Galaten'], ['EPH', 'Efeziërs'],
+  ['PHP', 'Filippenzen'], ['COL', 'Kolossenzen'], ['1TH', '1 Tessalonicenzen'], ['2TH', '2 Tessalonicenzen'],
+  ['1TI', '1 Timoteüs'], ['2TI', '2 Timoteüs'], ['TIT', 'Titus'], ['PHM', 'Filemon'], ['HEB', 'Hebreeën'],
+  ['JAS', 'Jakobus'], ['1PE', '1 Petrus'], ['2PE', '2 Petrus'], ['1JN', '1 Johannes'], ['2JN', '2 Johannes'],
+  ['3JN', '3 Johannes'], ['JUD', 'Judas'], ['REV', 'Openbaring'],
+];
+export const EERSTE_NT = 'MAT';
+export const boekNaam = (code) => BIJBELBOEKEN.find(([c]) => c === code)?.[1] ?? code;
+
+// Het hoofdstuk ervoor of erna, ook over de grens van een boek heen.
+// aantallen: { GEN: 50, ... } (hoeveel hoofdstukken elk boek in deze Bijbel heeft).
+export function buurHoofdstuk(code, nr, stap, aantallen) {
+  const codes = BIJBELBOEKEN.map(([c]) => c).filter((c) => aantallen[c]);
+  let i = codes.indexOf(code);
+  if (i < 0) return null;
+  let h = nr + stap;
+  if (h < 1) {
+    if (--i < 0) return null;
+    h = aantallen[codes[i]];
+  } else if (h > aantallen[codes[i]]) {
+    if (++i >= codes.length) return null;
+    h = 1;
+  }
+  return { code: codes[i], hoofdstuk: h, boek: boekNaam(codes[i]) };
+}

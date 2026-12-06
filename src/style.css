@@ -1776,26 +1776,30 @@ img.laadt {
 @media (prefers-reduced-motion: reduce) { img.laadt { animation: none; } }
 
 /* --- De Bijbel in twee jaar: kaartje bovenaan Actueel en leesvenster --- */
-.bijbel-kaart { background: var(--vlak); border-radius: 16px; padding: 14px 16px 12px; margin: 0 0 18px; border-left: 4px solid var(--goud); }
-.bk-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-.bk-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.bk-dag { font-size: 0.78rem; color: var(--zacht); text-align: right; }
-.bk-gedeelte {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; text-align: left;
-  background: none; border: 0; border-top: 1px solid var(--lijn); padding: 9px 0; color: var(--tekst); font: inherit; cursor: pointer;
-}
-.bk-gedeelte:first-of-type { border-top: 0; }
-.bk-soort { grid-column: 1; font-size: 0.72rem; color: var(--zacht); }
-.bk-gedeelte strong { grid-column: 1; font-family: var(--schreef); font-size: 1.15rem; line-height: 1.2; }
-.bk-gedeelte b { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); font-size: 1.4rem; }
-.bk-speler { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--lijn); }
-.bk-speel { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-tekst); font-size: 0.95rem; cursor: pointer; }
+.bijbel-kaart { position: relative; background: var(--bg); border: 1px solid var(--lijn); border-radius: 18px; padding: 16px 16px 12px; margin: 0 0 20px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05); }
+.bk-kop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.bk-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
+.bk-label svg { width: 18px; height: 18px; fill: none; stroke: var(--goud); stroke-width: 1.8; stroke-linejoin: round; }
+.bk-dag { font-size: 0.82rem; font-weight: 700; color: var(--tekst); text-align: right; white-space: nowrap; }
+.bk-dag small { font-weight: 400; color: var(--zacht); font-size: 0.78rem; }
+.bk-voortgang { height: 3px; border-radius: 2px; background: var(--lijn); margin: 10px 0 12px; overflow: hidden; }
+.bk-voortgang i { display: block; height: 100%; min-width: 3px; background: var(--goud); border-radius: 2px; }
+.bk-delen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bk-gedeelte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border: 0; border-radius: 12px; padding: 12px 12px 10px; background: var(--vlak); color: var(--tekst); font: inherit; cursor: pointer; min-height: 104px; }
+.bk-gedeelte:only-child { grid-column: 1 / -1; }
+.bk-soort { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--zacht); }
+.bk-gedeelte strong { font-family: var(--schreef); font-size: 1.12rem; line-height: 1.2; flex: 1; }
+.bk-gedeelte .heel { white-space: nowrap; }
+.bk-lees { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.bk-lees b { font-size: 1rem; }
+.bk-speler { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.bk-speel { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-tekst); font-size: 0.9rem; cursor: pointer; }
 .bk-spoor { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .bk-tekst { font-size: 0.85rem; font-weight: 600; }
 .bk-balk { height: 4px; border-radius: 2px; background: var(--lijn); overflow: hidden; }
 .bk-balk i { display: block; height: 100%; width: 0; background: var(--goud); }
 .bk-terug { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 0.85rem; cursor: pointer; padding: 6px; }
-.bk-geen { margin: 8px 0 0; }
+.bk-geen { margin: 10px 0 0; }
 
 .bijbel-venster { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
 .bv-kop { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--lijn); }
@@ -1818,3 +1822,38 @@ img.laadt {
 .bl-tekst sup { font-size: 0.65em; font-weight: 700; color: var(--goud); margin-right: 2px; vertical-align: 0.45em; line-height: 0; }
 .bl-poezie .bl-regel { display: block; padding-left: 1.2em; text-indent: -1.2em; }
 .bl-onder { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--lijn); }
+
+/* Lezer: verder met vandaag, bladeren */
+.bl-heel { margin: 4px 0 0; }
+.bl-verder { display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 14px; padding: 14px 16px; background: var(--accent); color: var(--accent-tekst); font: inherit; cursor: pointer; }
+.bl-verder span { font-size: 0.75rem; opacity: 0.85; }
+.bl-verder strong { grid-column: 1; font-family: var(--schreef); font-size: 1.15rem; }
+.bl-verder b { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem; color: var(--goud); }
+.bl-klaar { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 14px 16px; background: var(--accent-zacht); color: var(--accent); font-weight: 600; }
+.bl-klaar span { color: var(--goud); font-weight: 800; margin-right: 4px; }
+.bl-blader { display: flex; gap: 10px; width: 100%; }
+.bl-blader .tweede-knop { flex: 1; margin: 0; }
+.bl-blader .bl-volgende:only-child { margin-left: auto; }
+
+/* Pagina De Bijbel */
+.bb-vertaling { margin: -6px 0 14px; }
+.bb-verder { display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 14px; padding: 16px 18px; margin: 0 0 18px; background: var(--diep); color: var(--diep-tekst); font: inherit; cursor: pointer; }
+.bb-verder span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--goud); }
+.bb-verder strong { grid-column: 1; font-family: var(--schreef); font-size: 1.4rem; }
+.bb-verder b { grid-column: 2; grid-row: 1 / span 2; font-size: 1.6rem; color: var(--goud); }
+.bb-schakel { display: flex; background: var(--vlak); border-radius: 999px; padding: 3px; margin-bottom: 8px; }
+.bb-schakel button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 8px; font: inherit; font-size: 0.88rem; color: var(--zacht); cursor: pointer; }
+.bb-schakel button.aan { background: var(--bg); color: var(--tekst); font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+.bb-boek { border-bottom: 1px solid var(--lijn); }
+.bb-boek summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: 1.02rem; cursor: pointer; list-style: none; }
+.bb-boek summary::-webkit-details-marker { display: none; }
+.bb-boek[open] summary span:first-child { font-weight: 700; color: var(--accent); }
+.bb-hoofdstukken { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; padding: 0 0 16px; }
+.bb-hoofdstukken button { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--vlak); color: var(--tekst); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.bb-hoofdstukken button.hier { background: var(--accent); color: var(--accent-tekst); font-weight: 700; }
+
+/* De Bijbel bij Nu aan het lezen */
+.bijbel-omslag { position: relative; flex: none; width: 118px; height: 177px; border-radius: 3px; background: linear-gradient(160deg, #1b5a44, #0b2f23); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 16px rgb(0 0 0 / 0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--goud); }
+.bijbel-omslag::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgb(217 165 20 / 0.55); border-radius: 2px; }
+.bijbel-omslag span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.18em; }
+.bijbel-omslag b { font-family: var(--schreef); font-size: 1.35rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #f4ead0; }
