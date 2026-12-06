@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lijktEngels, inStukken, vertaalNaarNl, VertaalPauze } from '../src/vertalen.js';
+import { lijktEngels, vreemdeTaal, inStukken, vertaalNaarNl, VertaalPauze } from '../src/vertalen.js';
 import { origineleTitel } from '../src/kb.js';
 
 const geheugen = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
@@ -33,5 +33,24 @@ describe('vertalen', () => {
   it('haalt de oorspronkelijke titel uit de KB-omschrijving', () => {
     expect(origineleTitel('The ruthless elimination of hurry. - Waterbrook, ©2019')).toBe('The ruthless elimination of hurry');
     expect(origineleTitel('Practicing the way / John Mark Comer. - 2024')).toBe('Practicing the way');
+  });
+});
+
+describe('vreemdeTaal', () => {
+  it('herkent Frans, Duits en Spaans, en laat Nederlands staan', () => {
+    expect(vreemdeTaal('Un jeune homme de 26 ans, condamné par la maladie, souhaite partir pour un ultime voyage avec une compagne.')).toBe('fr');
+    expect(vreemdeTaal('Die Geschichte eines jungen Mannes, der mit seiner Freundin auf eine Reise geht und sich nicht erinnert.')).toBe('de');
+    expect(vreemdeTaal('Una historia sobre el amor y la muerte, con un joven que se va de viaje por la montaña.')).toBe('es');
+    expect(vreemdeTaal('Een jonge man krijgt te horen dat hij nog twee jaar heeft. Er is weinig tijd, maar hij wil die reis toch maken.')).toBe('');
+  });
+  it('vraagt de vertaling in de juiste taal', async () => {
+    let adres = '';
+    const haal = async (url) => {
+      adres = url;
+      return { ok: true, json: async () => ({ responseStatus: 200, responseData: { translatedText: 'Hallo wereld.' } }) };
+    };
+    const opslag = { getItem: () => null, setItem: () => {} };
+    expect(await vertaalNaarNl('Bonjour le monde.', opslag, haal, 'fr')).toBe('Hallo wereld.');
+    expect(adres).toContain('langpair=fr|nl');
   });
 });

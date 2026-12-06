@@ -1,7 +1,7 @@
 // Op de achtergrond covers en gegevens ophalen voor geïmporteerde boeken.
 // Titel en auteur uit de lijst blijven altijd zoals ze zijn ingevuld.
 import { db } from './db.js';
-import { vertaalNaarNl, lijktEngels, VertaalPauze } from './vertalen.js';
+import { vertaalNaarNl, vreemdeTaal, VertaalPauze } from './vertalen.js';
 import { zoekBijpassend, zoekCover, zoekWerk, zoekSynopsis, TijdelijkeFout, googleStand, haalPlaatje, googleId, zoekBoeken } from './zoeken.js';
 import { kbOpIsbn } from './kb.js';
 import { titelKern, eersteAuteur } from './dubbel.js';
@@ -286,12 +286,12 @@ export async function vertaalSynopsissen() {
   vertalenBezig = true;
   const mijnGeneratie = generatie;
   try {
-    const engels = await db.boeken.filter((b) => typeof b.synopsis === 'string' && !b.synopsisVertaald && lijktEngels(b.synopsis)).toArray();
-    for (const boek of engels) {
+    const anderstalig = await db.boeken.filter((b) => typeof b.synopsis === 'string' && !b.synopsisVertaald && Boolean(vreemdeTaal(b.synopsis))).toArray();
+    for (const boek of anderstalig) {
       if (mijnGeneratie !== generatie) return;
       let nl;
       try {
-        nl = await vertaalNaarNl(boek.synopsis, OPSLAG());
+        nl = await vertaalNaarNl(boek.synopsis, OPSLAG(), fetch, vreemdeTaal(boek.synopsis));
       } catch (fout) {
         if (fout instanceof VertaalPauze) return;
         continue;

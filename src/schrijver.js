@@ -6,7 +6,7 @@ import { kaal, titelKern as kern } from './dubbel.js';
 import { veiligeUrl } from './veilig.js';
 import { zoekVanSchrijver, boekenVanSchrijver, zonderVertalingen } from './zoeken.js';
 import { kbOrigineel } from './kb.js';
-import { vertaalNaarNl, lijktEngels } from './vertalen.js';
+import { vertaalNaarNl, vreemdeTaal } from './vertalen.js';
 
 const BEWAARDAGEN = 30;
 // Niets gevonden (geen tekst of geen foto): na een week opnieuw zoeken, want Wikipedia,
@@ -69,7 +69,8 @@ export function wikiNaarInfo(d, taal, { mens = false } = {}) {
   if (!mens && !SCHRIJVERWOORDEN.test(`${d.description ?? ''} ${d.extract}`)) return null;
   const pagina = veiligeUrl(d.content_urls?.mobile?.page || d.content_urls?.desktop?.page);
   return {
-    naam: String(d.title ?? ''),
+    // De REST-samenvatting geeft de paginanaam soms met lage streepjes ('Mélissa_Da_Costa').
+    naam: String(d.titles?.normalized || d.title || '').replace(/_/g, ' '),
     tekst: d.extract.trim(),
     foto: veiligeUrl(d.thumbnail?.source)?.startsWith('https://') ? d.thumbnail.source : '',
     url: pagina?.startsWith('https://') ? pagina : '',
@@ -417,12 +418,13 @@ export async function nederlandseTekst(naam, info, opslag) {
   const schoon = schoneTekst(info?.tekst);
   if (!schoon) return { tekst: '', vertaald: false };
   if (info.tekstNl) return { tekst: info.tekstNl, vertaald: true };
-  if (info.taal === 'nl' || !lijktEngels(schoon)) return { tekst: schoon, vertaald: false };
+  const taal = info.taal === 'nl' ? '' : vreemdeTaal(schoon);
+  if (!taal) return { tekst: schoon, vertaald: false };
   // Hooguit zo'n 900 tekens (twee vragen aan de vertaaldienst), afgekapt op een zinseinde.
   const kort = schoon.length > 900 ? schoon.slice(0, schoon.lastIndexOf('. ', 900) + 1 || 900) : schoon;
   let nl;
   try {
-    nl = await vertaalNaarNl(kort, opslag);
+    nl = await vertaalNaarNl(kort, opslag, fetch, taal);
   } catch {
     return { tekst: schoon, vertaald: false };
   }

@@ -53,7 +53,7 @@ import {
   zoekSynopsis,
   haalPlaatje,
 } from './zoeken.js';
-import { vertaalNaarNl, lijktEngels } from './vertalen.js';
+import { vertaalNaarNl, vreemdeTaal } from './vertalen.js';
 import { startScanner, geldigIsbn13 } from './scanner.js';
 import { kaal, achternaam, eersteAuteur, vindDubbel, titelDelen } from './dubbel.js';
 import { letterVan, maakAlfabet, haalAlfabetWeg } from './alfabet.js';
@@ -4156,7 +4156,7 @@ async function toonSchrijver(naam) {
   if (nr !== schermNr) return;
   document.getElementById('sp-tekst').innerHTML = `
     <p>${vetgedrukt(tekst.tekst, veilig)}</p>
-    ${tekst.vertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}
+    ${tekst.vertaald ? '<p class="zacht vertaald">Automatisch vertaald</p>' : ''}
     ${info.url ? `<a class="link-knop" href="${veilig(info.url)}" target="_blank" rel="noopener">Meer over ${veilig(naam)} ↗</a>` : ''}`;
 }
 
@@ -4258,13 +4258,14 @@ async function vulSuggestieTekst(b) {
   if (!tekst) tekst = await zoekSynopsis(b).catch(() => '');
   if (tekst) b.synopsis = tekst;
   let vertaald = false;
-  if (tekst && lijktEngels(tekst)) {
+  const taal = tekst ? vreemdeTaal(tekst) : '';
+  if (taal) {
     if (b.synopsisNl) [tekst, vertaald] = [b.synopsisNl, true];
     else {
       try {
         // Hooguit zo'n 1000 tekens, tot een hele zin: de vertaaldienst heeft een daglimiet.
         const stuk = tekst.length > 1000 ? tekst.slice(0, tekst.lastIndexOf('. ', 1000) + 1 || 1000) : tekst;
-        b.synopsisNl = await vertaalNaarNl(stuk, localStorage);
+        b.synopsisNl = await vertaalNaarNl(stuk, localStorage, fetch, taal);
         [tekst, vertaald] = [b.synopsisNl, true];
       } catch {
         // Dan maar de Engelse tekst.
@@ -4274,7 +4275,7 @@ async function vulSuggestieTekst(b) {
   const vak = document.getElementById('suggestie-tekst');
   if (!vak) return;
   vak.innerHTML = tekst
-    ? `${synopsisHtml(tekst)}${vertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}`
+    ? `${synopsisHtml(tekst)}${vertaald ? '<p class="zacht vertaald">Automatisch vertaald</p>' : ''}`
     : '<p class="zacht">Er is (nog) geen beschrijving van dit boek gevonden.</p>';
 }
 
@@ -5172,7 +5173,7 @@ async function toonBoek(id) {
           ? `<p class="label">Over het boek</p>
              <div class="synopsis kort" id="synopsis">${synopsisHtml(boek.synopsis)}</div>
              <button class="link-knop meer" id="synopsis-meer">Lees meer</button>
-             ${boek.synopsisVertaald ? '<p class="zacht vertaald">Automatisch vertaald uit het Engels</p>' : ''}`
+             ${boek.synopsisVertaald ? '<p class="zacht vertaald">Automatisch vertaald</p>' : ''}`
           : ''
       }
 
@@ -5370,6 +5371,7 @@ async function toonBoek(id) {
     const foto = gegevens.foto || info.foto;
     const vak = document.getElementById('schrijver');
     if (!vak) return;
+    info.naam = String(info.naam ?? naam).replace(/_/g, ' ');
     vak.innerHTML = `
       <p class="label">Over de schrijver</p>
       <div class="schrijver-kaart">
@@ -6066,7 +6068,7 @@ async function vulBijbelKaart() {
           <span class="bk-label">Bijbel in twee jaar</span>
           <span class="bk-dag">${veilig(status)}</span>
         </div>
-        <a class="bk-plan" href="#/bijbel/rooster">${nu.klaar ? '' : `${gelezenDagen}/730 · `}Leesplan ›</a>
+        <a class="bk-plan" href="#/bijbel/rooster" aria-label="Leesplan, ${gelezenDagen} van 730 dagen gelezen">Leesplan <span aria-hidden="true">›</span></a>
       </div>
       ${nu.klaar ? `<div class="bk-klein">
           ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}

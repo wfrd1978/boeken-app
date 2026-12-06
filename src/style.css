@@ -2184,3 +2184,7 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .ns-veld .opmaak-balk button.aan { background: var(--accent-zacht); color: var(--accent); }
 .ns-veld .opmaak-tekst, .ns-veld .opmaak-tekst:focus { min-height: 55vh; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: var(--notitieletter); font-size: 22px; line-height: 1.55; }
 .ns-weg { display: block; margin: 28px auto 0; border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--rood); cursor: pointer; }
+
+/* Bijbelkaartje: Leesplan als duidelijke knop (het aantal dagen staat al onder de titel) */
+.bk-kop .bk-plan { align-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.bk-kop .bk-plan span { font-size: 1.05rem; line-height: 1; }
