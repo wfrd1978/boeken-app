@@ -334,3 +334,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Bijbel: plan op dagen in plaats van datums (voltooide dag blijft tot morgen), knop 'Gelezen of geluisterd', Basisbijbel als knop, kaartje in de kleur van het dagdeel met dagring, kaft NBV21 Standaardeditie. |
 | 2026-12-06 | Bijbelaantekeningen wissen door naar links te vegen, met Ongedaan maken. |
 | 2026-12-06 | Knop 'Open de Bijbel' onderaan het Bijbelkaartje (kaftje, verder bij …); de Bijbel staat niet meer bij Nu aan het lezen. |
+| 2026-12-06 | Bijbelspeler met begin/−15/+15, Leesplan in blokken van dertig dagen met raster, opmaakknoppen boven het Bijbelvenster, schakelaar Boeken / Bijbel bij aantekeningen. |

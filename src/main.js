@@ -3487,6 +3487,7 @@ async function toonAantekeningen() {
       <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
       <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
     </header>
+    ${(await bijbelAantekeningen().catch(() => [])).length || (await bijbelInfo().catch(() => null)) ? aantKeuze('boeken') : ''}
     ${
       met.length
         ? `<div class="aant-bediening">
@@ -4139,6 +4140,14 @@ function initialen(naam) {
   const eerste = woorden[0].match(/\p{L}/u)[0];
   const laatste = woorden.length > 1 ? woorden.at(-1).match(/\p{L}/u)[0] : '';
   return (eerste + laatste).toUpperCase();
+}
+
+// Aantekeningen: Boeken of Bijbel, op één plek.
+function aantKeuze(actief) {
+  return `<nav class="weergave aant-weergave" aria-label="Kies welke aantekeningen">
+    <a href="#/aantekeningen"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Boeken</a>
+    <a href="#/bijbel/aantekeningen"${actief === 'bijbel' ? ' class="actief" aria-current="page"' : ''}>Bijbel</a>
+  </nav>`;
 }
 
 function weergaveKeuze(actief) {
@@ -5483,6 +5492,7 @@ async function toonBoek(id) {
 // Waar je op elke pagina was, zodat 'terug' je daar weer neerzet.
 const scrollPlekken = {};
 let vorigeHash = location.hash || '#/';
+let bijbelAantVanProfiel = false;
 
 // Elk nieuw scherm krijgt een volgnummer; een trager, ouder scherm tekent dan niet meer.
 let schermNr = 0;
@@ -5575,6 +5585,8 @@ async function route({ naarBoven = false } = {}) {
   }
   boekVanSchrijver = vorigeHash.startsWith('#/schrijver/') && isBoek(location.hash);
   if (boekVanSchrijver) terugNaar = { href: vorigeHash, naam: 'Schrijver' };
+  // Aantekeningen bij de Bijbel: terug naar het profiel als je via de boekaantekeningen kwam.
+  if (location.hash === '#/bijbel/aantekeningen' && vorigeHash !== location.hash) bijbelAantVanProfiel = ['#/aantekeningen', '#/profiel'].includes(vorigeHash);
   scrollPlekken[vorigeHash] = window.scrollY;
   const vanBoek = Number(vorigeHash.match(/^#\/boek\/(\d+)$/)?.[1]) || 0;
   const vanSchrijver = vorigeHash.startsWith('#/schrijver/');
@@ -5923,9 +5935,13 @@ async function vulBijbelKaart() {
       ${
         e.a
           ? `<div class="bk-speler">
-               <button class="bk-speel" aria-label="Luister">${bijbelSpeelt(e.d) ? '❚❚' : '▶'}</button>
                <div class="bk-spoor"><span class="bk-tekst">Luister · ${bijbelMinuten(e.s)} min</span><span class="bk-balk"><i></i></span></div>
-               <button class="bk-terug" aria-label="15 seconden terug">↺15</button>
+               <div class="bk-knoppen">
+                 <button class="bk-begin" aria-label="Terug naar het begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6z"/></svg></button>
+                 <button class="bk-terug" aria-label="15 seconden terug">↺15</button>
+                 <button class="bk-speel" aria-label="Luister">${bijbelSpeelt(e.d) ? '❚❚' : '▶'}</button>
+                 <button class="bk-vooruit" aria-label="15 seconden vooruit">15↻</button>
+               </div>
              </div>`
           : '<p class="bk-geen">Van deze dag is geen aflevering van de podcast.</p>'
       }
@@ -5964,8 +5980,18 @@ async function vulBijbelKaart() {
     vulBijbelKaart();
   });
   vak.querySelector('.bk-speel')?.addEventListener('click', () => speelBijbel(e));
+  const dezeDag = () => bijbelAudio.dataset.dag === String(e.d);
   vak.querySelector('.bk-terug')?.addEventListener('click', () => {
-    if (bijbelAudio.dataset.dag === String(e.d)) bijbelAudio.currentTime = Math.max(0, bijbelAudio.currentTime - 15);
+    if (dezeDag()) bijbelAudio.currentTime = Math.max(0, bijbelAudio.currentTime - 15);
+  });
+  vak.querySelector('.bk-vooruit')?.addEventListener('click', () => {
+    if (dezeDag()) bijbelAudio.currentTime = Math.min((bijbelAudio.duration || Infinity) - 1, bijbelAudio.currentTime + 15);
+  });
+  vak.querySelector('.bk-begin')?.addEventListener('click', () => {
+    if (dezeDag()) {
+      bijbelAudio.currentTime = 0;
+      werkBijbelSpelerBij();
+    } else bewaarBijbelPlek(e.d, 0);
   });
   werkBijbelSpelerBij();
   // Een klein plaatje van de kaft (NBV21 Standaardeditie) op de knop Open de Bijbel.
@@ -6411,8 +6437,10 @@ async function toonBijbel() {
   });
 }
 
-// Leesplan: het hele rooster per maand, met wat je gelezen hebt. Tik op een dag om te lezen,
-// op het rondje om hem (weer) af te vinken.
+// Leesplan: 730 dagen in 25 blokken van dertig dagen. Bovenaan een raster met alle blokken (hoe ver je
+// in elk blok bent); daaronder alleen de dagen van het gekozen blok, standaard het blok van nu.
+// Tik op een dag om te lezen, op het rondje om hem (weer) af te vinken.
+let lpBlok = null;
 async function toonBijbelRooster(blijf = false) {
   const scroll = window.scrollY;
   ruimCoversOp();
@@ -6423,13 +6451,22 @@ async function toonBijbelRooster(blijf = false) {
   const vandaagDag = nu.dag;
   const klaar = telKlaar(rooster, v);
   const procent = Math.round((klaar / 730) * 1000) / 10;
-  let rijen = '';
-  for (const e of rooster) {
-    // Per dertig dagen een kopje, ongeveer een maand lezen.
-    if ((e.d - 1) % 30 === 0) rijen += `${e.d > 1 ? '</div>' : ''}<h3 class="lp-maand">Dag ${e.d} – ${Math.min(730, e.d + 29)}</h3><div class="lp-groep">`;
-    const af = dagKlaar(v, e);
-    const half = !af && (v[e.d]?.ot || v[e.d]?.nt);
-    rijen += `
+  const blokVan = (d) => Math.floor((d - 1) / 30);
+  const blokken = Math.ceil(rooster.length / 30);
+  if (!blijf || lpBlok === null) lpBlok = blokVan(vandaagDag);
+  const raster = Array.from({ length: blokken }, (_, b) => {
+    const dagen = rooster.slice(b * 30, b * 30 + 30);
+    const af = dagen.filter((e) => dagKlaar(v, e)).length;
+    return `<button class="lp-blok${b === lpBlok ? ' gekozen' : ''}${b === blokVan(vandaagDag) ? ' nu' : ''}${af === dagen.length ? ' vol' : ''}" data-blok="${b}" aria-label="Dag ${b * 30 + 1} tot ${b * 30 + dagen.length}">
+        <span>${b * 30 + 1}</span><i style="height:${Math.round((af / dagen.length) * 100)}%"></i>
+      </button>`;
+  }).join('');
+  const rijen = rooster
+    .slice(lpBlok * 30, lpBlok * 30 + 30)
+    .map((e) => {
+      const af = dagKlaar(v, e);
+      const half = !af && (v[e.d]?.ot || v[e.d]?.nt);
+      return `
       <div class="lp-dag${af ? ' klaar' : half ? ' half' : ''}${e.d === vandaagDag ? ' vandaag' : ''}" id="lp-${e.d}">
         <button class="lp-vink" data-vink="${e.d}" aria-label="${af ? 'Dag ' + e.d + ' niet gelezen' : 'Dag ' + e.d + ' gelezen'}">${af ? '✓' : half ? '½' : ''}</button>
         <button class="lp-open" data-dag="${e.d}">
@@ -6437,7 +6474,10 @@ async function toonBijbelRooster(blijf = false) {
           <span class="lp-delen">${veilig([e.ot, e.nt].filter(Boolean).join(' · '))}</span>
         </button>
       </div>`;
-  }
+    })
+    .join('');
+  const van = lpBlok * 30 + 1;
+  const tot = Math.min(rooster.length, van + 29);
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
@@ -6449,14 +6489,26 @@ async function toonBijbelRooster(blijf = false) {
       <div class="tegel"><strong>${procent.toLocaleString('nl-NL')}<small>%</small></strong><span>van de Bijbel</span></div>
       <div class="tegel"><strong>${730 - klaar}</strong><span>dagen te gaan</span></div>
     </div>
-    <div class="lp-balk" aria-hidden="true"><i style="width:${procent}%"></i></div>
-    <button class="link-knop lp-naar-vandaag">Naar dag ${vandaagDag} ↓</button>
-    <div class="lp-lijst">${rijen}</div></div>`;
-  app.querySelector('.lp-naar-vandaag')?.addEventListener('click', () => document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' }));
+    <div class="lp-raster-kop"><h3 class="lp-maand">Alle dagen</h3><span class="zacht klein">per dertig dagen</span></div>
+    <div class="lp-raster">${raster}</div>
+    <div class="lp-blokkop">
+      <button class="lp-pijl" data-stap="-1" aria-label="Vorige dertig dagen"${lpBlok === 0 ? ' disabled' : ''}>‹</button>
+      <h3>Dag ${van} – ${tot}</h3>
+      <button class="lp-pijl" data-stap="1" aria-label="Volgende dertig dagen"${lpBlok >= blokken - 1 ? ' disabled' : ''}>›</button>
+    </div>
+    ${lpBlok !== blokVan(vandaagDag) ? `<button class="link-knop lp-naar-vandaag">Terug naar dag ${vandaagDag}</button>` : ''}
+    <div class="lp-lijst"><div class="lp-groep">${rijen}</div></div>`;
+  const kiesBlok = (b) => {
+    lpBlok = Math.max(0, Math.min(blokken - 1, b));
+    toonBijbelRooster(true).then(() => app.querySelector('.lp-blokkop')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
+  app.querySelectorAll('[data-blok]').forEach((k) => k.addEventListener('click', () => kiesBlok(Number(k.dataset.blok))));
+  app.querySelectorAll('[data-stap]').forEach((k) => k.addEventListener('click', () => kiesBlok(lpBlok + Number(k.dataset.stap))));
+  app.querySelector('.lp-naar-vandaag')?.addEventListener('click', () => kiesBlok(blokVan(vandaagDag)));
   // Na het wisselen van scherm zet de app de pagina bovenaan; daarna pas naar de juiste plek.
   setTimeout(() => {
     if (blijf) window.scrollTo(0, scroll);
-    else if (vandaagDag > 3) document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' });
+    else if ((vandaagDag - 1) % 30 > 4) document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' });
   }, 60);
   app.querySelector('.lp-lijst').addEventListener('click', async (ev) => {
     const vink = ev.target.closest('[data-vink]');
@@ -6498,9 +6550,10 @@ async function toonBijbelAantekeningen() {
     .join('');
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
-      <h1>${tweeKleur('Aante', 'keningen')}</h1>
+      <a class="terug" href="${bijbelAantVanProfiel ? '#/profiel' : '#/bijbel'}"><span class="pijl" aria-hidden="true">‹</span> ${bijbelAantVanProfiel ? 'Profiel' : 'De Bijbel'}</a>
+      <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
     </header>
+    ${aantKeuze('bijbel')}
     ${
       lijst.length
         ? `<p class="zacht">${lijst.length === 1 ? 'Eén aantekening' : `${lijst.length} aantekeningen`} bij de Bijbel.</p>
