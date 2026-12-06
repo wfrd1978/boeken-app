@@ -3562,8 +3562,7 @@ function gesorteerdeAantekeningen(lijst) {
 const DEEL_ICOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>';
 const POTLOOD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
 
-// Een aantekening; bewerkbaar met rondjes Deel en Wijzig, en naar links vegen om te verwijderen.
-// Zonder touchscreen (computer) staat er een prullenbakje bij.
+// Een aantekening; bewerkbaar met rondjes Deel, Wijzig en een prullenbakje, of naar links vegen om te verwijderen.
 function aantekeningHtml(a, bewerkbaar) {
   const wanneer = new Date(a.op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
   const kaart = `
@@ -6319,6 +6318,14 @@ async function deelBijbelAantekening(id) {
 document.addEventListener(
   'click',
   (e) => {
+    // Prullenbakje: na een vraag hetzelfde als vegen (met Ongedaan maken).
+    const weg = e.target.closest('[data-bn-weg]');
+    if (weg) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (confirm('Deze aantekening verwijderen?')) weg.closest('.veeg')?.querySelector('.veeg-actie')?.click();
+      return;
+    }
     const knop = e.target.closest('[data-bn-deel]');
     if (!knop) return;
     e.preventDefault();
@@ -6335,7 +6342,7 @@ function bijbelNotitieKaart(a, { plek, vers = '', wijzig }) {
       <div class="bn-kop">${plek}<span class="bn-datum">${veilig(notitieVoet(a))}</span></div>
       ${kort ? `<p class="bn-vers">${veilig(kort)}</p>` : ''}
       <div class="bn-tekst">${opmaakHtml(a.tekst)}</div>
-      <div class="bn-voet"><button class="bn-knop" data-bn-deel="${veilig(a.id)}">Deel</button><button class="bn-knop" ${wijzig}>Wijzig</button></div>
+      <div class="bn-voet"><button class="bn-weg" data-bn-weg aria-label="Verwijder">${PRULLENBAK}</button><button class="bn-knop" data-bn-deel="${veilig(a.id)}">Deel</button><button class="bn-knop" ${wijzig}>Wijzig</button></div>
     </article>`;
 }
 const notitieVoet = (a) => `${korteDatum(a.datum)}${a.vertaling ? ` · ${a.vertaling}` : ''}`;

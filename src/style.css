@@ -1648,7 +1648,6 @@ div.erbij-cover .gc-titel { display: none; }
 .aant-icoon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .aant-icoon:active { transform: scale(0.94); }
 .aant-weg-knop { color: var(--zacht) !important; }
-@media (pointer: coarse) { .aant-weg-knop { display: none !important; } }
 .veeg .veeg-deel { position: relative; touch-action: pan-y; }
 .aant-kaarten .aant-veeg + .aant-veeg { margin-top: 0; border-top: 1px solid var(--lijn); }
 .aant-kaarten .veeg .aantekening { background: color-mix(in srgb, var(--goud) 6%, var(--bg)); }
@@ -2049,7 +2048,9 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .bn-vers { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--goud); font-family: var(--notitieletter); font-style: italic; font-size: 1.05rem; line-height: 1.38; color: var(--papier-zacht); }
 .bn-tekst { margin-top: 8px; font-family: var(--notitieletter); font-size: 1.24rem; line-height: 1.42; }
 .bn-tekst p { margin: 0 0 6px; }
-.bn-voet { display: flex; justify-content: flex-end; margin-top: 4px; }
+.bn-voet { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; }
+.bn-weg { margin-right: auto; width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: none; color: var(--zacht); border-radius: 999px; cursor: pointer; padding: 0; }
+.bn-weg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bn-knop { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--papier-rand); background: var(--bg); color: var(--accent); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .ba-boek { margin: 22px 0 8px; }
 .bijbel-veeg > .bn-kaart { margin: 0; position: relative; }
