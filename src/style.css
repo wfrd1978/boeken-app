@@ -1540,11 +1540,11 @@ html.typt .balk { display: none !important; }
 .tb-n3 .tb-cover:nth-child(3) { left: 32px; z-index: 1; transform: rotate(8deg); }
 .tb-kaart strong { text-transform: capitalize; font-size: 0.98rem; }
 .tb-onder { font-size: 0.8rem; opacity: 0.7; }
-.tb-jaren { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-.tb-jaar { position: relative; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--diep); color: var(--diep-tekst); text-decoration: none; }
+.tb-jaren { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.tb-jaar { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 12px 40px 12px 16px; border-radius: 12px; background: var(--diep); color: var(--diep-tekst); text-decoration: none; }
 .tb-jaar strong { font-size: 1.35rem; color: var(--goud); letter-spacing: 0.02em; line-height: 1.1; }
-.tb-jaar span { font-size: 0.8rem; opacity: 0.85; }
-.tb-jaar .tb-pijl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; opacity: 0.6; }
+.tb-jaar span { font-size: 0.9rem; opacity: 0.85; }
+.tb-jaar .tb-pijl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; opacity: 0.6; }
 .ld-kop a.link-knop, .actueel-cijfers .rij-kop a.link-knop { text-decoration: none; }
 
 /* ===== Aantekeningen-overzicht: uitgelicht, boeken met een kopstrook in de kleur van de cover ===== */
