@@ -338,3 +338,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Bijbelkaartje wordt na het lezen van vandaag een smalle balk met Open de Bijbel. |
 | 2026-12-06 | Leesplan per maand van het rooster (24 maandtegels per jaar) in plaats van blokken van dertig dagen. |
 | 2026-12-06 | Bijbelspeler compact op één regel (speelknop, voortgang, kleine knoppen). |
+| 2026-12-06 | Derde knop Aantekeningen naast Boeken en Schrijvers op de pagina Boeken. |

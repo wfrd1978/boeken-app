@@ -3483,10 +3483,14 @@ async function toonAantekeningen() {
   const keuze = AANT_SORTERINGEN[aantSortering] ? aantSortering : 'datum';
   const n = (x, een, meer) => `${x} ${x === 1 ? een : meer}`;
   app.innerHTML = `
-    <header class="kop">
+    ${
+      aantVanBoeken
+        ? `<header class="kop boeken-kop"><h1><span class="naam-nu">Aantekeningen</span><span class="naam-proef">${tweeKleur('Aan', 'tekeningen')}</span></h1>${weergaveKeuze('aantekeningen')}</header>`
+        : `<header class="kop">
       <a class="terug" href="#/profiel"><span class="pijl" aria-hidden="true">‹</span> Profiel</a>
       <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
-    </header>
+    </header>`
+    }
     ${(await bijbelAantekeningen().catch(() => [])).length || (await bijbelInfo().catch(() => null)) ? aantKeuze('boeken') : ''}
     ${
       met.length
@@ -4145,7 +4149,7 @@ function initialen(naam) {
 // Aantekeningen: Boeken of Bijbel, op één plek.
 function aantKeuze(actief) {
   return `<nav class="weergave aant-weergave" aria-label="Kies welke aantekeningen">
-    <a href="#/aantekeningen"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Boeken</a>
+    <a href="#/aantekeningen"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Uit boeken</a>
     <a href="#/bijbel/aantekeningen"${actief === 'bijbel' ? ' class="actief" aria-current="page"' : ''}>Bijbel</a>
   </nav>`;
 }
@@ -4154,12 +4158,15 @@ function weergaveKeuze(actief) {
   return `<nav class="weergave" aria-label="Kies wat je ziet">
     <a href="#/boeken"${actief === 'boeken' ? ' class="actief" aria-current="page"' : ''}>Boeken</a>
     <a href="#/schrijvers"${actief === 'schrijvers' ? ' class="actief" aria-current="page"' : ''}>Schrijvers</a>
+    <a href="#/aantekeningen"${actief === 'aantekeningen' ? ' class="actief" aria-current="page"' : ''}>Aantekeningen</a>
   </nav>`;
 }
 
-// De knop Boeken in de balk opent de weergave waar je het laatst was: Boeken of Schrijvers.
+// De knop Boeken in de balk opent de weergave waar je het laatst was: Boeken, Schrijvers of Aantekeningen.
+// Aantekeningen hoort bij Boeken als je er niet via het profiel kwam.
+let aantVanBoeken = false;
 function onthoudBoekenWeergave() {
-  const keuze = { '#/boeken': 'boeken', '#/zoek': 'boeken', '#/schrijvers': 'schrijvers' }[location.hash];
+  const keuze = { '#/boeken': 'boeken', '#/zoek': 'boeken', '#/schrijvers': 'schrijvers', '#/aantekeningen': aantVanBoeken ? 'aantekeningen' : '' }[location.hash];
   let laatst = 'boeken';
   try {
     if (keuze) localStorage.setItem('boekenWeergave', keuze);
@@ -4167,7 +4174,7 @@ function onthoudBoekenWeergave() {
   } catch {
     // Geen opslag: dan gewoon de boekenlijst.
   }
-  document.querySelector('.balk [data-plek="boeken"]')?.setAttribute('href', laatst === 'schrijvers' ? '#/schrijvers' : '#/boeken');
+  document.querySelector('.balk [data-plek="boeken"]')?.setAttribute('href', { schrijvers: '#/schrijvers', aantekeningen: '#/aantekeningen' }[laatst] ?? '#/boeken');
 }
 
 let schrijverZoek = '';
@@ -5568,6 +5575,8 @@ let bovenaan = null;
 
 async function route({ naarBoven = false } = {}) {
   schermNr += 1;
+  if (location.hash === '#/aantekeningen' && vorigeHash !== location.hash && !/^#\/boek\/\d+$/.test(vorigeHash) && vorigeHash !== '#/bijbel/aantekeningen')
+    aantVanBoeken = vorigeHash !== '#/profiel';
   onthoudBoekenWeergave();
   if (vorigeHash === '#/aantekeningen' && /^#\/boek\/\d+$/.test(location.hash)) terugNaar = { href: '#/aantekeningen', naam: 'Aantekeningen' };
   else if (['#/boeken', '#/zoek'].includes(vorigeHash)) terugNaar = { href: '#/boeken', naam: 'Boeken' };
@@ -5587,6 +5596,7 @@ async function route({ naarBoven = false } = {}) {
   if (boekVanSchrijver) terugNaar = { href: vorigeHash, naam: 'Schrijver' };
   // Aantekeningen bij de Bijbel: terug naar het profiel als je via de boekaantekeningen kwam.
   if (location.hash === '#/bijbel/aantekeningen' && vorigeHash !== location.hash) bijbelAantVanProfiel = ['#/aantekeningen', '#/profiel'].includes(vorigeHash);
+  if (location.hash === '#/bijbel/aantekeningen' && vorigeHash === '#/profiel') aantVanBoeken = false;
   scrollPlekken[vorigeHash] = window.scrollY;
   const vanBoek = Number(vorigeHash.match(/^#\/boek\/(\d+)$/)?.[1]) || 0;
   const vanSchrijver = vorigeHash.startsWith('#/schrijver/');
@@ -5611,7 +5621,7 @@ async function route({ naarBoven = false } = {}) {
   });
   bovenaan.observe(app, { childList: true });
   const boekId = location.hash.match(/^#\/boek\/(\d+)$/);
-  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/voorkeuren': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken' }[location.hash] || 'lijst';
+  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/voorkeuren': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken', '#/aantekeningen': aantVanBoeken ? 'boeken' : '' }[location.hash] || 'lijst';
   document.querySelectorAll('.balk a').forEach((a) => a.classList.toggle('actief', a.dataset.plek === plek));
   if (location.hash === '#/toevoegen') toonToevoegen();
   else if (location.hash === '#/toevoegen/boek') gekozenBoek ? toonBevestigen(gekozenBoek) : toonToevoegen();
@@ -6572,7 +6582,7 @@ async function toonBijbelAantekeningen() {
     .join('');
   app.innerHTML = `
     <header class="kop">
-      <a class="terug" href="${bijbelAantVanProfiel ? '#/profiel' : '#/bijbel'}"><span class="pijl" aria-hidden="true">‹</span> ${bijbelAantVanProfiel ? 'Profiel' : 'De Bijbel'}</a>
+      <a class="terug" href="${bijbelAantVanProfiel ? (aantVanBoeken ? '#/aantekeningen' : '#/profiel') : '#/bijbel'}"><span class="pijl" aria-hidden="true">‹</span> ${bijbelAantVanProfiel ? (aantVanBoeken ? 'Aantekeningen' : 'Profiel') : 'De Bijbel'}</a>
       <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
     </header>
     ${aantKeuze('bijbel')}
