@@ -70,7 +70,7 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
-import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk } from './bijbel.js';
+import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag } from './bijbel.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
@@ -6441,10 +6441,24 @@ async function toonBijbel() {
   });
 }
 
-// Leesplan: 730 dagen in 25 blokken van dertig dagen. Bovenaan een raster met alle blokken (hoe ver je
-// in elk blok bent); daaronder alleen de dagen van het gekozen blok, standaard het blok van nu.
+// Leesplan per maand van het rooster (januari 2027 = dag 1 tot 31, enzovoort; 24 maanden).
+// Bovenaan een raster met alle maanden (hoe ver je in elke maand bent); daaronder alleen de dagen
+// van de gekozen maand, standaard de maand waarin je nu leest.
 // Tik op een dag om te lezen, op het rondje om hem (weer) af te vinken.
 let lpBlok = null;
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+let lpMaanden = null;
+function leesplanMaanden(rooster) {
+  if (lpMaanden?.length) return lpMaanden;
+  const uit = [];
+  for (const e of rooster) {
+    const [jaar, maand] = datumVanDag(e.d).split('-').map(Number);
+    const laatste = uit.at(-1);
+    if (laatste && laatste.jaar === jaar && laatste.maand === maand) laatste.tot = e.d;
+    else uit.push({ jaar, maand, van: e.d, tot: e.d });
+  }
+  return (lpMaanden = uit);
+}
 async function toonBijbelRooster(blijf = false) {
   const scroll = window.scrollY;
   ruimCoversOp();
@@ -6455,18 +6469,23 @@ async function toonBijbelRooster(blijf = false) {
   const vandaagDag = nu.dag;
   const klaar = telKlaar(rooster, v);
   const procent = Math.round((klaar / 730) * 1000) / 10;
-  const blokVan = (d) => Math.floor((d - 1) / 30);
-  const blokken = Math.ceil(rooster.length / 30);
+  const maanden = leesplanMaanden(rooster);
+  const blokVan = (d) => Math.max(0, maanden.findIndex((m) => d >= m.van && d <= m.tot));
+  const blokken = maanden.length;
   if (!blijf || lpBlok === null) lpBlok = blokVan(vandaagDag);
-  const raster = Array.from({ length: blokken }, (_, b) => {
-    const dagen = rooster.slice(b * 30, b * 30 + 30);
+  let raster = '';
+  maanden.forEach((m, b) => {
+    if (b === 0 || m.jaar !== maanden[b - 1].jaar) raster += `${b ? '</div>' : ''}<span class="lp-jaar">${m.jaar}</span><div class="lp-raster">`;
+    const dagen = rooster.slice(m.van - 1, m.tot);
     const af = dagen.filter((e) => dagKlaar(v, e)).length;
-    return `<button class="lp-blok${b === lpBlok ? ' gekozen' : ''}${b === blokVan(vandaagDag) ? ' nu' : ''}${af === dagen.length ? ' vol' : ''}" data-blok="${b}" aria-label="Dag ${b * 30 + 1} tot ${b * 30 + dagen.length}">
-        <span>${b * 30 + 1}</span><i style="height:${Math.round((af / dagen.length) * 100)}%"></i>
+    raster += `<button class="lp-blok${b === lpBlok ? ' gekozen' : ''}${b === blokVan(vandaagDag) ? ' nu' : ''}${af === dagen.length ? ' vol' : ''}" data-blok="${b}" aria-label="${MAANDEN[m.maand - 1]} ${m.jaar}, dag ${m.van} tot ${m.tot}">
+        <span>${m.maand === 3 ? 'mrt' : MAANDEN[m.maand - 1].slice(0, 3)}</span><i style="height:${Math.round((af / dagen.length) * 100)}%"></i>
       </button>`;
-  }).join('');
+  });
+  raster += '</div>';
+  const gekozen = maanden[lpBlok];
   const rijen = rooster
-    .slice(lpBlok * 30, lpBlok * 30 + 30)
+    .slice(gekozen.van - 1, gekozen.tot)
     .map((e) => {
       const af = dagKlaar(v, e);
       const half = !af && (v[e.d]?.ot || v[e.d]?.nt);
@@ -6480,8 +6499,7 @@ async function toonBijbelRooster(blijf = false) {
       </div>`;
     })
     .join('');
-  const van = lpBlok * 30 + 1;
-  const tot = Math.min(rooster.length, van + 29);
+  const naam = MAANDEN[gekozen.maand - 1];
   app.innerHTML = `
     <header class="kop">
       <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
@@ -6493,12 +6511,12 @@ async function toonBijbelRooster(blijf = false) {
       <div class="tegel"><strong>${procent.toLocaleString('nl-NL')}<small>%</small></strong><span>van de Bijbel</span></div>
       <div class="tegel"><strong>${730 - klaar}</strong><span>dagen te gaan</span></div>
     </div>
-    <div class="lp-raster-kop"><h3 class="lp-maand">Alle dagen</h3><span class="zacht klein">per dertig dagen</span></div>
-    <div class="lp-raster">${raster}</div>
+    <div class="lp-raster-kop"><h3 class="lp-maand">Per maand</h3><span class="zacht klein">volgens het rooster</span></div>
+    ${raster}
     <div class="lp-blokkop">
-      <button class="lp-pijl" data-stap="-1" aria-label="Vorige dertig dagen"${lpBlok === 0 ? ' disabled' : ''}>‹</button>
-      <h3>Dag ${van} – ${tot}</h3>
-      <button class="lp-pijl" data-stap="1" aria-label="Volgende dertig dagen"${lpBlok >= blokken - 1 ? ' disabled' : ''}>›</button>
+      <button class="lp-pijl" data-stap="-1" aria-label="Vorige maand"${lpBlok === 0 ? ' disabled' : ''}>‹</button>
+      <h3>${naam[0].toUpperCase() + naam.slice(1)} ${gekozen.jaar}<small>Dag ${gekozen.van} – ${gekozen.tot}</small></h3>
+      <button class="lp-pijl" data-stap="1" aria-label="Volgende maand"${lpBlok >= blokken - 1 ? ' disabled' : ''}>›</button>
     </div>
     ${lpBlok !== blokVan(vandaagDag) ? `<button class="link-knop lp-naar-vandaag">Terug naar dag ${vandaagDag}</button>` : ''}
     <div class="lp-lijst"><div class="lp-groep">${rijen}</div></div>`;
@@ -6512,7 +6530,7 @@ async function toonBijbelRooster(blijf = false) {
   // Na het wisselen van scherm zet de app de pagina bovenaan; daarna pas naar de juiste plek.
   setTimeout(() => {
     if (blijf) window.scrollTo(0, scroll);
-    else if ((vandaagDag - 1) % 30 > 4) document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' });
+    else if (vandaagDag - gekozen.van > 4) document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' });
   }, 60);
   app.querySelector('.lp-lijst').addEventListener('click', async (ev) => {
     const vink = ev.target.closest('[data-vink]');
