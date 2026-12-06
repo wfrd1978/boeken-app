@@ -2106,3 +2106,10 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 /* De Bijbel als vaste regel bovenaan Mijn boeken (7 dec) */
 .bijbel-lijst { margin-bottom: 0; }
 .bijbel-lijst + .lijst { margin-top: 0; }
+
+/* Speler: 15 s terug en vooruit als icoon, groter om op te tikken (7 dec) */
+.bk-knoppen { gap: 2px; }
+.bk-knoppen button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+.bk-knoppen button:active { background: rgb(255 255 255 / 0.14); }
+.bk-terug svg, .bk-vooruit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bk-begin svg { width: 18px; height: 18px; }

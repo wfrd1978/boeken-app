@@ -347,3 +347,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Bijbelkaartje op Actueel compacter: kleinere kop met Leesplan, lage tegels, dunnere speler, Open de Bijbel als link onderaan. |
 | 2026-12-07 | De Bijbel: Oude en Nieuwe Testament als twee knoppen naast elkaar. Deelkaart: water W2 Druppels en W3 Waterlelies gekozen. |
 | 2026-12-07 | De Bijbel als vaste regel bovenaan Mijn boeken (Alles en Aan het lezen), zonder hem als boek op te slaan. |
+| 2026-12-07 | Speler: 15 seconden terug en vooruit als icoon, groter tikvlak. |

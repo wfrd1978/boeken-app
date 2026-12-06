@@ -6066,8 +6066,8 @@ async function vulBijbelKaart() {
                <div class="bk-spoor"><span class="bk-tekst">Luister · ${bijbelMinuten(e.s)} min</span><span class="bk-balk"><i></i></span></div>
                <div class="bk-knoppen">
                  <button class="bk-begin" aria-label="Terug naar het begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6z"/></svg></button>
-                 <button class="bk-terug" aria-label="15 seconden terug">↺15</button>
-                 <button class="bk-vooruit" aria-label="15 seconden vooruit">15↻</button>
+                 <button class="bk-terug" aria-label="15 seconden terug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+                 <button class="bk-vooruit" aria-label="15 seconden vooruit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></button>
                </div>
              </div>`
           : '<p class="bk-geen">Van deze dag is geen aflevering van de podcast.</p>'
