@@ -6706,7 +6706,7 @@ async function toonBijbel() {
       <button data-testament="ot"${testament === 'ot' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Oude Testament</button>
       <button data-testament="nt"${testament === 'nt' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Nieuwe Testament</button>
     </nav>
-    <div class="bb-volgorde" role="group" aria-label="Volgorde van de boeken"><span>Volgorde</span>
+    <div class="bb-volgorde" role="group" aria-label="Volgorde van de boeken"><span>Volgorde:</span>
       ${[['bijbel', 'Bijbel'], ['alfabet', 'A–Z'], ['laatst', 'Laatst gelezen']].map(([id, naam]) => `<button data-sorteer="${id}"${sortering === id ? ' class="aan" aria-pressed="true"' : ' aria-pressed="false"'}>${naam}</button>`).join('')}
     </div>
     ${deel('ot', 'Oude Testament', boeken.slice(0, nt))}
