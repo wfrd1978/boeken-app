@@ -2217,3 +2217,15 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bb-volgorde button { border: 0; background: none; padding: 6px 7px; font: inherit; font-weight: 600; color: var(--zacht); cursor: pointer; border-radius: 8px; }
 .bb-volgorde button.aan { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .bb-boek > summary { padding: 12px 16px; font-size: 1rem; }
+
+/* Bijbelkaartje inklappen: alleen de kop blijft staan. */
+.bk-klap { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -4px; padding: 0; border-radius: 50%; color: inherit; cursor: pointer; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.bk-klap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.bijbel-kaart .bk-kop .bk-plan { margin-left: auto; }
+.bijbel-kaart.dicht .bk-klap svg { transform: rotate(180deg); }
+.bijbel-kaart.dicht > :not(.bk-kop):not(.bk-watermerk) { display: none; }
+.bijbel-kaart.dicht .bk-kop { margin-bottom: 0; }
+.bijbel-kaart.dicht { padding-bottom: 12px; }
+.bijbel-kaart.dicht .bk-ring { width: 40px; height: 40px; }
+.bijbel-kaart .bk-label { white-space: nowrap; }
+.bijbel-kaart .bk-kop .bk-plan { padding: 0 11px; }

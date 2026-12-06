@@ -6055,9 +6055,16 @@ async function vulBijbelKaart() {
   const omtrek = 2 * Math.PI * 24;
   const deel = Math.max(0.015, gelezenDagen / 730);
   const status = nu.klaar ? `Dag ${e.d} gelezen` : `Dag ${e.d} van 730`;
+  // Ingeklapt: alleen de kop (ring, dag en Leesplan); de keuze blijft bewaard.
+  let dicht = false;
+  try {
+    dicht = localStorage.getItem('bijbelKaartDicht') === 'ja';
+  } catch {
+    // Niet erg.
+  }
   const openBijbel = `<a class="bk-open" href="#/bijbel"${plek && boekNaam(plek.code) ? ` aria-label="Open de Bijbel, verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}"` : ''}>Open de Bijbel <b aria-hidden="true">›</b></a>`;
   vak.innerHTML = `
-    <section class="bijbel-kaart ${dagdeel()}${nu.klaar ? ' voltooid' : ''}" data-dag="${e.d}">
+    <section class="bijbel-kaart ${dagdeel()}${nu.klaar ? ' voltooid' : ''}${dicht ? ' dicht' : ''}" data-dag="${e.d}">
       <svg class="bk-watermerk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z"/><path d="M12 6.5v13"/></svg>
       <div class="bk-kop">
         <div class="bk-ring" aria-hidden="true">
@@ -6069,6 +6076,7 @@ async function vulBijbelKaart() {
           <span class="bk-dag">${veilig(status)}</span>
         </div>
         <a class="bk-plan" href="#/bijbel/rooster" aria-label="Leesplan, ${gelezenDagen} van 730 dagen gelezen">Leesplan <span aria-hidden="true">›</span></a>
+        <button class="bk-klap" aria-expanded="${dicht ? 'false' : 'true'}" aria-label="${dicht ? 'Uitklappen' : 'Inklappen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
       </div>
       ${nu.klaar ? `<div class="bk-klein">
           ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
@@ -6115,6 +6123,17 @@ async function vulBijbelKaart() {
     const reeks = bijbelReeks(dagE, info);
     openBijbelLezer({ reeks, start: Math.max(0, reeks.findIndex((d) => d.soort === soort)), e: dagE });
   };
+  vak.querySelector('.bk-klap')?.addEventListener('click', (ev) => {
+    const kaart = vak.querySelector('.bijbel-kaart');
+    const nuDicht = kaart.classList.toggle('dicht');
+    ev.currentTarget.setAttribute('aria-expanded', nuDicht ? 'false' : 'true');
+    ev.currentTarget.setAttribute('aria-label', nuDicht ? 'Uitklappen' : 'Inklappen');
+    try {
+      localStorage.setItem('bijbelKaartDicht', nuDicht ? 'ja' : 'nee');
+    } catch {
+      // Niet erg.
+    }
+  });
   vak.querySelectorAll('[data-lees]').forEach((knop) => knop.addEventListener('click', () => leesDag(e, knop.dataset.lees)));
   vak.querySelector('[data-alvast]')?.addEventListener('click', (ev) => leesDag(rooster[Number(ev.currentTarget.dataset.alvast) - 1], 'ot'));
   // Gelezen in de Basisbijbel of je papieren Bijbel, of geluisterd: de hele dag in één keer afvinken.
