@@ -1774,3 +1774,35 @@ img.laadt {
 }
 @keyframes oplichten { from { background-position: 130% 0; } to { background-position: -130% 0; } }
 @media (prefers-reduced-motion: reduce) { img.laadt { animation: none; } }
+
+/* --- De Bijbel in twee jaar: kaartje bovenaan Actueel en leesvenster --- */
+.bijbel-kaart { background: var(--vlak); border-radius: 16px; padding: 14px 16px 12px; margin: 0 0 18px; border-left: 4px solid var(--goud); }
+.bk-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.bk-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.bk-dag { font-size: 0.78rem; color: var(--zacht); text-align: right; }
+.bk-gedeelte {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; text-align: left;
+  background: none; border: 0; border-top: 1px solid var(--lijn); padding: 9px 0; color: var(--tekst); font: inherit; cursor: pointer;
+}
+.bk-gedeelte:first-of-type { border-top: 0; }
+.bk-soort { grid-column: 1; font-size: 0.72rem; color: var(--zacht); }
+.bk-gedeelte strong { grid-column: 1; font-family: var(--schreef); font-size: 1.15rem; line-height: 1.2; }
+.bk-gedeelte b { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); font-size: 1.4rem; }
+.bk-speler { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--lijn); }
+.bk-speel { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-tekst); font-size: 0.95rem; cursor: pointer; }
+.bk-spoor { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.bk-tekst { font-size: 0.85rem; font-weight: 600; }
+.bk-balk { height: 4px; border-radius: 2px; background: var(--lijn); overflow: hidden; }
+.bk-balk i { display: block; height: 100%; width: 0; background: var(--goud); }
+.bk-terug { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 0.85rem; cursor: pointer; padding: 6px; }
+.bk-geen { margin: 8px 0 0; }
+
+.bijbel-venster { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
+.bv-kop { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--lijn); }
+.bv-kop strong { text-align: center; font-family: var(--schreef); font-size: 1.05rem; }
+.bv-sluit, .bv-extern { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--vlak); color: var(--tekst); font-size: 1.4rem; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.bv-extern { font-size: 1.1rem; justify-self: end; }
+.bv-tabs { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid var(--lijn); }
+.bv-tab { flex: none; border: 1px solid var(--lijn); background: none; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; color: var(--tekst); cursor: pointer; }
+.bv-tab.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+.bv-frame { flex: 1; width: 100%; border: 0; background: #fff; }

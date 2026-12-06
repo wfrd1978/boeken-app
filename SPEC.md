@@ -325,3 +325,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Wrapped: kaart 'Je las de wereld rond' weer weg (herkende te weinig landen); `src/landen.js` verwijderd. Verfilmingen en laadscherm blijven. |
 | 2026-12-06 | Covers die nog laden krijgen een zacht oplichtend vlak (`img.laadt`), in beide apps. |
 | 2026-12-06 | Kaartje 'Je leesmaand' in de kleur van de covers van die maand (anders groen, niet meer blauw), in beide apps. |
+| 2026-12-06 | De Bijbel in twee jaar, stap 1: kaartje bovenaan Actueel met leesvenster (bible.com, BasisBijbel) en speler voor de Bijbelpodcast; rooster `public/bijbel.json`, `src/bijbel.js`; CSP: media-src https:, frame-src www.bible.com. |

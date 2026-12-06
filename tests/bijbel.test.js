@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { delen, bibleUrl, roosterDag, datumVanDag } from '../src/bijbel.js';
+
+describe('Bijbelgedeelten', () => {
+  it('één hoofdstuk', () => {
+    expect(delen('Genesis 1').map(bibleUrl)).toEqual(['https://www.bible.com/nl/bible/1276/GEN.1.BB']);
+  });
+  it('verzen', () => {
+    expect(delen('Handelingen 8: 26-40').map(bibleUrl)).toEqual(['https://www.bible.com/nl/bible/1276/ACT.8.26-40.BB']);
+    expect(delen('Psalmen 119: 33-64')[0].tekst).toBe('Psalmen 119: 33-64');
+  });
+  it('meerdere hoofdstukken', () => {
+    expect(delen('Leviticus 11, 12').map((d) => d.tekst)).toEqual(['Leviticus 11', 'Leviticus 12']);
+    expect(delen('Genesis 4-5').map((d) => d.hoofdstuk)).toEqual([4, 5]);
+    expect(delen('Maleachi 3,4').length).toBe(2);
+  });
+  it('boeken met een nummer en accenten', () => {
+    expect(delen('1 Korintiërs 5')[0].code).toBe('1CO');
+    expect(delen('2 Kronieken 36')[0].code).toBe('2CH');
+    expect(delen('Ezechiël 10')[0].code).toBe('EZK');
+    expect(delen('Mattheus 22')[0].code).toBe('MAT');
+    expect(delen('Matteüs 24: 1-28')[0].verzen).toBe('1-28');
+  });
+});
+
+describe('roosterdag', () => {
+  it('vóór de start dag 1', () => {
+    expect(roosterDag('2026-12-06')).toMatchObject({ dag: 1, voor: true });
+  });
+  it('volgt de kalender', () => {
+    expect(roosterDag('2027-01-01').dag).toBe(1);
+    expect(roosterDag('2027-03-01').dag).toBe(60);
+    expect(roosterDag('2027-12-31').dag).toBe(365);
+    expect(roosterDag('2028-01-01').dag).toBe(366);
+  });
+  it('29 februari is een inhaaldag', () => {
+    expect(roosterDag('2028-02-28').dag).toBe(424);
+    expect(roosterDag('2028-02-29')).toMatchObject({ dag: 424, inhaal: true });
+    expect(roosterDag('2028-03-01').dag).toBe(425);
+    expect(roosterDag('2028-12-31').dag).toBe(730);
+  });
+  it('datum van een dag', () => {
+    expect(datumVanDag(1)).toBe('2027-01-01');
+    expect(datumVanDag(425)).toBe('2028-03-01');
+    expect(datumVanDag(730)).toBe('2028-12-31');
+  });
+});
+
+describe('het rooster', () => {
+  it('730 dagen, elk gedeelte leesbaar', async () => {
+    const { readFileSync } = await import('node:fs');
+    const r = JSON.parse(readFileSync(new URL('../public/bijbel.json', import.meta.url), 'utf8'));
+    expect(r.length).toBe(730);
+    const fout = r.flatMap((e) => ['ot', 'nt'].filter((k) => !delen(e[k]).length).map((k) => `${e.d} ${k}: ${e[k]}`));
+    expect(fout).toEqual([]);
+    expect(r.filter((e) => !e.a).map((e) => e.d)).toEqual([644]);
+  });
+});

@@ -69,6 +69,7 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
+import { delen as bijbelDelen, bibleUrl, roosterDag, minuten as bijbelMinuten } from './bijbel.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
   maakBackupBestand,
@@ -1693,6 +1694,7 @@ function startHtml(boeken, profiel = {}) {
     <section class="start">
       ${inSafari() ? safariHtml() : ''}
       ${moetHerinneren() ? herinneringHtml() : ''}
+      <div id="bijbel-vak"></div>
       ${jaarKaartHtml(boeken)}
       ${analyseKaartHtml(boeken)}
       ${koboSeintjeHtml(boeken)}
@@ -1787,6 +1789,7 @@ async function toonLijst(pagina = 'start') {
       const tc = maandTegel.querySelectorAll('img.tegel-cover');
       kleurVlakNaarCover(maandTegel, tc[1] ?? tc[0]);
     }
+    vulBijbelKaart().catch(() => {});
     pasHeldTitels();
     // 'Alles ›' bij een rij: naar die tab op de pagina Boeken.
     document.querySelector('.start')?.addEventListener('click', (e) => {
@@ -5827,6 +5830,157 @@ function startschermWeg() {
       .finished.then(klaar, klaar);
   }, Math.max(0, 2000 - performance.now()));
 }
+
+// --- De Bijbel in twee jaar ---------------------------------------------------------------
+// Kaartje bovenaan Actueel met het gedeelte van vandaag: lezen in een venster (bible.com,
+// BasisBijbel) en luisteren naar de Bijbelpodcast in de app zelf.
+let bijbelRooster = null;
+function haalBijbelRooster() {
+  if (!bijbelRooster) {
+    bijbelRooster = fetch(`${import.meta.env.BASE_URL}bijbel.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((lijst) => {
+        if (!lijst) bijbelRooster = null;
+        return lijst;
+      });
+  }
+  return bijbelRooster;
+}
+
+const LEES_LABEL = { ot: 'Oude Testament', nt: 'Nieuwe Testament' };
+const datumLang = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+
+async function vulBijbelKaart() {
+  const vak = document.getElementById('bijbel-vak');
+  if (!vak) return;
+  const rooster = await haalBijbelRooster();
+  if (!rooster || !vak.isConnected) return;
+  const rd = roosterDag();
+  const e = rooster[rd.dag - 1];
+  if (!e) return;
+  const status = rd.voor ? `Begint ${datumLang('2027-01-01')}` : rd.inhaal ? 'Inhaaldag' : `Dag ${e.d} van 730`;
+  vak.innerHTML = `
+    <section class="bijbel-kaart" data-dag="${e.d}">
+      <div class="bk-kop"><span class="bk-label">Bijbel in twee jaar</span><span class="bk-dag">${veilig(status)}</span></div>
+      ${['ot', 'nt']
+        .filter((k) => e[k])
+        .map(
+          (k) => `<button class="bk-gedeelte" data-lees="${k}">
+            <span class="bk-soort">${LEES_LABEL[k]}</span><strong>${veilig(e[k])}</strong><b aria-hidden="true">›</b>
+          </button>`
+        )
+        .join('')}
+      ${
+        e.a
+          ? `<div class="bk-speler">
+               <button class="bk-speel" aria-label="Luister">${bijbelSpeelt(e.d) ? '❚❚' : '▶'}</button>
+               <div class="bk-spoor"><span class="bk-tekst">Luister · ${bijbelMinuten(e.s)} min</span><span class="bk-balk"><i></i></span></div>
+               <button class="bk-terug" aria-label="15 seconden terug">↺15</button>
+             </div>`
+          : '<p class="bk-geen zacht klein">Van deze dag is geen aflevering van de podcast.</p>'
+      }
+    </section>`;
+  vak.querySelectorAll('[data-lees]').forEach((knop) => knop.addEventListener('click', () => openBijbelVenster(e[knop.dataset.lees])));
+  vak.querySelector('.bk-speel')?.addEventListener('click', () => speelBijbel(e));
+  vak.querySelector('.bk-terug')?.addEventListener('click', () => {
+    if (bijbelAudio.dataset.dag === String(e.d)) bijbelAudio.currentTime = Math.max(0, bijbelAudio.currentTime - 15);
+  });
+  werkBijbelSpelerBij();
+}
+
+// Leesvenster: bible.com (BasisBijbel) binnen de app; bij meer hoofdstukken een knopje per hoofdstuk.
+function openBijbelVenster(gedeelte) {
+  const stukken = bijbelDelen(gedeelte);
+  if (!stukken.length) return;
+  document.querySelector('.bijbel-venster')?.remove();
+  const laag = document.createElement('div');
+  laag.className = 'bijbel-venster';
+  laag.innerHTML = `
+    <div class="bv-kop">
+      <button class="bv-sluit" aria-label="Sluiten">×</button>
+      <strong>${veilig(gedeelte)}</strong>
+      <a class="bv-extern" href="${veilig(bibleUrl(stukken[0]))}" target="_blank" rel="noopener" aria-label="Open in Safari">↗</a>
+    </div>
+    ${
+      stukken.length > 1
+        ? `<div class="bv-tabs">${stukken.map((d, i) => `<button class="bv-tab${i ? '' : ' aan'}" data-i="${i}">${veilig(d.tekst)}</button>`).join('')}</div>`
+        : ''
+    }
+    <iframe class="bv-frame" src="${veilig(bibleUrl(stukken[0]))}" title="${veilig(gedeelte)}" referrerpolicy="no-referrer"></iframe>`;
+  document.body.append(laag);
+  document.body.classList.add('venster-open');
+  const sluit = () => {
+    laag.remove();
+    document.body.classList.remove('venster-open');
+  };
+  laag.querySelector('.bv-sluit').addEventListener('click', sluit);
+  laag.querySelectorAll('.bv-tab').forEach((tab) =>
+    tab.addEventListener('click', () => {
+      const d = stukken[Number(tab.dataset.i)];
+      laag.querySelector('.bv-frame').src = bibleUrl(d);
+      laag.querySelector('.bv-extern').href = bibleUrl(d);
+      laag.querySelectorAll('.bv-tab').forEach((t) => t.classList.toggle('aan', t === tab));
+    })
+  );
+}
+
+// De speler: één geluid voor de hele app, zodat het doorspeelt als je naar een andere pagina gaat.
+// Waar je was, wordt per dag onthouden.
+const bijbelAudio = new Audio();
+bijbelAudio.preload = 'none';
+const bijbelSpeelt = (dag) => bijbelAudio.dataset.dag === String(dag) && !bijbelAudio.paused;
+function bijbelPlek() {
+  try {
+    return JSON.parse(localStorage.getItem('bijbelPlek') || 'null');
+  } catch {
+    return null;
+  }
+}
+function bewaarBijbelPlek(dag, t) {
+  try {
+    localStorage.setItem('bijbelPlek', JSON.stringify({ dag, t: Math.floor(t) }));
+  } catch {
+    // Niet erg.
+  }
+}
+function speelBijbel(e) {
+  if (bijbelAudio.dataset.dag !== String(e.d)) {
+    bijbelAudio.src = e.a;
+    bijbelAudio.dataset.dag = String(e.d);
+    const plek = bijbelPlek();
+    if (plek?.dag === e.d && plek.t > 5) bijbelAudio.addEventListener('loadedmetadata', () => (bijbelAudio.currentTime = plek.t - 3), { once: true });
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `Dag ${e.d}: ${e.ot} · ${e.nt}`, artist: 'Bijbelpodcast', album: 'De Bijbel in twee jaar' });
+    }
+  }
+  if (bijbelAudio.paused) bijbelAudio.play().catch(() => {});
+  else bijbelAudio.pause();
+}
+function werkBijbelSpelerBij() {
+  const kaart = document.querySelector(`.bijbel-kaart[data-dag="${bijbelAudio.dataset.dag}"]`);
+  document.querySelectorAll('.bijbel-kaart .bk-speel').forEach((k) => (k.textContent = '▶'));
+  if (!kaart) return;
+  const knop = kaart.querySelector('.bk-speel');
+  if (knop) knop.textContent = bijbelAudio.paused ? '▶' : '❚❚';
+  const duur = bijbelAudio.duration;
+  if (!Number.isFinite(duur) || !duur) return;
+  kaart.querySelector('.bk-balk i')?.style.setProperty('width', `${(bijbelAudio.currentTime / duur) * 100}%`);
+  const rest = Math.max(0, Math.round(duur - bijbelAudio.currentTime));
+  const tekst = kaart.querySelector('.bk-tekst');
+  if (tekst) tekst.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')} te gaan`;
+}
+let bijbelLaatstBewaard = 0;
+bijbelAudio.addEventListener('timeupdate', () => {
+  werkBijbelSpelerBij();
+  if (Date.now() - bijbelLaatstBewaard > 5000) {
+    bijbelLaatstBewaard = Date.now();
+    bewaarBijbelPlek(Number(bijbelAudio.dataset.dag), bijbelAudio.currentTime);
+  }
+});
+['play', 'pause'].forEach((n) => bijbelAudio.addEventListener(n, werkBijbelSpelerBij));
+bijbelAudio.addEventListener('pause', () => bewaarBijbelPlek(Number(bijbelAudio.dataset.dag), bijbelAudio.currentTime));
+bijbelAudio.addEventListener('ended', () => bewaarBijbelPlek(Number(bijbelAudio.dataset.dag), 0));
 
 // Schrijversinformatie (tekst en foto) op de achtergrond aanvullen: kort na het openen een
 // groepje, en opnieuw als je de app na een paar uur weer voor je haalt. Wie nog niets heeft,
