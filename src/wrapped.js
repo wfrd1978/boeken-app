@@ -155,7 +155,7 @@ const getal = (n) => n.toLocaleString('nl-NL');
 
 // De kaarten, in volgorde. Een kaart zonder genoeg gegevens valt weg.
 // Elke kaart: { soort, ... } met wat main.js nodig heeft om hem te tekenen.
-export function wrappedKaarten(r, { wil = [], volledig = [], landen = [], films = [] } = {}) {
+export function wrappedKaarten(r, { wil = [], volledig = [], films = [] } = {}) {
   const kaarten = [{ soort: 'intro', jaar: r.jaar }];
   if (!r.aantal) return kaarten;
 
@@ -208,8 +208,6 @@ export function wrappedKaarten(r, { wil = [], volledig = [], landen = [], films 
     });
   }
 
-  // Online verrijkt (KB en Wikidata): uit hoeveel landen je schrijvers kwamen. Pas vanaf twee landen.
-  if (landen.length >= 2) kaarten.push({ soort: 'landen', landen, aantal: landen.length });
 
   // Je eigen woorden: hooguit twee zinnen uit je recensies, elk op een eigen kaart.
   for (const z of r.zinnen.slice(0, 2)) kaarten.push({ soort: 'quote', id: z.id, titel: z.titel, zin: z.zin });

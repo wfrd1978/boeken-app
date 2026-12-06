@@ -62,7 +62,6 @@ import { bolZoekUrl, deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht 
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { landenVan, telLanden, vlag, landNaam, landInZin } from './landen.js';
 import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, nederlandseTekst, vetgedrukt } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
@@ -1123,9 +1122,8 @@ async function toonJaar(jaar) {
 // Elke kaart heeft een eigen kleur met daaroverheen een wazige cover voor de sfeer.
 const WRAPPED_KLEUREN = ['#123a2d', '#5e2230', '#1b3760', '#6e4710', '#3a2459', '#1c4a4f', '#5a2f18', '#262f44', '#4a1f3d', '#203a2a', '#0d2a20', '#0d2a20', '#0d2a20'];
 
-// Voor Wrapped: uit welke landen de schrijvers van dit jaar kwamen, en welke boeken verfilmd zijn.
-// Landen en verfilmingen los van elkaar, elk met een eigen grens: het een houdt het ander niet op.
-// Wat na de grens nog binnenkomt, wordt toch bewaard (de volgende keer staat het er meteen).
+// Voor Wrapped: welke boeken van dit jaar verfilmd zijn. Met een grens; wat daarna nog
+// binnenkomt, wordt toch bewaard (de volgende keer staat het er meteen).
 function binnen(belofte, ms, anders) {
   return Promise.race([belofte.catch(() => anders), new Promise((klaar) => setTimeout(() => klaar(anders), ms))]);
 }
@@ -1150,14 +1148,11 @@ async function wrappedFilms(volledig, namen, snel) {
 }
 async function wrappedOnline(volledig, { ms = 0, snel = false } = {}) {
   const namen = [...new Set(volledig.map((b) => eersteAuteur(b)).filter(Boolean))];
-  const landenKlaar = landenVan(namen).then(telLanden);
   const filmsKlaar = wrappedFilms(volledig, namen, snel);
-  if (!ms) return { landen: await landenKlaar.catch(() => []), films: await filmsKlaar.catch(() => []) };
-  const [landen, films] = await Promise.all([binnen(landenKlaar, ms, []), binnen(filmsKlaar, ms, [])]);
-  return { landen, films };
+  return { films: ms ? await binnen(filmsKlaar, ms, []) : await filmsKlaar.catch(() => []) };
 }
 
-// In december en januari: kort na het openen, één keer per dag, landen en verfilmingen van het
+// In december en januari: kort na het openen, één keer per dag, de verfilmingen van het
 // leesjaar alvast ophalen. Dan hoeft Wrapped er straks niet op te wachten.
 function wrappedVoorbereiden() {
   const jaar = terugblikJaar();
@@ -1184,7 +1179,7 @@ function wrappedVoorbereiden() {
 // Laadscherm van Wrapped: drie covers van het jaar die om beurten opveren, en een regel die wisselt.
 function wrappedLaden(volledig) {
   const covers = [...volledig].sort((a, b) => (b.cover instanceof Blob || !!b.coverUrl) - (a.cover instanceof Blob || !!a.coverUrl) || (b.sterren ?? 0) - (a.sterren ?? 0)).slice(0, 3);
-  const zinnen = ['Bladzijden tellen…', 'Schrijvers opzoeken…', 'Landen op de kaart zetten…', 'Verfilmingen zoeken…', 'Je jaar in kaarten zetten…'];
+  const zinnen = ['Bladzijden tellen…', 'Schrijvers opzoeken…', 'Verfilmingen zoeken…', 'Je jaar in kaarten zetten…'];
   app.innerHTML = `
     <div class="wrapped w-laden" role="status" aria-live="polite">
       <div class="w-laden-midden">
@@ -1244,9 +1239,9 @@ async function toonWrapped(jaar) {
     .sort((a, b) => (b.cover instanceof Blob) - (a.cover instanceof Blob) || b.toegevoegdOp.localeCompare(a.toegevoegdOp))
     .map((b) => b.id);
   const volledig = r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean);
-  // Landen en verfilmingen komen van internet; meestal staan ze al op de telefoon (zie
+  // Verfilmingen komen van internet; meestal staan ze al op de telefoon (zie
   // wrappedVoorbereiden). Hooguit tien seconden wachten, met een laadscherm; daarna zonder die
-  // kaarten (wat nog binnenkomt, wordt bewaard voor de volgende keer).
+  // kaart (wat nog binnenkomt, wordt bewaard voor de volgende keer).
   let stopLaden = null;
   const laadTimer = setTimeout(() => {
     if (nr === schermNr) stopLaden = wrappedLaden(volledig);
@@ -1255,7 +1250,7 @@ async function toonWrapped(jaar) {
   clearTimeout(laadTimer);
   stopLaden?.();
   if (nr !== schermNr) return;
-  const kaarten = wrappedKaarten(r, { wil, volledig, landen: online.landen ?? [], films: online.films ?? [] });
+  const kaarten = wrappedKaarten(r, { wil, volledig, films: online.films ?? [] });
   const lopend = jaar === String(new Date().getFullYear()) && !officieel;
   const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const getal = (n) => n.toLocaleString('nl-NL');
@@ -1363,13 +1358,6 @@ async function toonWrapped(jaar) {
         return `<p class="w-label">Je leesleeftijd</p><p class="w-reuze">${k.leeftijd}</p><p class="w-groot">jaar</p>
           <p class="w-tekst">Zo oud zijn je boeken gemiddeld${k.nieuw ? `, en ${k.nieuw === 1 ? 'één was' : `${k.nieuw} waren`} gloednieuw` : ''}. ${veilig(k.zin)}</p>
           <div class="w-bron">${b ? coverHtml(b, 'w-bron-cover') : ''}<span>Het oudste: <strong>${veilig(titelDelen(k.oudste.titel).hoofd)}</strong><br />uit ${k.oudste.jaar}</span></div>`;
-      }
-      case 'landen': {
-        const top = k.landen[0];
-        return `<p class="w-label">Je las de wereld rond</p><p class="w-reuze">${k.aantal}</p><p class="w-groot">landen</p>
-          <p class="w-vlaggen" aria-hidden="true">${k.landen.slice(0, 12).map((l) => vlag(l.code)).join(' ')}</p>
-          <ul class="w-lijst">${k.landen.slice(0, 4).map((l) => `<li><span>${vlag(l.code)} ${veilig(landNaam(l.code))}</span><span>${l.aantal} ${l.aantal === 1 ? 'schrijver' : 'schrijvers'}</span></li>`).join('')}</ul>
-          <p class="w-tekst w-zacht">De meeste schrijvers kwamen uit ${veilig(landInZin(top.code))}.</p>`;
       }
       case 'films':
         return `<p class="w-label">Ook op het scherm</p><p class="w-reuze">${k.aantal}</p><p class="w-groot">${k.aantal === 1 ? 'boek is verfilmd' : 'boeken zijn verfilmd'}</p>
