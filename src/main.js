@@ -1124,19 +1124,103 @@ async function toonJaar(jaar) {
 const WRAPPED_KLEUREN = ['#123a2d', '#5e2230', '#1b3760', '#6e4710', '#3a2459', '#1c4a4f', '#5a2f18', '#262f44', '#4a1f3d', '#203a2a', '#0d2a20', '#0d2a20', '#0d2a20'];
 
 // Voor Wrapped: uit welke landen de schrijvers van dit jaar kwamen, en welke boeken verfilmd zijn.
-async function wrappedOnline(volledig) {
-  const namen = [...new Set(volledig.map((b) => eersteAuteur(b)).filter(Boolean))];
-  const landen = telLanden(await landenVan(namen).catch(() => ({})));
+// Landen en verfilmingen los van elkaar, elk met een eigen grens: het een houdt het ander niet op.
+// Wat na de grens nog binnenkomt, wordt toch bewaard (de volgende keer staat het er meteen).
+function binnen(belofte, ms, anders) {
+  return Promise.race([belofte.catch(() => anders), new Promise((klaar) => setTimeout(() => klaar(anders), ms))]);
+}
+async function wrappedFilms(volledig, namen, snel) {
   const films = [];
-  for (const naam of namen.slice(0, 40)) {
-    const lijst = await filmsVanSchrijver(naam).catch(() => []);
-    if (!lijst.length) continue;
-    for (const b of volledig.filter((x) => eersteAuteur(x) === naam)) {
-      const f = filmsVoorBoek(b, lijst)[0];
-      if (f) films.push({ id: b.id, titel: b.titel, film: f.titel, jaar: f.jaar, serie: f.serie });
+  const rij = namen.slice(0, 40);
+  const werker = async () => {
+    while (rij.length) {
+      const naam = rij.shift();
+      const lijst = await filmsVanSchrijver(naam, { snel }).catch(() => []);
+      if (!lijst.length) continue;
+      for (const b of volledig.filter((x) => eersteAuteur(x) === naam)) {
+        const f = filmsVoorBoek(b, lijst)[0];
+        if (f) films.push({ id: b.id, titel: b.titel, film: f.titel, jaar: f.jaar, serie: f.serie });
+      }
     }
-  }
+  };
+  await Promise.all([werker(), werker(), werker()]);
+  // Zelfde volgorde als het jaar, niet in de volgorde waarin het binnenkwam.
+  const plek = new Map(volledig.map((b, i) => [b.id, i]));
+  return films.sort((a, b) => plek.get(a.id) - plek.get(b.id));
+}
+async function wrappedOnline(volledig, { ms = 0, snel = false } = {}) {
+  const namen = [...new Set(volledig.map((b) => eersteAuteur(b)).filter(Boolean))];
+  const landenKlaar = landenVan(namen).then(telLanden);
+  const filmsKlaar = wrappedFilms(volledig, namen, snel);
+  if (!ms) return { landen: await landenKlaar.catch(() => []), films: await filmsKlaar.catch(() => []) };
+  const [landen, films] = await Promise.all([binnen(landenKlaar, ms, []), binnen(filmsKlaar, ms, [])]);
   return { landen, films };
+}
+
+// In december en januari: kort na het openen, één keer per dag, landen en verfilmingen van het
+// leesjaar alvast ophalen. Dan hoeft Wrapped er straks niet op te wachten.
+function wrappedVoorbereiden() {
+  const jaar = terugblikJaar();
+  const dag = vandaag();
+  try {
+    if (!jaar || !navigator.onLine || localStorage.getItem('wrappedVoorbereid') === dag) return;
+  } catch {
+    return;
+  }
+  setTimeout(async () => {
+    const boeken = await alleBoeken();
+    const r = jaarRapport(boeken, jaar);
+    const volledig = r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean);
+    if (!volledig.length) return;
+    await wrappedOnline(volledig).catch(() => null);
+    try {
+      localStorage.setItem('wrappedVoorbereid', dag);
+    } catch {
+      // Niet erg.
+    }
+  }, 20000);
+}
+
+// Laadscherm van Wrapped: drie covers van het jaar die om beurten opveren, en een regel die wisselt.
+function wrappedLaden(volledig) {
+  const covers = [...volledig].sort((a, b) => (b.cover instanceof Blob || !!b.coverUrl) - (a.cover instanceof Blob || !!a.coverUrl) || (b.sterren ?? 0) - (a.sterren ?? 0)).slice(0, 3);
+  const zinnen = ['Bladzijden tellen…', 'Schrijvers opzoeken…', 'Landen op de kaart zetten…', 'Verfilmingen zoeken…', 'Je jaar in kaarten zetten…'];
+  app.innerHTML = `
+    <div class="wrapped w-laden" role="status" aria-live="polite">
+      <div class="w-laden-midden">
+        <div class="w-laden-stapel">${covers.map((b) => coverHtml(b, 'w-laden-cover')).join('')}</div>
+        <p class="w-laden-jaar">Je leesjaar</p>
+        <p class="w-laden-zin">${zinnen[0]}</p>
+      </div>
+    </div>`;
+  const animaties = [];
+  // Web Animations: werkt op de iPhone betrouwbaarder dan CSS-animaties bij een nieuw scherm.
+  app.querySelectorAll('.w-laden-cover').forEach((el, i) => {
+    const kant = (i - (covers.length - 1) / 2) * 6;
+    animaties.push(
+      el.animate(
+        [
+          { transform: `translateY(0) rotate(${kant}deg)` },
+          { transform: `translateY(-26px) rotate(${-kant / 2}deg)`, offset: 0.35 },
+          { transform: `translateY(0) rotate(${kant}deg)`, offset: 0.7 },
+          { transform: `translateY(0) rotate(${kant}deg)` },
+        ],
+        { duration: 1500, delay: i * 220, iterations: Infinity, easing: 'ease-in-out' }
+      )
+    );
+  });
+  const zin = app.querySelector('.w-laden-zin');
+  let n = 0;
+  const wissel = setInterval(() => {
+    n = (n + 1) % zinnen.length;
+    if (!zin?.isConnected) return;
+    zin.textContent = zinnen[n];
+    zin.animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+  }, 1300);
+  return () => {
+    clearInterval(wissel);
+    animaties.forEach((a) => a.cancel());
+  };
 }
 
 async function toonWrapped(jaar) {
@@ -1160,13 +1244,16 @@ async function toonWrapped(jaar) {
     .sort((a, b) => (b.cover instanceof Blob) - (a.cover instanceof Blob) || b.toegevoegdOp.localeCompare(a.toegevoegdOp))
     .map((b) => b.id);
   const volledig = r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean);
-  // Landen en verfilmingen komen van internet; meestal staan ze al op de telefoon. Hooguit acht
-  // seconden wachten, daarna zonder die kaarten (de volgende keer zijn ze er wel).
-  const wachtTekst = setTimeout(() => {
-    if (nr === schermNr) app.innerHTML = '<p class="leeg">Even je leesjaar verzamelen…</p>';
-  }, 400);
-  const online = await Promise.race([wrappedOnline(volledig).catch(() => ({})), new Promise((klaar) => setTimeout(() => klaar({}), 8000))]);
-  clearTimeout(wachtTekst);
+  // Landen en verfilmingen komen van internet; meestal staan ze al op de telefoon (zie
+  // wrappedVoorbereiden). Hooguit tien seconden wachten, met een laadscherm; daarna zonder die
+  // kaarten (wat nog binnenkomt, wordt bewaard voor de volgende keer).
+  let stopLaden = null;
+  const laadTimer = setTimeout(() => {
+    if (nr === schermNr) stopLaden = wrappedLaden(volledig);
+  }, 300);
+  const online = await wrappedOnline(volledig, { ms: 10000, snel: true });
+  clearTimeout(laadTimer);
+  stopLaden?.();
   if (nr !== schermNr) return;
   const kaarten = wrappedKaarten(r, { wil, volledig, landen: online.landen ?? [], films: online.films ?? [] });
   const lopend = jaar === String(new Date().getFullYear()) && !officieel;
@@ -5757,8 +5844,12 @@ function schrijversBijwerken() {
   }, 8000);
 }
 schrijversBijwerken();
+wrappedVoorbereiden();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') schrijversBijwerken();
+  if (document.visibilityState === 'visible') {
+    schrijversBijwerken();
+    wrappedVoorbereiden();
+  }
 });
 
 wrappedOpenen()

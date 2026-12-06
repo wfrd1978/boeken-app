@@ -321,3 +321,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Terugblikken op het profiel boven de vijfsterrenboeken (eigen indeling één keer omgezet); drie maandkaarten met covers en drie jaarkaarten, geen lijst met eerdere maanden. Ook in de deelbare app. |
 | 2026-12-06 | Terugblikken: de jaren als paginabrede balken onder elkaar. |
 | 2026-12-06 | Wrapped: kaarten 'Je las de wereld rond' (land van de schrijver via KB, Wikidata of geboorteplaats; `src/landen.js`) en 'Ook op het scherm' (verfilmde boeken van het jaar). Verfilmingen herkennen ook titels onder 'mul' en een film met dezelfde titel als het boek; alleen verfilmingen ververst (`FILMS_VERSIE`). Ook in de deelbare app. |
+| 2026-12-06 | Wrapped: laadscherm met opverende covers en wisselende regel; landen en verfilmingen los van elkaar met elk tien seconden, en in december/januari één keer per dag vooraf opgehaald. |

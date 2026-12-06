@@ -437,9 +437,15 @@ export async function nederlandseTekst(naam, info, opslag) {
 
 // Alleen de verfilmingen (voor Wrapped): wat bewaard is meteen, ook als foto of tekst nog
 // onvolledig is; anders opnieuw ophalen.
-export async function filmsVanSchrijver(naam) {
+// Met snel: wat al bewaard is meteen (ook als het wat ouder is); bijwerken gebeurt dan op de
+// achtergrond, zonder erop te wachten.
+export async function filmsVanSchrijver(naam, { snel = false } = {}) {
   const bewaard = (await db.instellingen.get('schrijvers'))?.waarde?.[kaal(naam).trim()];
   if (bewaard?.v === VERSIE && bewaard.fv === FILMS_VERSIE) return bewaard.films ?? [];
+  if (snel && bewaard?.films?.length) {
+    schrijverGegevens(naam).catch(() => null);
+    return bewaard.films;
+  }
   return (await schrijverGegevens(naam))?.films ?? [];
 }
 

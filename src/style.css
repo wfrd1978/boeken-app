@@ -778,6 +778,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: fixed; inset: 0; z-index: 27; color: #fff; overflow: hidden; background: #0d2a20;
   -webkit-user-select: none; user-select: none; cursor: pointer;
 }
+.w-laden {
+  cursor: default; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 80% at 50% 40%, #1c4a37 0%, #0d2a20 70%);
+}
+.w-laden-midden { text-align: center; padding: 0 28px; }
+.w-laden-stapel { display: flex; justify-content: center; align-items: flex-end; gap: 10px; height: 150px; margin-bottom: 30px; }
+.w-laden-cover {
+  width: 76px; height: 114px; object-fit: cover; border-radius: 3px 5px 5px 3px; flex: none;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.4), inset 3px 0 0 rgb(0 0 0 / 0.18); will-change: transform;
+}
+.w-laden-cover:nth-child(2) { width: 88px; height: 132px; }
+.w-laden-jaar { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #e4c26a; font-weight: 700; }
+.w-laden-zin { margin: 0; font-size: 19px; font-weight: 600; min-height: 1.4em; }
 .w-kaart { position: absolute; inset: 0; overflow: hidden; }
 .w-achter {
   position: absolute; inset: -15%; width: 130%; height: 130%; object-fit: cover;
