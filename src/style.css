@@ -2124,3 +2124,37 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .ak-staal.gekozen { border-color: var(--accent); box-shadow: 0 0 0 2px var(--achtergrond, #fff), 0 0 0 4px var(--accent); }
 .ak-naam { text-align: center; margin: 4px 0 10px; }
 #beeld-laag { z-index: 96; }
+
+/* Vertaling kiezen: venster onderin met een kaart per vertaling */
+.bv-kies { border: 0; font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; }
+.vk-laag { position: fixed; inset: 0; z-index: 97; background: rgba(0, 0, 0, 0); display: flex; align-items: flex-end; justify-content: center; transition: background 0.2s; }
+.vk-laag.open { background: rgba(0, 0, 0, 0.42); }
+.vk-vak { width: 100%; max-width: 560px; background: var(--bg); color: var(--tekst); border-radius: 22px 22px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform 0.22s ease-out; }
+.vk-laag.open .vk-vak { transform: none; }
+.vk-kop { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+.vk-kop strong { font-size: 1.05rem; }
+.vk-sluit { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent-zacht); color: var(--tekst); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.vk-lijst { display: flex; flex-direction: column; gap: 8px; }
+.vk-kaart { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 1px solid var(--lijn); border-radius: 16px; padding: 10px 12px; cursor: pointer; }
+.vk-kaart.aan { border-color: var(--accent); background: var(--accent-zacht); }
+.vk-letters { flex: none; width: 52px; height: 52px; border-radius: 12px; background: #0f3d2e; color: #f3cf6b; display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.04em; box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.18); }
+.vk-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vk-tekst strong { font-size: 0.95rem; }
+.vk-tekst small { color: var(--zacht); font-size: 0.8rem; }
+.vk-vink { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; color: var(--accent-tekst); }
+.vk-kaart.aan .vk-vink { background: var(--accent); }
+.vk-erbij { display: block; text-align: center; margin-top: 12px; font-size: 0.88rem; color: var(--accent); text-decoration: none; }
+
+/* De Bijbel: vertalingen als knoppen naast elkaar */
+.bb-vertalingen { display: flex; gap: 6px; padding: 4px; margin: 0 0 6px; border-radius: 999px; background: var(--accent-zacht); }
+.bb-vt { flex: 1; border: 0; background: none; border-radius: 999px; padding: 8px 6px; font: inherit; font-size: 0.85rem; color: var(--tekst); cursor: pointer; letter-spacing: 0.04em; }
+.bb-vt.aan { background: var(--accent); color: var(--accent-tekst); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.bb-vertalingen + .bb-vertaling { margin-bottom: 14px; }
+
+/* Mijn boeken: één Bijbel met meerdere vertalingen */
+.proef .leest-cover.bijbel-stapel { margin-right: 6px; }
+.bijbel-stapel > :first-child { box-shadow: 3px -3px 0 #2f7a5e, 6px -6px 0 #6fa58b; }
+.bijbel-onder { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.bijbel-vt { display: inline-flex; gap: 4px; }
+.bijbel-vt b { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--lijn); color: var(--zacht); }
+.bijbel-vt b.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }

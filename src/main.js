@@ -470,15 +470,22 @@ async function bijbelRegel() {
   const [rooster, v, info] = await Promise.all([haalBijbelRooster(), bijbelVoortgang(), bijbelInfo().catch(() => null)]);
   const nu = huidigeDag(rooster ?? [], v);
   const gelezen = telKlaar(rooster ?? [], v);
-  const onder = [info?.kort ?? 'BasisBijbel', gelezen ? `dag ${nu.dag} van 730` : 'Bijbel in twee jaar'].join(' · ');
+  const alle = await bijbelVertalingen().catch(() => []);
+  const plan = gelezen ? `Dag ${nu.dag} van 730` : 'Bijbel in twee jaar';
   const kaft = leegCoverVlak('cover-klein', 'De Bijbel');
   kaft.style.setProperty('--gc', '#0f3d2e');
+  // Meerdere vertalingen: één Bijbel, met een stapeltje kaften en de vertalingen als labels;
+  // de vertaling waarin je nu leest is gevuld. Kiezen doe je op De Bijbel.
+  const stapel = alle.length > 1;
+  const labels = alle.length
+    ? `<span class="bijbel-vt">${alle.map((v) => `<b class="${v.id === info?.id ? 'aan' : ''}">${veilig(v.kort)}</b>`).join('')}</span>`
+    : '';
   return `<li><a class="boek" href="#/bijbel">
-      <span class="leest-cover">${kaft.outerHTML}<i class="legger" aria-hidden="true"></i></span>
+      <span class="leest-cover${stapel ? ' bijbel-stapel' : ''}"${stapel ? ` data-aantal="${alle.length}"` : ''}>${kaft.outerHTML}<i class="legger" aria-hidden="true"></i></span>
       <div class="boek-tekst">
-        <span class="regel"><span class="status status-${STATUSSEN.indexOf('Bezig')}">${veilig(statusNaam('Bezig'))}</span></span>
+        <span class="regel"><span class="status status-${STATUSSEN.indexOf('Bezig')}">${veilig(statusNaam('Bezig'))}</span>${stapel ? `<span class="status kobo">· ${alle.length} vertalingen</span>` : ''}</span>
         <strong>De Bijbel</strong>
-        <span>${veilig(onder)}</span>
+        ${labels ? `<span class="bijbel-onder">${labels}<span>${veilig(plan)}</span></span>` : `<span>${veilig(['BasisBijbel', plan].join(' · '))}</span>`}
       </div>
     </a></li>`;
 }
@@ -6204,8 +6211,63 @@ function bijbelReeks(e, info) {
 async function vertalingKeuze(info, klasse = '') {
   const alle = await bijbelVertalingen().catch(() => []);
   if (alle.length < 2) return `<span class="bv-vertaling ${klasse}">${veilig(info.kort)}</span>`;
-  return `<label class="bv-vertaling bv-kies ${klasse}"><span>${veilig(info.kort)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    <select class="vertaling-kies" aria-label="Kies een vertaling">${alle.map((v) => `<option value="${veilig(v.id)}"${v.id === info.id ? ' selected' : ''}>${veilig(v.kort)} · ${veilig(v.titel)}</option>`).join('')}</select></label>`;
+  return `<button type="button" class="bv-vertaling bv-kies vertaling-kies ${klasse}" aria-label="Kies een vertaling, nu ${veilig(info.kort)}"><span>${veilig(info.kort)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+}
+
+// Korte uitleg bij bekende vertalingen, voor het keuzevenster.
+const VERTALING_UITLEG = {
+  NBV21: 'Goed leesbaar, herzien in 2021',
+  NBV: 'Goed leesbaar en dicht bij de brontekst',
+  BGT: 'Eenvoudig en helder Nederlands',
+  BB: 'Makkelijk te lezen, met uitleg in de tekst',
+  HSV: 'Herziene Statenvertaling',
+  SV: 'Statenvertaling',
+  NBG51: 'NBG-vertaling uit 1951',
+  WV: 'Willibrordvertaling',
+  NB: 'Naardense Bijbel, dicht bij de grondtekst',
+};
+function vertalingUitleg(v) {
+  return VERTALING_UITLEG[v.kort] ?? v.titel;
+}
+
+// Venster onderin met een kaart per vertaling; geeft de gekozen id terug (of null).
+async function kiesVertalingVenster() {
+  const [alle, info] = await Promise.all([bijbelVertalingen().catch(() => []), bijbelInfo().catch(() => null)]);
+  document.querySelector('.vk-laag')?.remove();
+  const laag = document.createElement('div');
+  laag.className = 'vk-laag';
+  laag.innerHTML = `
+    <div class="vk-vak" role="dialog" aria-label="Kies een vertaling">
+      <div class="vk-kop"><strong>Kies een vertaling</strong><button class="vk-sluit" aria-label="Sluiten">×</button></div>
+      <div class="vk-lijst">${alle
+        .map(
+          (v) => `<button class="vk-kaart${v.id === info?.id ? ' aan' : ''}" data-id="${veilig(v.id)}">
+            <span class="vk-letters">${veilig(v.kort)}</span>
+            <span class="vk-tekst"><strong>${veilig(v.titel)}</strong><small>${veilig(vertalingUitleg(v) === v.titel ? `${v.hoofdstukken} hoofdstukken` : vertalingUitleg(v))}</small></span>
+            <span class="vk-vink" aria-hidden="true">${v.id === info?.id ? '✓' : ''}</span>
+          </button>`
+        )
+        .join('')}</div>
+      <a class="vk-erbij" href="#/instellingen">+ Vertaling toevoegen</a>
+    </div>`;
+  document.body.append(laag);
+  requestAnimationFrame(() => laag.classList.add('open'));
+  return new Promise((klaar) => {
+    const sluit = (id) => {
+      laag.remove();
+      klaar(id);
+    };
+    laag.addEventListener('click', (ev) => {
+      if (ev.target === laag || ev.target.closest('.vk-sluit')) return sluit(null);
+      if (ev.target.closest('.vk-erbij')) {
+        document.querySelector('.bijbel-venster')?.remove();
+        document.body.classList.remove('bijbel-open');
+        return sluit(null);
+      }
+      const k = ev.target.closest('.vk-kaart');
+      if (k) sluit(k.dataset.id === info?.id ? null : k.dataset.id);
+    });
+  });
 }
 // Eén kaart voor een Bijbelaantekening, in de lezer en in het overzicht: plek, het vers zelf, je woorden.
 // Een Bijbelaantekening delen: het vers in sierschrift op een achtergrond naar keuze (de app
@@ -6523,8 +6585,10 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
   laag.querySelector('.bv-sluit').addEventListener('click', sluit);
   laag.querySelectorAll('.bv-tab').forEach((tab) => tab.addEventListener('click', () => toon(reeks[Number(tab.dataset.i)], Number(tab.dataset.i))));
   // Andere vertaling gekozen: het venster opnieuw openen op dezelfde plek.
-  laag.querySelector('.vertaling-kies')?.addEventListener('change', async (ev) => {
-    kiesVertaling(ev.target.value);
+  laag.querySelector('.vertaling-kies')?.addEventListener('click', async () => {
+    const id = await kiesVertalingVenster();
+    if (id == null) return;
+    kiesVertaling(id);
     const nieuw = await bijbelInfo();
     const nieuweReeks = e ? bijbelReeks(e, nieuw) : reeks;
     const plekIn = nu && nu.i >= 0 ? Math.min(nu.i, nieuweReeks.length - 1) : start;
@@ -6572,6 +6636,7 @@ async function toonBijbel() {
   const plek = bijbelLeesplek();
   const boeken = BIJBELBOEKEN.filter(([c]) => aantallen[c]);
   const keuzeVertaling = info ? await vertalingKeuze(info, 'bb-kies') : '';
+  const alleVertalingen = info ? await bijbelVertalingen().catch(() => []) : [];
   const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
   const plekInNt = plek && boeken.findIndex(([c]) => c === plek.code) >= nt;
   const pijl = '<svg class="bb-pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -6598,7 +6663,10 @@ async function toonBijbel() {
       !info
         ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>`
         : keuzeVertaling.includes('vertaling-kies')
-          ? `<div class="bb-vertaalrij"><p class="zacht bb-vertaling">${veilig(info.titel)}</p>${keuzeVertaling}</div>`
+          ? `<div class="bb-vertalingen" role="tablist" aria-label="Vertaling">${alleVertalingen
+              .map((v) => `<button role="tab" class="bb-vt${v.id === info.id ? ' aan' : ''}" data-id="${veilig(v.id)}" aria-selected="${v.id === info.id}"><strong>${veilig(v.kort)}</strong></button>`)
+              .join('')}</div>
+             <p class="zacht bb-vertaling">${veilig(info.titel)}<span class="bb-vt-uitleg">${VERTALING_UITLEG[info.kort] ? ` · ${veilig(VERTALING_UITLEG[info.kort])}` : ''}</span></p>`
           : `<p class="zacht bb-vertaling">${veilig(info.titel)}</p>`
     }
     ${
@@ -6621,10 +6689,13 @@ async function toonBijbel() {
     ${deel('ot', 'Oude Testament', boeken.slice(0, nt))}
     ${deel('nt', 'Nieuwe Testament', boeken.slice(nt))}
     <p class="zacht klein bb-leeg" hidden>Geen boek gevonden.</p>`;
-  app.querySelector('.bb-vertaalrij .vertaling-kies')?.addEventListener('change', (ev) => {
-    kiesVertaling(ev.target.value);
-    toonBijbel();
-  });
+  app.querySelectorAll('.bb-vt').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.classList.contains('aan')) return;
+      kiesVertaling(b.dataset.id);
+      toonBijbel();
+    })
+  );
   const lees = (code, h) => {
     if (info) return openBijbelLezer({ los: { code, hoofdstuk: h } });
     bewaarLeesplek(code, h);
