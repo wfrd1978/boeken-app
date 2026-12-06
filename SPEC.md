@@ -361,3 +361,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Aantekeningen sorteren met knopjes (boeken en Bijbel); delen direct vanuit het notitiescherm. |
 | 2026-12-07 | De Bijbel rustiger: vertaling als knopje bij de titel, slanke Verder lezen, kleine knoppen Leesplan en Aantekeningen, Volgorde als tekstregel. |
 | 2026-12-07 | Dubbele punt achter 'Volgorde' op De Bijbel |
+| 2026-12-07 | Regel 'Volgorde:' op De Bijbel links uitgelijnd |

@@ -2211,7 +2211,7 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bb-snel a { flex: 1; display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--vlak); color: var(--tekst); text-decoration: none; font-size: 0.9rem; font-weight: 700; }
 .bb-snel small { font-weight: 500; color: var(--zacht); }
 .bb-snel b { margin-left: auto; color: var(--accent); }
-.bb-volgorde { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin: -4px 0 8px; font-size: 0.8rem; }
+.bb-volgorde { display: flex; align-items: center; justify-content: flex-start; gap: 2px; margin: -4px 0 8px; font-size: 0.8rem; }
 .bb-volgorde span { color: var(--zacht); margin-right: 4px; }
 .bb-volgorde button { border: 0; background: none; padding: 6px 7px; font: inherit; font-weight: 600; color: var(--zacht); cursor: pointer; border-radius: 8px; }
 .bb-volgorde button.aan { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
