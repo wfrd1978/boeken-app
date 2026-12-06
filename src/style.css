@@ -1864,3 +1864,64 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .bijbel-omslag::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgb(217 165 20 / 0.55); border-radius: 2px; }
 .bijbel-omslag span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.18em; }
 .bijbel-omslag b { font-family: var(--schreef); font-size: 1.35rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #f4ead0; }
+
+/* Bijbel: afvinken en voortgang */
+.bk-af { color: var(--goud); font-weight: 800; }
+.bk-gedeelte.gelezen { background: var(--accent-zacht); }
+.bk-gedeelte.gelezen .bk-lees { color: var(--accent); }
+.bk-plan { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lijn); font-size: 0.8rem; color: var(--zacht); text-decoration: none; }
+.bk-plan b { color: var(--accent); white-space: nowrap; }
+.bl-voltooi b { font-size: 1.2rem; }
+.bb-tegels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.bb-tegel { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--vlak); color: var(--tekst); text-decoration: none; }
+.bb-tegel span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.bb-tegel strong { font-family: var(--schreef); font-size: 1.6rem; }
+.bb-tegel strong small { font-size: 0.85rem; color: var(--zacht); font-weight: 400; }
+.bb-tegel em { font-style: normal; font-size: 0.8rem; color: var(--zacht); }
+
+/* Leesplan */
+.lp-intro { margin: -4px 0 14px; }
+.lp-tegels { margin-bottom: 12px; }
+.lp-balk { height: 6px; border-radius: 3px; background: var(--lijn); overflow: hidden; margin-bottom: 8px; }
+.lp-balk i { display: block; height: 100%; min-width: 4px; background: var(--goud); border-radius: 3px; }
+.lp-naar-vandaag { margin: 4px 0 0; }
+.lp-maand { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 22px 0 6px; }
+.lp-groep { border-top: 1px solid var(--lijn); }
+.lp-dag { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--lijn); scroll-margin-top: 80px; }
+.lp-vink { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--lijn); background: none; color: var(--accent-tekst); font-weight: 800; font-size: 0.9rem; cursor: pointer; padding: 0; }
+.lp-dag.klaar .lp-vink { background: var(--accent); border-color: var(--accent); }
+.lp-dag.half .lp-vink { border-color: var(--accent); color: var(--accent); font-size: 0.75rem; }
+.lp-dag.achter .lp-vink { border-color: var(--goud); }
+.lp-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: none; padding: 11px 0; font: inherit; color: var(--tekst); cursor: pointer; }
+.lp-datum { font-size: 0.75rem; color: var(--zacht); }
+.lp-delen { font-size: 0.98rem; }
+.lp-dag.klaar .lp-delen { color: var(--zacht); }
+.lp-dag.vandaag { background: var(--accent-zacht); border-radius: 10px; margin: 0 -8px; padding: 0 8px; }
+.lp-dag.vandaag .lp-datum { color: var(--accent); font-weight: 700; }
+
+/* Aantekeningen bij de Bijbel */
+.bl-vers { cursor: pointer; border-radius: 3px; -webkit-tap-highlight-color: transparent; }
+.bl-vers.notitie { text-decoration: underline dotted var(--goud); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.bl-vers.gekozen { background: rgb(217 165 20 / 0.28); box-shadow: 0 0 0 2px rgb(217 165 20 / 0.28); }
+.bl-keuze { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--diep); color: var(--diep-tekst); box-shadow: 0 8px 28px rgb(0 0 0 / 0.25); }
+.bl-keuze[hidden] { display: none; }
+.bl-keuze span { flex: 1; min-width: 0; font-weight: 700; font-size: 0.92rem; }
+.bl-keuze-maak { border: 0; border-radius: 999px; background: var(--goud); color: #1a1a1a; font: inherit; font-weight: 700; font-size: 0.88rem; padding: 9px 14px; cursor: pointer; }
+.bl-keuze-weg { border: 0; background: none; color: var(--diep-tekst); font-size: 1.4rem; width: 34px; cursor: pointer; }
+.bijbel-lezer { position: fixed; }
+.bl-notities { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--lijn); }
+.bl-notities-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bl-notities-kop h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+.bl-notitie { background: var(--vlak); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; border-left: 3px solid var(--goud); }
+.bl-notitie-plek { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin: 0 0 4px; }
+.bl-notitie-tekst { font-size: 1rem; line-height: 1.55; }
+.bl-notitie-tekst p { font-size: 1rem !important; line-height: 1.55 !important; margin: 0 0 6px !important; }
+.bl-notitie-voet { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--zacht); margin-top: 4px; }
+.bl-notities .opmaak-veld { margin: 6px 0 10px; }
+.bl-notities .knoppen-rij .hoofdknop { margin-top: 0; }
+.rood-link { color: var(--rood); margin-top: 10px; }
+.ba-boek { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 20px 0 8px; }
+.ba-kaart { background: var(--vlak); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; border-left: 3px solid var(--goud); }
+.ba-plek { border: 0; background: none; padding: 0; margin: 0 0 4px; font: inherit; font-family: var(--schreef); font-size: 1.05rem; font-weight: 700; color: var(--tekst); cursor: pointer; }
+.ba-plek b { color: var(--accent); }
+.ba-leeg { text-align: center; }

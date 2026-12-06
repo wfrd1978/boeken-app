@@ -330,3 +330,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | De Bijbel in twee jaar, stap 2b: doorklikken naar het tweede gedeelte en het volgende hoofdstuk, nieuw kaartje, pagina De Bijbel (`#/bijbel`) met boeken en hoofdstukken, de Bijbel bij Nu aan het lezen. |
 | 2026-12-06 | Pagina De Bijbel zoals de NBG-app: zoekveld (boek of 'boek hoofdstuk'), boeken als kaartjes, Oude/Nieuwe Testament inklapbaar. |
 | 2026-12-06 | Lezer: 'Lees verder' en 'Volgend hoofdstuk' als grote knop, net als het tweede gedeelte van vandaag. |
+| 2026-12-06 | De Bijbel in twee jaar, stap 3: afvinken ('Gelezen, lees het tweede Bijbelgedeelte', 'Voltooi de Bijbellezing'), Leesplan `#/bijbel/rooster`, aantekeningen bij verzen of hoofdstukken met overzicht `#/bijbel/aantekeningen`; `src/bijbelplan.js`; backup bevat `bijbelVoortgang` en `bijbelAantekeningen`. |

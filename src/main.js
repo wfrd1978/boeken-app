@@ -69,7 +69,8 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
-import { delen as bijbelDelen, bibleUrl, roosterDag, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk } from './bijbel.js';
+import { delen as bijbelDelen, bibleUrl, roosterDag, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag } from './bijbel.js';
+import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, dagOmTeLezen, telKlaar, achterstand, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen } from './bijbelplan.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
@@ -5617,6 +5618,8 @@ async function route({ naarBoven = false } = {}) {
     if (nr === schermNr && vanSchrijver && scrollPlekken['#/schrijvers']) window.scrollTo(0, scrollPlekken['#/schrijvers']);
   }
   else if (location.hash === '#/bijbel') toonBijbel();
+  else if (location.hash === '#/bijbel/rooster') toonBijbelRooster();
+  else if (location.hash === '#/bijbel/aantekeningen') toonBijbelAantekeningen();
   else if (location.hash === '#/lezer') toonLezer();
   else if (location.hash === '#/kobo') toonKoboCheck();
   else if (location.hash.startsWith('#/schrijver/')) {
@@ -5869,10 +5872,25 @@ async function vulBijbelKaart() {
   const rooster = await haalBijbelRooster();
   if (!rooster || !vak.isConnected) return;
   const rd = roosterDag();
-  const e = rooster[rd.dag - 1];
+  const v = await bijbelVoortgang();
+  // Volgende ongelezen: de eerste dag tot en met vandaag die nog niet gelezen is.
+  const vandaagDag = rd.voor ? 1 : rd.dag;
+  const dag = rd.voor ? 1 : dagOmTeLezen(rooster, v, vandaagDag);
+  const e = rooster[dag - 1];
   if (!e) return;
-  const status = rd.voor ? `Begint ${datumLang('2027-01-01')}` : rd.inhaal ? 'Inhaaldag' : `Dag ${e.d} <small>van 730</small>`;
-  const voortgang = rd.voor ? 0 : Math.round(((e.d - (rd.inhaal ? 0 : 1)) / 730) * 1000) / 10;
+  const klaar = dagKlaar(v, e);
+  const achter = rd.voor ? 0 : achterstand(rooster, v, vandaagDag - 1);
+  const status = rd.voor
+    ? `Begint ${datumLang('2027-01-01')}`
+    : klaar
+      ? '<span class="bk-af">✓</span> Vandaag gelezen'
+      : dag < vandaagDag
+        ? `Dag ${e.d} <small>· inhalen</small>`
+        : rd.inhaal
+          ? 'Inhaaldag'
+          : `Dag ${e.d} <small>van 730</small>`;
+  const gelezenDagen = telKlaar(rooster, v);
+  const voortgang = Math.round((gelezenDagen / 730) * 1000) / 10;
   vak.innerHTML = `
     <section class="bijbel-kaart" data-dag="${e.d}">
       <div class="bk-kop">
@@ -5884,10 +5902,10 @@ async function vulBijbelKaart() {
         ${['ot', 'nt']
           .filter((k) => e[k])
           .map(
-            (k) => `<button class="bk-gedeelte" data-lees="${k}">
+            (k) => `<button class="bk-gedeelte${gedeelteGelezen(v, e.d, k) ? ' gelezen' : ''}" data-lees="${k}">
               <span class="bk-soort">${LEES_LABEL[k]}</span>
               <strong>${veilig(e[k]).replace(/(\d+:\s*\d+(?:-\d+)?)/g, '<span class="heel">$1</span>')}</strong>
-              <span class="bk-lees">Lees <b aria-hidden="true">›</b></span>
+              <span class="bk-lees">${gedeelteGelezen(v, e.d, k) ? '✓ Gelezen' : 'Lees <b aria-hidden="true">›</b>'}</span>
             </button>`
           )
           .join('')}
@@ -5901,20 +5919,18 @@ async function vulBijbelKaart() {
              </div>`
           : '<p class="bk-geen zacht klein">Van deze dag is geen aflevering van de podcast.</p>'
       }
+      <a class="bk-plan" href="#/bijbel/rooster">
+        <span>${gelezenDagen} van 730 dagen gelezen${achter ? ` · ${achter} in te halen` : ''}</span>
+        <b>Leesplan ›</b>
+      </a>
     </section>`;
   vak.querySelectorAll('[data-lees]').forEach((knop) =>
     knop.addEventListener('click', async () => {
       const info = await bijbelInfo().catch(() => null);
       if (!info) return openBijbelVenster(e[knop.dataset.lees]);
-      // De hele dag achter elkaar: eerst het Oude, dan het Nieuwe Testament.
-      const reeks = ['ot', 'nt'].flatMap((k) =>
-        naarTelling(
-          bijbelDelen(e[k]).map((d) => ({ ...d, bb: bibleUrl(d), soort: k })),
-          info.telling
-        )
-      );
+      const reeks = bijbelReeks(e, info);
       const start = Math.max(0, reeks.findIndex((d) => d.soort === knop.dataset.lees));
-      openBijbelLezer({ reeks, start });
+      openBijbelLezer({ reeks, start, e });
     })
   );
   vak.querySelector('.bk-speel')?.addEventListener('click', () => speelBijbel(e));
@@ -5976,13 +5992,23 @@ function bewaarLeesplek(code, hoofdstuk) {
   }
 }
 
+// De gedeelten van één roosterdag achter elkaar (eerst het Oude, dan het Nieuwe Testament),
+// omgerekend naar de telling van de ingeladen Bijbel.
+function bijbelReeks(e, info) {
+  return ['ot', 'nt'].flatMap((k) => naarTelling(bijbelDelen(e[k]).map((d) => ({ ...d, bb: bibleUrl(d), soort: k })), info.telling));
+}
+
+const korteDatum = (iso) => (iso ? new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
 // Lezen in de app, uit de eigen Bijbel (epub) op de telefoon.
-// reeks: de gedeelten van vandaag (Oude en Nieuwe Testament achter elkaar), start: waar je begint.
+// reeks: de gedeelten van een roosterdag (e: die dag uit het rooster), start: waar je begint.
 // los: één hoofdstuk om vrij te lezen ({ code, hoofdstuk }), met bladeren naar het vorige en volgende.
-async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
+async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) {
   const info = await bijbelInfo();
   if (!info) return;
   const aantallen = await hoofdstukAantallen();
+  const rd = roosterDag();
+  const dagNaam = e && !rd.voor && e.d === rd.dag ? 'van vandaag' : e ? `van dag ${e.d}` : '';
   document.querySelector('.bijbel-venster')?.remove();
   const laag = document.createElement('div');
   laag.className = 'bijbel-venster bijbel-lezer';
@@ -5997,24 +6023,35 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
         ? `<div class="bv-tabs">${reeks.map((d, i) => `<button class="bv-tab" data-i="${i}">${veilig(d.tekst)}</button>`).join('')}</div>`
         : ''
     }
-    <div class="bl-tekst"></div>`;
+    <div class="bl-tekst"></div>
+    <div class="bl-keuze" hidden><span></span><button class="bl-keuze-maak">+ Aantekening</button><button class="bl-keuze-weg" aria-label="Keuze opheffen">×</button></div>`;
   document.body.append(laag);
   document.body.classList.add('venster-open');
   const vak = laag.querySelector('.bl-tekst');
+  const keuzeBalk = laag.querySelector('.bl-keuze');
   const sluit = () => {
     laag.remove();
     document.body.classList.remove('venster-open');
-    // De pagina De Bijbel laat zien waar je gebleven bent.
+    // De pagina eronder laat zien wat er veranderd is (gelezen, aantekeningen, waar je was).
     if (location.hash === '#/bijbel') toonBijbel();
-    // Op Actueel: de regel 'Verder bij …' bij Nu aan het lezen bijwerken.
-    if (document.querySelector('.bijbel-held')) {
-      document.querySelector('.bijbel-held').remove();
+    else if (location.hash === '#/bijbel/rooster') toonBijbelRooster(true);
+    else if (location.hash === '#/bijbel/aantekeningen') toonBijbelAantekeningen();
+    else if (document.getElementById('bijbel-vak')) {
+      vulBijbelKaart().catch(() => {});
+      document.querySelector('.bijbel-held')?.remove();
       vulBijbelHeld().catch(() => {});
     }
   };
 
-  // d: { code, hoofdstuk, verzen?, bb? }, i: plek in de reeks (of -1 bij vrij lezen)
-  const toon = async (d, i, heel = false) => {
+  let gekozen = new Set(); // gekozen verzen voor een aantekening
+  let nu = null; // { d, i, heel }
+
+  // d: { code, hoofdstuk, verzen?, bb?, soort? }, i: plek in de reeks (of -1 bij vrij lezen)
+  const toon = async (d, i, heel = false, { blijf = false, open = null } = {}) => {
+    nu = { d, i, heel };
+    gekozen = new Set();
+    keuzeBalk.hidden = true;
+    const scroll = vak.scrollTop;
     const naam = boekNaam(d.code);
     const blokken = await bijbelHoofdstuk(d.code, d.hoofdstuk);
     const bereik = heel ? '' : d.verzen || '';
@@ -6028,12 +6065,19 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
       return;
     }
     bewaarLeesplek(d.code, d.hoofdstuk);
+    const notities = sorteerAantekeningen((await bijbelAantekeningen()).filter((a) => a.code === d.code && a.hoofdstuk === d.hoofdstuk));
+    const metNotitie = (v) => notities.some((a) => a.vers && inBereik(v, a.vers));
+
     let laatste = null;
-    const binnen = (vers) => {
-      if (vers !== null) laatste = vers;
+    const binnen = (v) => {
+      if (v !== null) laatste = v;
       return inBereik(laatste ?? 0, bereik);
     };
-    const vers = (v, t) => (binnen(v) ? `${v !== null ? `<sup>${veilig(String(v))}</sup>` : ''}${veilig(t)} ` : '');
+    const vers = (v, t) => {
+      if (!binnen(v)) return '';
+      const nr = laatste ?? 0;
+      return `<span class="bl-vers${nr && metNotitie(nr) ? ' notitie' : ''}" data-v="${veilig(String(nr))}">${v !== null ? `<sup>${veilig(String(v))}</sup>` : ''}${veilig(t)}</span> `;
+    };
     let html = '';
     let kop = '';
     for (const b of blokken) {
@@ -6054,26 +6098,50 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
       kop = '';
     }
 
-    // Onderaan: verder met het rooster van vandaag, of bladeren door de Bijbel.
+    // Aantekeningen bij dit hoofdstuk.
+    const plekTekst = (a) => `${naam} ${d.hoofdstuk}${a.vers ? `:${a.vers}` : ''}`;
+    const notitiesHtml = `
+      <section class="bl-notities">
+        <div class="bl-notities-kop"><h3>Aantekeningen</h3><button class="link-knop" data-notitie-nieuw>+ Aantekening</button></div>
+        ${notities
+          .map(
+            (a) => `
+          <article class="bl-notitie" data-id="${veilig(a.id)}">
+            <span class="bl-notitie-plek">${veilig(plekTekst(a))}</span>
+            <div class="bl-notitie-tekst">${opmaakHtml(a.tekst)}</div>
+            <div class="bl-notitie-voet"><span>${veilig(korteDatum(a.datum))}</span><button class="link-knop" data-notitie-wijzig="${veilig(a.id)}">Wijzig</button></div>
+          </article>`
+          )
+          .join('')}
+        ${notities.length ? '' : '<p class="zacht klein">Tik op een vers om er een aantekening bij te maken, of maak er een bij het hele hoofdstuk.</p>'}
+      </section>`;
+
+    // Onderaan: verder met het rooster van deze dag, of bladeren door de Bijbel.
     const volgende = buurHoofdstuk(d.code, d.hoofdstuk, 1, aantallen);
     const vorige = buurHoofdstuk(d.code, d.hoofdstuk, -1, aantallen);
-    // Grote knop zoals 'Tweede gedeelte van vandaag', voor het volgende hoofdstuk.
+    const knopNaar = (x, tekst, klasse) => (x ? `<button class="${klasse}" data-naar="${x.code}.${x.hoofdstuk}">${tekst}</button>` : '');
+    // Grote knop zoals 'Tweede gedeelte', voor het volgende hoofdstuk.
     const grootNaar = (x, label) =>
       x
         ? `<button class="bl-verder" data-naar="${x.code}.${x.hoofdstuk}"><span>${label}</span><strong>${veilig(x.boek)} ${x.hoofdstuk}</strong><b aria-hidden="true">›</b></button>`
         : '';
-    const knopNaar = (x, tekst, klasse) => (x ? `<button class="${klasse}" data-naar="${x.code}.${x.hoofdstuk}">${tekst}</button>` : '');
     let verder = '';
-    if (i >= 0) {
+    if (i >= 0 && e) {
+      const v = await bijbelVoortgang();
       const na = reeks[i + 1];
-      if (na) {
-        const ander = na.soort !== d.soort;
-        verder = `<button class="bl-verder" data-reeks="${i + 1}">
-            <span>${ander ? 'Tweede gedeelte van vandaag' : 'Verder met vandaag'}</span>
-            <strong>${veilig(na.tekst)}</strong><b aria-hidden="true">›</b>
+      const ander = d.soort === 'ot' ? 'nt' : 'ot';
+      const eersteAnder = reeks.findIndex((x) => x.soort === ander);
+      if (na && na.soort === d.soort) {
+        verder = `<button class="bl-verder" data-reeks="${i + 1}"><span>Verder met dit gedeelte</span><strong>${veilig(na.tekst)}</strong><b aria-hidden="true">›</b></button>`;
+      } else if (dagKlaar(v, e)) {
+        verder = `<div class="bl-klaar"><span aria-hidden="true">✓</span> Bijbellezing ${dagNaam} voltooid.</div>`;
+      } else if (eersteAnder >= 0 && !gedeelteGelezen(v, e.d, ander)) {
+        verder = `<button class="bl-verder" data-gelezen="${eersteAnder}">
+            <span>Gelezen, lees het ${ander === 'nt' ? 'tweede' : 'eerste'} Bijbelgedeelte</span>
+            <strong>${veilig(reeks[eersteAnder].tekst)}</strong><b aria-hidden="true">›</b>
           </button>`;
       } else {
-        verder = `<div class="bl-klaar"><span aria-hidden="true">✓</span> Je hebt het gedeelte van vandaag gelezen.</div>`;
+        verder = `<button class="bl-verder bl-voltooi" data-voltooi><span>Klaar met lezen?</span><strong>Voltooi de Bijbellezing ${dagNaam}</strong><b aria-hidden="true">✓</b></button>`;
       }
       verder += grootNaar(volgende, 'Lees verder');
     } else {
@@ -6083,24 +6151,107 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
       <h2 class="bl-titel">${veilig(naam)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>
       ${html}
       ${bereik ? '<button class="link-knop bl-heel">Lees het hele hoofdstuk</button>' : ''}
+      ${notitiesHtml}
       <div class="bl-onder">${verder}${bbLink}</div>`;
-    vak.scrollTop = 0;
-    vak.querySelector('.bl-heel')?.addEventListener('click', () => toon(d, i, true));
-    vak.querySelector('[data-reeks]')?.addEventListener('click', (ev) => {
-      const j = Number(ev.currentTarget.dataset.reeks);
-      toon(reeks[j], j);
-    });
-    vak.querySelectorAll('[data-naar]').forEach((k) =>
-      k.addEventListener('click', () => {
-        const [code, h] = k.dataset.naar.split('.');
-        toon({ code, hoofdstuk: Number(h) }, -1);
-      })
-    );
+    vak.scrollTop = blijf ? scroll : 0;
+    if (open) schrijfNotitie(open);
   };
 
+  // Het bewerkvak voor een aantekening, in plaats van het blok Aantekeningen.
+  const schrijfNotitie = async ({ vers = '', id = null }) => {
+    const { d } = nu;
+    const bestaand = id ? (await bijbelAantekeningen()).find((a) => a.id === id) : null;
+    const v = bestaand ? bestaand.vers : vers;
+    const sectie = vak.querySelector('.bl-notities');
+    sectie.innerHTML = `
+      <div class="bl-notities-kop"><h3>${bestaand ? 'Aantekening wijzigen' : 'Nieuwe aantekening'}</h3></div>
+      <p class="bl-notitie-plek">${veilig(boekNaam(d.code))} ${d.hoofdstuk}${v ? `:${veilig(v)}` : ''}</p>
+      ${opmaakVeldHtml('', bestaand?.tekst ?? '', 'Wat raakt je, wat neem je mee?')}
+      <div class="knoppen-rij"><button class="hoofdknop" data-bewaar>Bewaren</button><button class="tweede-knop" data-annuleer>Annuleren</button></div>
+      ${bestaand ? '<button class="link-knop rood-link" data-verwijder>Verwijder deze aantekening</button>' : ''}`;
+    sectie.scrollIntoView({ block: 'start' });
+    const veld = sectie.querySelector('.opmaak-tekst');
+    veld.focus();
+    const opnieuw = () => toon(nu.d, nu.i, nu.heel, { blijf: true });
+    sectie.querySelector('[data-annuleer]').addEventListener('click', opnieuw);
+    sectie.querySelector('[data-bewaar]').addEventListener('click', async () => {
+      const tekst = opmaakUitHtml(veld).trim();
+      if (!tekst) return veld.focus();
+      await bewaarBijbelAantekening({ id: bestaand?.id, code: d.code, hoofdstuk: d.hoofdstuk, vers: v, tekst });
+      melding('Aantekening bewaard');
+      opnieuw();
+    });
+    sectie.querySelector('[data-verwijder]')?.addEventListener('click', async () => {
+      if (!confirm('Deze aantekening verwijderen?')) return;
+      await verwijderBijbelAantekening(bestaand.id);
+      opnieuw();
+    });
+  };
+
+  // Verzen kiezen: tik op een vers (nog een keer tikken haalt hem weg).
+  const nummers = (v) => {
+    const [a, b = a] = String(v).split('-').map(Number);
+    return Array.from({ length: Math.max(1, b - a + 1) }, (_, n) => a + n);
+  };
+  const werkKeuzeBij = () => {
+    vak.querySelectorAll('.bl-vers').forEach((s) => s.classList.toggle('gekozen', nummers(s.dataset.v).some((n) => gekozen.has(n))));
+    keuzeBalk.hidden = !gekozen.size;
+    keuzeBalk.querySelector('span').textContent = gekozen.size ? `${boekNaam(nu.d.code)} ${nu.d.hoofdstuk}:${versLabel([...gekozen])}` : '';
+  };
+
+  vak.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const versEl = t.closest('.bl-vers');
+    if (versEl && !t.closest('a, button')) {
+      if (window.getSelection()?.toString()) return; // tekst aan het selecteren
+      const ns = nummers(versEl.dataset.v).filter((n) => n > 0);
+      if (!ns.length) return;
+      const weg = ns.every((n) => gekozen.has(n));
+      ns.forEach((n) => (weg ? gekozen.delete(n) : gekozen.add(n)));
+      // Aaneengesloten: kies je vers 3 en 5, dan hoort vers 4 er ook bij.
+      if (!weg && gekozen.size > 1) {
+        const lijst = [...gekozen];
+        for (let n = Math.min(...lijst); n <= Math.max(...lijst); n++) gekozen.add(n);
+      }
+      return werkKeuzeBij();
+    }
+    const knop = t.closest('button');
+    if (!knop) return;
+    const { d, i, heel } = nu;
+    if (knop.classList.contains('bl-heel')) return toon(d, i, true);
+    if (knop.dataset.reeks) return toon(reeks[Number(knop.dataset.reeks)], Number(knop.dataset.reeks));
+    if (knop.dataset.naar) {
+      const [code, h] = knop.dataset.naar.split('.');
+      return toon({ code, hoofdstuk: Number(h) }, -1);
+    }
+    if (knop.dataset.gelezen) {
+      await markeerBijbelGelezen(e.d, [d.soort]);
+      const j = Number(knop.dataset.gelezen);
+      return toon(reeks[j], j);
+    }
+    if (knop.hasAttribute('data-voltooi')) {
+      await markeerBijbelGelezen(e.d, [d.soort]);
+      melding(`Bijbellezing ${dagNaam} voltooid`);
+      await toon(d, i, heel, { blijf: true });
+      vak.querySelector('.bl-klaar')?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (knop.hasAttribute('data-notitie-nieuw')) return schrijfNotitie({});
+    if (knop.dataset.notitieWijzig) return schrijfNotitie({ id: knop.dataset.notitieWijzig });
+  });
+  keuzeBalk.querySelector('.bl-keuze-weg').addEventListener('click', () => {
+    gekozen = new Set();
+    werkKeuzeBij();
+  });
+  keuzeBalk.querySelector('.bl-keuze-maak').addEventListener('click', () => {
+    const vers = versLabel([...gekozen]);
+    gekozen = new Set();
+    werkKeuzeBij();
+    schrijfNotitie({ vers });
+  });
   laag.querySelector('.bv-sluit').addEventListener('click', sluit);
   laag.querySelectorAll('.bv-tab').forEach((tab) => tab.addEventListener('click', () => toon(reeks[Number(tab.dataset.i)], Number(tab.dataset.i))));
-  if (los) await toon(los, -1);
+  if (los) await toon(los, -1, false, { open: los.open ?? null });
   else if (reeks[start]) await toon(reeks[start], start);
 }
 
@@ -6149,6 +6300,10 @@ async function toonBijbel() {
            </button>`
         : ''
     }
+    <div class="bb-tegels">
+      <a class="bb-tegel" href="#/bijbel/rooster"><span>Leesplan</span><strong>${telKlaar((await haalBijbelRooster()) ?? [], await bijbelVoortgang())} <small>van 730</small></strong><em>Bijbel in twee jaar ›</em></a>
+      <a class="bb-tegel" href="#/bijbel/aantekeningen"><span>Aantekeningen</span><strong>${(await bijbelAantekeningen()).length}</strong><em>Bekijk alle ›</em></a>
+    </div>
     <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>
     <div id="bb-sprong"></div>
     ${deel('ot', 'Oude Testament', boeken.slice(0, nt), !plekInNt)}
@@ -6198,6 +6353,136 @@ async function toonBijbel() {
         ? `<button class="bb-verder bb-sprong-knop"><span>Lees</span><strong>${veilig(boekNaam(code))} ${nr}</strong><b aria-hidden="true">›</b></button>`
         : '';
     sprong.querySelector('button')?.addEventListener('click', () => lees(code, nr));
+  });
+}
+
+// Leesplan: het hele rooster per maand, met wat je gelezen hebt. Tik op een dag om te lezen,
+// op het rondje om hem (weer) af te vinken.
+async function toonBijbelRooster(blijf = false) {
+  const scroll = window.scrollY;
+  ruimCoversOp();
+  const rooster = (await haalBijbelRooster()) ?? [];
+  const v = await bijbelVoortgang();
+  const rd = roosterDag();
+  const vandaagDag = rd.voor ? 0 : rd.dag;
+  const klaar = telKlaar(rooster, v);
+  const achter = rd.voor ? 0 : achterstand(rooster, v, vandaagDag - 1);
+  const procent = Math.round((klaar / 730) * 1000) / 10;
+  const maandVan = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+  const dagTekst = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  let maand = '';
+  let rijen = '';
+  for (const e of rooster) {
+    const iso = datumVanDag(e.d);
+    const m = maandVan(iso);
+    if (m !== maand) {
+      rijen += `${maand ? '</div>' : ''}<h3 class="lp-maand">${veilig(m)}</h3><div class="lp-groep">`;
+      maand = m;
+    }
+    const af = dagKlaar(v, e);
+    const half = !af && (v[e.d]?.ot || v[e.d]?.nt);
+    rijen += `
+      <div class="lp-dag${af ? ' klaar' : half ? ' half' : ''}${e.d === vandaagDag ? ' vandaag' : ''}${e.d < vandaagDag && !af ? ' achter' : ''}" id="lp-${e.d}">
+        <button class="lp-vink" data-vink="${e.d}" aria-label="${af ? 'Dag ' + e.d + ' niet gelezen' : 'Dag ' + e.d + ' gelezen'}">${af ? '✓' : half ? '½' : ''}</button>
+        <button class="lp-open" data-dag="${e.d}">
+          <span class="lp-datum">${veilig(dagTekst(iso))} · dag ${e.d}${e.d === vandaagDag ? ' · vandaag' : ''}</span>
+          <span class="lp-delen">${veilig([e.ot, e.nt].filter(Boolean).join(' · '))}</span>
+        </button>
+      </div>`;
+  }
+  app.innerHTML = `
+    <header class="kop">
+      <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
+      <h1>${tweeKleur('Lees', 'plan')}</h1>
+    </header>
+    <p class="zacht lp-intro">De Bijbel in twee jaar, met Groot Nieuws Radio. Elke dag een gedeelte uit het Oude en het Nieuwe Testament.</p>
+    <div class="tegels lp-tegels">
+      <div class="tegel"><strong>${klaar}</strong><span>van 730 gelezen</span></div>
+      <div class="tegel"><strong>${procent.toLocaleString('nl-NL')}<small>%</small></strong><span>van de Bijbel</span></div>
+      <div class="tegel"><strong>${rd.voor ? '–' : achter}</strong><span>${rd.voor ? 'begint 1 jan' : achter ? 'in te halen' : 'bij met lezen'}</span></div>
+    </div>
+    <div class="lp-balk" aria-hidden="true"><i style="width:${procent}%"></i></div>
+    ${vandaagDag ? '<button class="link-knop lp-naar-vandaag">Naar vandaag ↓</button>' : ''}
+    <div class="lp-lijst">${rijen}</div></div>`;
+  app.querySelector('.lp-naar-vandaag')?.addEventListener('click', () => document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' }));
+  // Na het wisselen van scherm zet de app de pagina bovenaan; daarna pas naar de juiste plek.
+  setTimeout(() => {
+    if (blijf) window.scrollTo(0, scroll);
+    else if (vandaagDag > 3) document.getElementById(`lp-${vandaagDag}`)?.scrollIntoView({ block: 'center' });
+  }, 60);
+  app.querySelector('.lp-lijst').addEventListener('click', async (ev) => {
+    const vink = ev.target.closest('[data-vink]');
+    if (vink) {
+      const e = rooster[Number(vink.dataset.vink) - 1];
+      await markeerBijbelGelezen(e.d, ['ot', 'nt'].filter((k) => e[k]), !dagKlaar(await bijbelVoortgang(), e));
+      return toonBijbelRooster(true);
+    }
+    const open = ev.target.closest('[data-dag]');
+    if (!open) return;
+    const info = await bijbelInfo().catch(() => null);
+    const e = rooster[Number(open.dataset.dag) - 1];
+    if (!info) return openBijbelVenster(e.ot || e.nt);
+    openBijbelLezer({ reeks: bijbelReeks(e, info), start: 0, e });
+  });
+}
+
+// Al je aantekeningen bij de Bijbel, in de volgorde van de Bijbel, met zoeken.
+async function toonBijbelAantekeningen() {
+  ruimCoversOp();
+  const lijst = sorteerAantekeningen(await bijbelAantekeningen());
+  const zoekterm = document.getElementById('ba-zoek')?.value ?? '';
+  let boek = '';
+  const kaarten = lijst
+    .map((a) => {
+      const naam = boekNaam(a.code);
+      const kop = naam !== boek ? `<h3 class="ba-boek">${veilig(naam)}</h3>` : '';
+      boek = naam;
+      return `${kop}
+        <article class="ba-kaart" data-zoek="${veilig(kaal(`${naam} ${a.hoofdstuk} ${zonderOpmaak(a.tekst)}`))}">
+          <button class="ba-plek" data-code="${a.code}" data-h="${a.hoofdstuk}">${veilig(naam)} ${a.hoofdstuk}${a.vers ? `:${veilig(a.vers)}` : ''} <b aria-hidden="true">›</b></button>
+          <div class="bl-notitie-tekst">${opmaakHtml(a.tekst)}</div>
+          <div class="bl-notitie-voet"><span>${veilig(korteDatum(a.datum))}</span><button class="link-knop" data-wijzig="${veilig(a.id)}" data-code="${a.code}" data-h="${a.hoofdstuk}">Wijzig</button></div>
+        </article>`;
+    })
+    .join('');
+  app.innerHTML = `
+    <header class="kop">
+      <a class="terug" href="#/bijbel"><span class="pijl" aria-hidden="true">‹</span> De Bijbel</a>
+      <h1>${tweeKleur('Aante', 'keningen')}</h1>
+    </header>
+    ${
+      lijst.length
+        ? `<p class="zacht">${lijst.length === 1 ? 'Eén aantekening' : `${lijst.length} aantekeningen`} bij de Bijbel.</p>
+           ${lijst.length >= 6 ? `<div class="zoek-vak bb-zoek"><input type="search" id="ba-zoek" placeholder="Zoek in je aantekeningen" value="${veilig(zoekterm)}" autocomplete="off" /></div>` : ''}
+           <div class="ba-lijst">${kaarten}</div>
+           <p class="zacht klein ba-leeg" hidden>Niets gevonden.</p>`
+        : '<section class="blok"><p>Nog geen aantekeningen. Tik in de Bijbel op een vers, of kies onderaan een hoofdstuk <b>+ Aantekening</b>.</p></section>'
+    }`;
+  const filter = () => {
+    const q = kaal(app.querySelector('#ba-zoek')?.value ?? '');
+    let n = 0;
+    app.querySelectorAll('.ba-kaart').forEach((k) => {
+      k.hidden = Boolean(q) && !k.dataset.zoek.includes(q);
+      if (!k.hidden) n++;
+    });
+    app.querySelectorAll('.ba-boek').forEach((h) => {
+      let x = h.nextElementSibling;
+      let zichtbaar = false;
+      while (x && !x.classList.contains('ba-boek')) {
+        if (!x.hidden) zichtbaar = true;
+        x = x.nextElementSibling;
+      }
+      h.hidden = !zichtbaar;
+    });
+    const leeg = app.querySelector('.ba-leeg');
+    if (leeg) leeg.hidden = n > 0;
+  };
+  app.querySelector('#ba-zoek')?.addEventListener('input', filter);
+  filter();
+  app.querySelector('.ba-lijst')?.addEventListener('click', (ev) => {
+    const k = ev.target.closest('[data-code]');
+    if (!k) return;
+    openBijbelLezer({ los: { code: k.dataset.code, hoofdstuk: Number(k.dataset.h), open: k.dataset.wijzig ? { id: k.dataset.wijzig } : null } });
   });
 }
 

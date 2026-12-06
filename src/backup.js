@@ -3,6 +3,7 @@ import { db, normaliseerBoek, WIJZIGINGEN } from './db.js';
 import { stopAchtergrond } from './verrijken.js';
 import { normaliseerTip } from './tips.js';
 import { normaliseerBericht } from './nieuws.js';
+import { schoneVoortgang, schoneBijbelAantekeningen } from './bijbelplan.js';
 
 const SLEUTEL = 'laatsteBackup';
 const HERINNER_NA_DAGEN = 7;
@@ -87,6 +88,9 @@ export async function maakBackupBestand() {
     nieuwsArchief: (await db.instellingen.get('nieuwsArchief'))?.waarde ?? null,
     leesrapporten: (await db.instellingen.get('leesrapporten'))?.waarde ?? null,
     voorkeuren: leesVoorkeuren(),
+    // De Bijbel in twee jaar: wat je gelezen hebt en je aantekeningen (niet de Bijbeltekst zelf).
+    bijbelVoortgang: (await db.instellingen.get('bijbelVoortgang'))?.waarde ?? null,
+    bijbelAantekeningen: (await db.instellingen.get('bijbelAantekeningen'))?.waarde ?? null,
   };
   const datum = nu.toISOString().slice(0, 10);
   const bestand = new File([JSON.stringify(inhoud)], `boeken-backup-${datum}.json`, { type: 'application/json' });
@@ -251,6 +255,8 @@ export async function zetBackupTerug(inhoud) {
   const archief = schoonArchief(inhoud.tipArchief);
   const nieuws = Array.isArray(inhoud.nieuwsArchief) ? inhoud.nieuwsArchief.map(normaliseerBericht).filter(Boolean) : null;
   const rapporten = schoneRapporten(inhoud.leesrapporten);
+  const bijbelVoortgang = schoneVoortgang(inhoud.bijbelVoortgang);
+  const bijbelAantekeningen = schoneBijbelAantekeningen(inhoud.bijbelAantekeningen);
   const foto =
     typeof inhoud.profielFoto === 'string' && inhoud.profielFoto.startsWith('data:image/') ? await tekstNaarBlob(inhoud.profielFoto) : null;
   // Werk op de achtergrond (covers, synopsis) eerst stoppen: dat hoort bij de oude lijst.
@@ -267,6 +273,9 @@ export async function zetBackupTerug(inhoud) {
     if (archief) await db.instellingen.put({ sleutel: 'tipArchief', waarde: archief });
     if (nieuws) await db.instellingen.put({ sleutel: 'nieuwsArchief', waarde: nieuws });
     if (rapporten) await db.instellingen.put({ sleutel: 'leesrapporten', waarde: rapporten });
+    // Een oudere backup zonder Bijbelgegevens laat wat je nu hebt staan.
+    if (bijbelVoortgang) await db.instellingen.put({ sleutel: 'bijbelVoortgang', waarde: bijbelVoortgang });
+    if (bijbelAantekeningen) await db.instellingen.put({ sleutel: 'bijbelAantekeningen', waarde: bijbelAantekeningen });
   });
   zetVoorkeuren(inhoud.voorkeuren);
   // Covers opnieuw laten vastleggen: de teruggezette boeken kunnen andere zijn met dezelfde nummers.
