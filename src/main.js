@@ -5920,6 +5920,10 @@ async function vulBijbelKaart() {
           <span class="bk-dag">${veilig(status)}</span>
         </div>
       </div>
+      ${nu.klaar ? `<div class="bk-klein">
+          ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
+          <a class="bk-plan" href="#/bijbel/rooster">Leesplan ›</a>
+        </div>` : `
       <div class="bk-delen">
         ${['ot', 'nt']
           .filter((k) => e[k])
@@ -5954,7 +5958,7 @@ async function vulBijbelKaart() {
             : `<button class="bk-vink">✓ Gelezen of geluisterd</button>`
         }
         <a class="bk-plan" href="#/bijbel/rooster">${gelezenDagen} van 730 · Leesplan ›</a>
-      </div>
+      </div>`}
       ${
         info
           ? `<a class="bk-open" href="#/bijbel">

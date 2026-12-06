@@ -1988,3 +1988,12 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .lp-pijl { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--vlak); color: var(--tekst); font-size: 1.4rem; cursor: pointer; }
 .lp-pijl:disabled { opacity: 0.3; }
 .lp-naar-vandaag { margin: 0 0 8px; }
+
+/* Vandaag gelezen: het kaartje wordt een smalle balk met Open de Bijbel */
+.bijbel-kaart.voltooid { padding: 12px 14px 12px; }
+.bijbel-kaart.voltooid .bk-kop { margin-bottom: 4px; }
+.bijbel-kaart.voltooid .bk-ring { width: 40px; height: 40px; }
+.bijbel-kaart.voltooid .bk-dag { font-size: 1.02rem; }
+.bijbel-kaart.voltooid .bk-watermerk { width: 90px; height: 90px; bottom: -14px; }
+.bk-klein { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-left: 52px; }
+.bijbel-kaart.voltooid .bk-open { margin-top: 8px; }
