@@ -71,7 +71,7 @@ import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statisti
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
-import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
+import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening } from './bijbelplan.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
@@ -5999,14 +5999,10 @@ async function vulBijbelKaart() {
   const gelezenDagen = telKlaar(rooster, v);
   const info = await bijbelInfo().catch(() => null);
   const plek = bijbelLeesplek();
-  const voorStart = vandaagIso() < '2027-01-01' && !gelezenDagen && !nu.klaar;
   const omtrek = 2 * Math.PI * 24;
   const deel = Math.max(0.015, gelezenDagen / 730);
-  const status = nu.klaar
-    ? `Dag ${e.d} gelezen`
-    : voorStart
-      ? `Begint ${datumLang('2027-01-01')}`
-      : `Dag ${e.d} van 730`;
+  const status = nu.klaar ? `Dag ${e.d} gelezen` : `Dag ${e.d} van 730`;
+  const openBijbel = `<a class="bk-open" href="#/bijbel"${plek && boekNaam(plek.code) ? ` aria-label="Open de Bijbel, verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}"` : ''}>Open de Bijbel <b aria-hidden="true">›</b></a>`;
   vak.innerHTML = `
     <section class="bijbel-kaart ${dagdeel()}${nu.klaar ? ' voltooid' : ''}" data-dag="${e.d}">
       <svg class="bk-watermerk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z"/><path d="M12 6.5v13"/></svg>
@@ -6019,19 +6015,19 @@ async function vulBijbelKaart() {
           <span class="bk-label">Bijbel in twee jaar</span>
           <span class="bk-dag">${veilig(status)}</span>
         </div>
+        <a class="bk-plan" href="#/bijbel/rooster">${nu.klaar ? '' : `${gelezenDagen}/730 · `}Leesplan ›</a>
       </div>
       ${nu.klaar ? `<div class="bk-klein">
           ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
-          <a class="bk-plan" href="#/bijbel/rooster">Leesplan ›</a>
+          ${openBijbel}
         </div>` : `
       <div class="bk-delen">
         ${['ot', 'nt']
           .filter((k) => e[k])
           .map(
             (k) => `<button class="bk-gedeelte${gedeelteGelezen(v, e.d, k) ? ' gelezen' : ''}" data-lees="${k}">
-              <span class="bk-soort">${LEES_LABEL[k]}</span>
+              <span class="bk-rij"><span class="bk-soort">${LEES_LABEL[k]}</span><span class="bk-lees" aria-hidden="true">${gedeelteGelezen(v, e.d, k) ? '✓' : '›'}</span></span>
               <strong>${veilig(e[k]).replace(/(\d+:\s*\d+(?:-\d+)?)/g, '<span class="heel">$1</span>')}</strong>
-              <span class="bk-lees">${gedeelteGelezen(v, e.d, k) ? '✓ Gelezen' : 'Lees <b aria-hidden="true">›</b>'}</span>
             </button>`
           )
           .join('')}
@@ -6057,13 +6053,8 @@ async function vulBijbelKaart() {
               : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'
             : `<button class="bk-vink">✓ Gelezen of geluisterd</button>`
         }
-        <a class="bk-plan" href="#/bijbel/rooster">${gelezenDagen} van 730 · Leesplan ›</a>
+        ${openBijbel}
       </div>`}
-      <a class="bk-open" href="#/bijbel">
-               <span class="bk-kaft" aria-hidden="true"></span>
-               <span class="bk-open-tekst"><strong>Open de Bijbel</strong><small>${plek && boekNaam(plek.code) ? `Verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}` : veilig(info?.titel ?? 'BasisBijbel')}</small></span>
-               <b aria-hidden="true">›</b>
-             </a>
     </section>`;
   const leesDag = async (dagE, soort) => {
     const info = await bijbelInfo().catch(() => null);
@@ -6094,12 +6085,6 @@ async function vulBijbelKaart() {
     } else bewaarBijbelPlek(e.d, 0);
   });
   werkBijbelSpelerBij();
-  // Een klein plaatje van de kaft (NBV21 Standaardeditie) op de knop Open de Bijbel.
-  if (info) {
-    const src = await bijbelCover(zoekCover, haalPlaatje).catch(() => '');
-    const kaft = vak.querySelector('.bk-kaft');
-    if (src && kaft) kaft.outerHTML = `<img class="bk-kaft" src="${veilig(src)}" alt="" />`;
-  }
 }
 
 // Leesvenster: bible.com (BasisBijbel) binnen de app; bij meer hoofdstukken een knopje per hoofdstuk.

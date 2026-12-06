@@ -2063,3 +2063,33 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .welkom #v-epub-vak .zacht.klein { margin-top: 8px; }
 .v-bijbel-heb { margin: 6px 0 14px; }
 .bb-vertaling a.bb-eigen { color: var(--accent); font-weight: 600; }
+
+/* Bijbelkaartje compacter (7 dec): kleinere kop met Leesplan rechts, lage tegels,
+   dunne speler, Open de Bijbel als regel onderaan. */
+.bijbel-kaart:not(.voltooid) { padding-top: 12px; padding-bottom: 10px; }
+.bk-kop { margin-bottom: 10px; gap: 10px; }
+.bk-ring { width: 40px; height: 40px; }
+.bk-ring span { font-size: 0.92rem; }
+.bk-koptekst { flex: 1; }
+.bk-dag { font-size: 1.02rem; }
+.bk-kop .bk-plan { align-self: flex-start; padding-top: 2px; font-size: 0.76rem; }
+.bk-delen { gap: 8px; }
+.bk-gedeelte { min-height: 0; gap: 2px; padding: 8px 10px 9px; border-radius: 12px; }
+.bk-rij { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%; }
+.bk-gedeelte strong { font-size: 1rem; }
+.bk-lees { font-size: 0.74rem; }
+.bk-gedeelte.gelezen .bk-lees { font-size: 0.9rem; }
+.bk-speler { margin-top: 8px; padding: 5px; gap: 8px; border-radius: 14px; }
+.bk-speel { width: 34px; height: 34px; font-size: 0.82rem; }
+.bk-spoor { gap: 4px; }
+.bk-tekst { font-size: 0.76rem; }
+.bk-knoppen button { min-height: 30px; padding: 4px 3px; min-width: 30px; }
+.bk-voet { margin-top: 8px; padding-top: 8px; }
+.bk-vink { padding: 6px 11px; font-size: 0.76rem; }
+.bk-open { display: inline-flex; gap: 4px; margin: 0; padding: 6px 0; border-radius: 0; background: none; box-shadow: none; color: var(--bk-licht); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.bk-open b { color: var(--bk-goud); font-size: 1rem; }
+.bijbel-kaart.voltooid .bk-open { margin-top: 0; }
+.bk-klein { padding-left: 50px; }
+.bijbel-kaart .bk-watermerk { width: 110px; height: 110px; bottom: -16px; }
+.bk-soort { white-space: nowrap; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; }
+.bk-lees { font-size: 1.1rem; line-height: 1; }
