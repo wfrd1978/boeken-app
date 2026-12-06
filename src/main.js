@@ -5939,11 +5939,11 @@ async function vulBijbelKaart() {
       ${
         e.a
           ? `<div class="bk-speler">
+               <button class="bk-speel" aria-label="Luister">${bijbelSpeelt(e.d) ? '❚❚' : '▶'}</button>
                <div class="bk-spoor"><span class="bk-tekst">Luister · ${bijbelMinuten(e.s)} min</span><span class="bk-balk"><i></i></span></div>
                <div class="bk-knoppen">
                  <button class="bk-begin" aria-label="Terug naar het begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6z"/></svg></button>
                  <button class="bk-terug" aria-label="15 seconden terug">↺15</button>
-                 <button class="bk-speel" aria-label="Luister">${bijbelSpeelt(e.d) ? '❚❚' : '▶'}</button>
                  <button class="bk-vooruit" aria-label="15 seconden vooruit">15↻</button>
                </div>
              </div>`
