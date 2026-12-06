@@ -332,3 +332,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Lezer: 'Lees verder' en 'Volgend hoofdstuk' als grote knop, net als het tweede gedeelte van vandaag. |
 | 2026-12-06 | De Bijbel in twee jaar, stap 3: afvinken ('Gelezen, lees het tweede Bijbelgedeelte', 'Voltooi de Bijbellezing'), Leesplan `#/bijbel/rooster`, aantekeningen bij verzen of hoofdstukken met overzicht `#/bijbel/aantekeningen`; `src/bijbelplan.js`; backup bevat `bijbelVoortgang` en `bijbelAantekeningen`. |
 | 2026-12-06 | Bijbel: plan op dagen in plaats van datums (voltooide dag blijft tot morgen), knop 'Gelezen of geluisterd', Basisbijbel als knop, kaartje in de kleur van het dagdeel met dagring, kaft NBV21 Standaardeditie. |
+| 2026-12-06 | Bijbelaantekeningen wissen door naar links te vegen, met Ongedaan maken. |

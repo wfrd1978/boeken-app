@@ -164,3 +164,9 @@ export async function bijbelCover(zoek, haal) {
   await db.instellingen.put({ sleutel: COVER, waarde: { geprobeerd: Date.now() } });
   return '';
 }
+
+// 'Ongedaan maken' na verwijderen: de aantekening precies zo terugzetten.
+export async function herstelBijbelAantekening(a) {
+  const lijst = (await bijbelAantekeningen()).filter((x) => x.id !== a.id);
+  return bewaarAantekeningen([...lijst, a]);
+}

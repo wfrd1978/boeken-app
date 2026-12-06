@@ -1953,3 +1953,9 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .bl-extern span { opacity: 0.75; }
 .bl-extern b { color: var(--accent); font-size: 1.2rem; }
 .bijbel-kaft { object-fit: cover; }
+
+/* Bijbelaantekeningen: vegen om te wissen */
+.bijbel-veeg { border-radius: 12px; margin: 0 0 10px; max-height: 3000px; }
+.bijbel-veeg .veeg-deel { touch-action: pan-y; }
+.bijbel-veeg > .bl-notitie, .bijbel-veeg > .ba-kaart { margin: 0; position: relative; }
+.bijbel-veeg .veeg-actie { border-radius: 12px; }
