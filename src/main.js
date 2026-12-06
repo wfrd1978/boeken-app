@@ -1781,6 +1781,12 @@ async function toonLijst(pagina = 'start') {
       el.style.backgroundImage = `url(${JSON.stringify(el.dataset.achtergrond)})`;
     });
     document.querySelectorAll('.held').forEach((held) => kleurVlakNaarCover(held, held.querySelector('img.held-cover')));
+    // Het kaartje 'Je leesmaand' in de kleur van de boeken van die maand (de middelste cover).
+    const maandTegel = document.getElementById('analyse-kaart');
+    if (maandTegel) {
+      const tc = maandTegel.querySelectorAll('img.tegel-cover');
+      kleurVlakNaarCover(maandTegel, tc[1] ?? tc[0]);
+    }
     pasHeldTitels();
     // 'Alles ›' bij een rij: naar die tab op de pagina Boeken.
     document.querySelector('.start')?.addEventListener('click', (e) => {

@@ -756,7 +756,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* --- Tegels op het startscherm (Boeken Wrapped, leesmaand) --- */
 .verhaal-tegel { position: relative; display: flex; align-items: center; margin: 0 0 16px; color: #fff; text-decoration: none; overflow: hidden; background: radial-gradient(120% 140% at 0% 0%, #2a6b52 0%, #123a2d 55%, #0b2219 100%); }
-.maand-tegel { background: radial-gradient(120% 140% at 0% 0%, #3c4f7d 0%, #1f2b4a 60%, #141c31 100%); box-shadow: 0 10px 28px rgb(20 28 49 / 0.25); }
+.maand-tegel { background: radial-gradient(120% 140% at 0% 0%, #2a6b52 0%, #123a2d 55%, #0b2219 100%); }
+/* In de kleur van de covers van die maand (zoals de boekpagina); anders het gewone groen. */
+.maand-tegel.gekleurd { background: radial-gradient(120% 140% at 0% 0%, var(--kleur-licht) 0%, var(--kleur-donker) 70%); }
 .tegel-covers { flex: none; position: relative; }
 .tegel-covers:empty { display: none; }
 .tegel-cover { position: absolute; bottom: 0; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; box-shadow: 0 6px 14px rgb(0 0 0 / 0.45); background: rgb(255 255 255 / 0.15); }
@@ -769,7 +771,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tegel-tekst strong { font-family: var(--schreef); line-height: 1.2; }
 .tegel-tekst > span:not(.tegel-label):not(.tegel-knop) { opacity: 0.85; line-height: 1.35; }
 .tegel-knop { align-self: flex-start; margin-top: 8px; background: #fff; color: #10251c; font-weight: 700; }
-.maand-tegel .tegel-knop { color: #1f2b4a; }
+.maand-tegel .tegel-knop { color: #10251c; }
+.maand-tegel.gekleurd .tegel-knop { color: var(--kleur-donker); }
 .tegel-later { position: absolute; border: 0; background: none; color: rgb(255 255 255 / 0.7); line-height: 1; cursor: pointer; }
 
 /* --- Boeken Wrapped: schermvullende kaarten, zonder bewegende overgangen --- */
