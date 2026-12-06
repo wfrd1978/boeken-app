@@ -2014,3 +2014,44 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .bijbel-kaart.voltooid .bk-watermerk { width: 90px; height: 90px; bottom: -14px; }
 .bk-klein { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-left: 52px; }
 .bijbel-kaart.voltooid .bk-open { margin-top: 8px; }
+
+/* Aantekeningen in één stijl (dec 2026): crèmekleurige kaart, je eigen woorden in een schreefletter. */
+@font-face { font-family: 'Cormorant'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2'); }
+:root { --papier: #fffdf7; --papier-rand: #ece4d1; --papier-zacht: #8a8478; --notitieletter: 'Cormorant', Georgia, 'Times New Roman', serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-thema="licht"]) { --papier: #1f1d18; --papier-rand: #34302a; --papier-zacht: #a49d90; } }
+:root[data-thema="donker"] { --papier: #1f1d18; --papier-rand: #34302a; --papier-zacht: #a49d90; }
+
+/* Boeken */
+.aantekening { border-left: 0; border-radius: 16px; background: var(--papier); box-shadow: 0 1px 0 var(--papier-rand), 0 8px 22px -10px rgb(80 60 20 / 0.25); padding: 14px 16px 10px; }
+.aantekening p { font-family: var(--notitieletter); font-size: 1.24rem; line-height: 1.42; font-style: normal; color: var(--tekst); }
+.aantekening footer { color: var(--papier-zacht); }
+.aantekening footer span { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.aant-blz { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.aant-boek { background: var(--papier); border-color: var(--papier-rand); }
+.aant-kaarten .aantekening, .aant-kaarten .veeg .aantekening { background: var(--papier); box-shadow: none; border-radius: 0; padding: 16px 16px 12px 42px; }
+.aant-kaarten .aantekening::before { content: '“'; font: 500 2.6rem/1 var(--notitieletter); top: 8px; left: 14px; }
+.aant-kaarten .aant-veeg + .aant-veeg, .aant-kaarten .aantekening + .aantekening { border-top: 1px solid var(--papier-rand); }
+
+/* Bijbel */
+.bn-kaart { background: var(--papier); border-radius: 16px; box-shadow: 0 1px 0 var(--papier-rand), 0 8px 22px -10px rgb(80 60 20 / 0.25); padding: 14px 16px 10px; }
+.bijbel-veeg { margin: 0 0 12px; border-radius: 16px; }
+.bn-kop { display: flex; align-items: baseline; gap: 10px; }
+.bn-plek { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-family: inherit; cursor: pointer; text-align: left; }
+.bn-plek b { color: var(--goud); }
+.bn-datum { margin-left: auto; font-size: 0.75rem; color: var(--papier-zacht); white-space: nowrap; }
+.bn-vers { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--goud); font-family: var(--notitieletter); font-style: italic; font-size: 1.05rem; line-height: 1.38; color: var(--papier-zacht); }
+.bn-tekst { margin-top: 8px; font-family: var(--notitieletter); font-size: 1.24rem; line-height: 1.42; }
+.bn-tekst p { margin: 0 0 6px; }
+.bn-voet { display: flex; justify-content: flex-end; margin-top: 4px; }
+.bn-knop { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--papier-rand); background: var(--bg); color: var(--accent); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.ba-boek { margin: 22px 0 8px; }
+.bijbel-veeg > .bn-kaart { margin: 0; position: relative; }
+.bijbel-veeg .veeg-actie { border-radius: 16px; }
+.bl-tekst .bn-kaart p.bn-vers { font-size: 1.05rem; line-height: 1.38; margin: 8px 0 0; }
+.bl-tekst .bn-tekst p { font-size: 1.24rem; line-height: 1.42; margin: 0 0 6px; }
+.aant-veeg { border-radius: 16px; max-height: 3000px; }
+.aant-veeg > .aantekening, .bijbel-veeg > .bn-kaart { box-shadow: none; border: 1px solid var(--papier-rand); }
+.aant-kaarten .aant-veeg { border-radius: 0; }
+.aant-kaarten .aant-veeg > .aantekening { border: 0; }

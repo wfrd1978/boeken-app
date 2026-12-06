@@ -340,3 +340,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Bijbelspeler compact op één regel (speelknop, voortgang, kleine knoppen). |
 | 2026-12-06 | Derde knop Aantekeningen naast Boeken en Schrijvers op de pagina Boeken. |
 | 2026-12-06 | Meerdere Bijbelvertalingen inladen en wisselen; aantekeningen per vers met de vertaling erbij. |
+| 2026-12-06 | Aantekeningen in één nieuwe stijl (crèmekleurige kaart, schreefletter, bij de Bijbel het vers erboven); plan voor delen als afbeelding, tekst en pdf. |

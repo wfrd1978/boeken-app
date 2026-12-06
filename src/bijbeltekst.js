@@ -3,7 +3,7 @@
 // telefoon (niet in de backup, niet online). Voetnoten en het watermerk van de uitgever laat hij weg.
 import { db } from './db.js';
 import { leesZip, leesTekst } from './epub.js';
-import { boekCode } from './bijbel.js';
+import { boekCode, inBereik } from './bijbel.js';
 
 // Meerdere vertalingen. De eerste ingeladen Bijbel staat onder de oude sleutels (id ''), zodat er aan
 // bestaande gegevens niets verandert; elke volgende vertaling krijgt een eigen id.
@@ -206,4 +206,22 @@ export async function hoofdstukAantallen() {
   aantallenCache = { op: info.op, a };
   await db.instellingen.put({ sleutel: META, waarde: { ...info, aantallen: a } });
   return a;
+}
+
+// De tekst van een paar verzen uit een hoofdstuk ('15' of '14-16'), als één regel. Zonder verzen: ''.
+export function versTekst(blokken, verzen) {
+  if (!blokken || !verzen) return '';
+  const uit = [];
+  let nu = null;
+  const neem = (rij) => {
+    for (const [v, t] of rij) {
+      if (v != null) nu = v;
+      if (nu != null && t && inBereik(nu, verzen)) uit.push(t);
+    }
+  };
+  for (const b of blokken) {
+    if (b.k === 'p') neem(b.v);
+    else if (b.k === 'q') b.r.forEach(neem);
+  }
+  return uit.join(' ').replace(/\s+/g, ' ').trim();
 }

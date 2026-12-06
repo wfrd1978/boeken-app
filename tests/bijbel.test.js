@@ -101,3 +101,13 @@ describe('vertalingen', () => {
     expect(tellingUit({ JOL: 3, MAL: 4 }, 'nbg')).toBe('bb');
   });
 });
+
+import { versTekst } from '../src/bijbeltekst.js';
+describe('versTekst', () => {
+  it('haalt verzen uit alinea en poëzie', () => {
+    const blokken = [{ k: 'p', v: [[1, 'Een.'], [2, 'Twee']] }, { k: 'q', r: [[[3, 'Drie,']], [[null, 'nog drie.']], [[4, 'Vier.']]] }];
+    expect(versTekst(blokken, '2-3')).toBe('Twee Drie, nog drie.');
+    expect(versTekst(blokken, '4')).toBe('Vier.');
+    expect(versTekst(blokken, '')).toBe('');
+  });
+});

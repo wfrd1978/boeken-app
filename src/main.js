@@ -72,7 +72,7 @@ import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand,
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag } from './bijbel.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
-import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling } from './bijbeltekst.js';
+import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
   maakBackupBestand,
@@ -3414,7 +3414,7 @@ function aantekeningHtml(a, bewerkbaar) {
     <blockquote class="aantekening${bewerkbaar ? ' veeg-deel' : ''}">
       <p>${opmaakHtml(a.tekst)}</p>
       <footer>
-        <span>${a.pagina ? `blz. ${a.pagina} · ` : ''}${wanneer}</span>
+        <span>${a.pagina ? `<b class="aant-blz">Blz. ${veilig(String(a.pagina))}</b>` : ''}${wanneer}</span>
         ${bewerkbaar ? `<button class="aant-icoon" data-aant="${a.id}" data-doe="deel" aria-label="Deel">${DEEL_ICOON}</button><button class="aant-icoon" data-aant="${a.id}" data-doe="wijzig" aria-label="Wijzig">${POTLOOD}</button><button class="aant-icoon aant-weg-knop" data-aant="${a.id}" data-doe="weg" aria-label="Verwijder">${PRULLENBAK}</button>` : ''}
       </footer>
     </blockquote>`;
@@ -6081,6 +6081,17 @@ async function vertalingKeuze(info, klasse = '') {
   return `<label class="bv-vertaling bv-kies ${klasse}"><span>${veilig(info.kort)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     <select class="vertaling-kies" aria-label="Kies een vertaling">${alle.map((v) => `<option value="${veilig(v.id)}"${v.id === info.id ? ' selected' : ''}>${veilig(v.kort)} · ${veilig(v.titel)}</option>`).join('')}</select></label>`;
 }
+// Eén kaart voor een Bijbelaantekening, in de lezer en in het overzicht: plek, het vers zelf, je woorden.
+function bijbelNotitieKaart(a, { plek, vers = '', wijzig }) {
+  const kort = vers.length > 170 ? `${vers.slice(0, 165).replace(/\s+\S*$/, '')} …` : vers;
+  return `
+    <article class="bn-kaart veeg-deel">
+      <div class="bn-kop">${plek}<span class="bn-datum">${veilig(notitieVoet(a))}</span></div>
+      ${kort ? `<p class="bn-vers">${veilig(kort)}</p>` : ''}
+      <div class="bn-tekst">${opmaakHtml(a.tekst)}</div>
+      <div class="bn-voet"><button class="bn-knop" ${wijzig}>Wijzig</button></div>
+    </article>`;
+}
 const notitieVoet = (a) => `${korteDatum(a.datum)}${a.vertaling ? ` · ${a.vertaling}` : ''}`;
 
 const korteDatum = (iso) => (iso ? new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -6191,11 +6202,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
             (a) => `
           <div class="veeg bijbel-veeg" data-notitie-id="${veilig(a.id)}">
             <button class="veeg-actie" tabindex="-1" aria-label="Verwijder">${PRULLENBAK}<span>Verwijder</span></button>
-            <article class="bl-notitie veeg-deel">
-              <span class="bl-notitie-plek">${veilig(plekTekst(a))}</span>
-              <div class="bl-notitie-tekst">${opmaakHtml(a.tekst)}</div>
-              <div class="bl-notitie-voet"><span>${veilig(notitieVoet(a))}</span><button class="link-knop" data-notitie-wijzig="${veilig(a.id)}">Wijzig</button></div>
-            </article>
+            ${bijbelNotitieKaart(a, { plek: `<span class="bn-plek">${veilig(plekTekst(a))}</span>`, vers: versTekst(blokken, a.vers), wijzig: `data-notitie-wijzig="${veilig(a.id)}"` })}
           </div>`
           )
           .join('')}
@@ -6588,6 +6595,15 @@ async function toonBijbelRooster(blijf = false) {
 async function toonBijbelAantekeningen() {
   ruimCoversOp();
   const lijst = sorteerAantekeningen(await bijbelAantekeningen());
+  // Het vers zelf boven elke aantekening (uit de ingeladen Bijbel, als die er is).
+  const hoofdstukken = {};
+  if (await bijbelInfo().catch(() => null))
+    await Promise.all(
+      [...new Set(lijst.filter((a) => a.vers).map((a) => `${a.code}.${a.hoofdstuk}`))].map(async (k) => {
+        const [c, h] = k.split('.');
+        hoofdstukken[k] = await bijbelHoofdstuk(c, Number(h)).catch(() => null);
+      })
+    );
   const zoekterm = document.getElementById('ba-zoek')?.value ?? '';
   let boek = '';
   const kaarten = lijst
@@ -6598,11 +6614,11 @@ async function toonBijbelAantekeningen() {
       return `${kop}
         <div class="veeg bijbel-veeg" data-notitie-id="${veilig(a.id)}" data-zoek="${veilig(kaal(`${naam} ${a.hoofdstuk} ${zonderOpmaak(a.tekst)}`))}">
         <button class="veeg-actie" tabindex="-1" aria-label="Verwijder">${PRULLENBAK}<span>Verwijder</span></button>
-        <article class="ba-kaart veeg-deel">
-          <button class="ba-plek" data-code="${a.code}" data-h="${a.hoofdstuk}">${veilig(naam)} ${a.hoofdstuk}${a.vers ? `:${veilig(a.vers)}` : ''} <b aria-hidden="true">›</b></button>
-          <div class="bl-notitie-tekst">${opmaakHtml(a.tekst)}</div>
-          <div class="bl-notitie-voet"><span>${veilig(notitieVoet(a))}</span><button class="link-knop" data-wijzig="${veilig(a.id)}" data-code="${a.code}" data-h="${a.hoofdstuk}">Wijzig</button></div>
-        </article>
+        ${bijbelNotitieKaart(a, {
+          plek: `<button class="bn-plek ba-plek" data-code="${a.code}" data-h="${a.hoofdstuk}">${veilig(naam)} ${a.hoofdstuk}${a.vers ? `:${veilig(a.vers)}` : ''} <b aria-hidden="true">›</b></button>`,
+          vers: versTekst(hoofdstukken[`${a.code}.${a.hoofdstuk}`], a.vers),
+          wijzig: `data-wijzig="${veilig(a.id)}" data-code="${a.code}" data-h="${a.hoofdstuk}"`,
+        })}
         </div>`;
     })
     .join('');
