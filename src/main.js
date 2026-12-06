@@ -2416,13 +2416,49 @@ async function toonMeerdere() {
       <a class="terug" href="#/toevoegen"><span class="pijl" aria-hidden="true">‹</span> Toevoegen</a>
       <h1>${tweeKleur('Meerdere', ' boeken')}</h1>
     </header>
-    <p class="zacht">Plak of scan een rijtje titels, één per regel. "Titel – schrijver" mag ook. Scannen: tik in het vak, tik nog eens en kies Scan tekst, en richt op het bibliotheekscherm van je e-reader of op de ruggen in je boekenkast.</p>
+    <p class="zacht">Zet hier een rijtje titels neer, één per regel. "Titel – schrijver" mag ook.</p>
+    <details class="meer-uitleg">
+      <summary>Titels scannen met je camera</summary>
+      <ol>
+        <li>Open de Camera-app en richt op de ruggen in je boekenkast of op het bibliotheekscherm van je e-reader.</li>
+        <li>Tik op het tekstknopje rechtsonder in beeld (een vierkantje met streepjes) en daarna op <b>Kopieer alles</b>.</li>
+        <li>Kom terug en tik hieronder op <b>Plak</b>. Haal regels weg die geen titel zijn.</li>
+      </ol>
+      <p class="zacht">Op sommige iPhones kan het ook in het vak zelf: maak het leeg, tik erin, tik nog eens en kies <b>Scan tekst</b> (soms onder Automatisch invullen).</p>
+    </details>
+    <div class="meer-knoppen">
+      <button class="tweede-knop" id="meer-plak" type="button">Plak</button>
+      <button class="link-knop" id="meer-leeg" type="button">Leegmaken</button>
+    </div>
     <textarea id="meer-tekst" rows="7" placeholder="De vrouw in de kooi&#10;Inferno – Dan Brown">${veilig(meerdereTekst)}</textarea>
     <button class="hoofdknop" id="meer-zoek">Zoek deze boeken</button>
     <div id="meer-uitslag"></div>`;
   const veld = document.getElementById('meer-tekst');
   laatMeegroeien(veld);
   veld.addEventListener('input', () => (meerdereTekst = veld.value));
+  // Plak: de gekopieerde tekst (bijvoorbeeld van Kopieer alles in de Camera-app) onder wat er al staat.
+  document.getElementById('meer-plak').addEventListener('click', async () => {
+    let tekst = '';
+    try {
+      tekst = await navigator.clipboard.readText();
+    } catch {
+      melding('Plakken lukte niet. Tik in het vak, houd vast en kies Plak.');
+      return;
+    }
+    if (!tekst.trim()) {
+      melding('Er staat geen tekst op het klembord');
+      return;
+    }
+    veld.value = [veld.value.trim(), tekst.trim()].filter(Boolean).join('\n');
+    meerdereTekst = veld.value;
+    veld.dispatchEvent(new Event('input'));
+  });
+  document.getElementById('meer-leeg').addEventListener('click', () => {
+    veld.value = '';
+    meerdereTekst = '';
+    veld.dispatchEvent(new Event('input'));
+    veld.focus();
+  });
   document.getElementById('meer-zoek').addEventListener('click', async (e) => {
     const regels = leesRegels(veld.value);
     const vak = document.getElementById('meer-uitslag');

@@ -608,8 +608,8 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
 // --- Andere boeken van de schrijver, die nog niet in je kast staan ---
 // De zoekresultaten twee weken bewaard (per schrijver, niet in de backup); je eigen boeken
 // gaan er bij het tonen af, zodat een boek dat je net toevoegde meteen verdwijnt.
-const ANDERE = 'schrijverBoeken3';
-const OUD_ANDERE = ['schrijverBoeken', 'schrijverBoeken2'];
+const ANDERE = 'schrijverBoeken4';
+const OUD_ANDERE = ['schrijverBoeken', 'schrijverBoeken2', 'schrijverBoeken3'];
 const ANDERE_DAGEN = 14;
 
 export async function andereBoeken(naam, eigen = []) {
@@ -632,7 +632,7 @@ export async function andereBoeken(naam, eigen = []) {
   // Vertalingen eruit: de KB weet van een Nederlandse uitgave wat het origineel is.
   const teVragen = [...eigen, ...kandidaten.filter((b) => b.taal === 'nl')].map((b) => b.isbn).filter(Boolean);
   const origineel = await origineleTitels(teVragen).catch(() => ({}));
-  return zonderVertalingen(kandidaten, eigen, origineel).slice(0, 12);
+  return zonderVertalingen(kandidaten, eigen, origineel).slice(0, 18);
 }
 
 // Oorspronkelijke titels per ISBN, voorgoed bewaard ('' = geen vertaling of onbekend).

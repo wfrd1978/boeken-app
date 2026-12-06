@@ -1,5 +1,5 @@
 import { vindDubbel, kaal, eersteAuteur } from './dubbel.js';
-import { kbOpIsbn, kbZoek, kbOrigineel } from './kb.js';
+import { kbOpIsbn, kbZoek, kbOrigineel, kbBoekenVan } from './kb.js';
 
 // Boekgegevens ophalen bij Open Library en Google Books (gratis).
 
@@ -662,8 +662,9 @@ export async function coverUitKlembord() {
 }
 
 // --- Andere boeken van een schrijver (voor de schrijverspagina) ---
-// Eerst Nederlandse uitgaven bij Google Books; zijn dat er weinig, dan alle talen, en lukt Google
-// niet (daglimiet), dan Open Library. Bundels en boxen vallen weg, net als dubbele titels.
+// Eerst alle Nederlandse uitgaven bij de KB, aangevuld met Nederlandse uitgaven van Google Books
+// (die hebben vaak een cover en soms een boek dat de KB nog niet heeft). Zijn dat er weinig, dan
+// ook Engelse bij Google, en lukt Google niet (daglimiet), dan Open Library. Bundels en boxen vallen weg, net als dubbele titels.
 const BUNDEL = /\b(omnibus|box ?set|boxset|verzamel|bundel|collection|trilogie|trilogy|\d\s*-?\s*in\s*-?\s*1|deel \d+\s*(t\/m|-)\s*\d+|books? \d+\s*-\s*\d+)\b/i;
 
 export function boekenVanSchrijver(resultaten, naam, eigen = []) {
@@ -711,10 +712,12 @@ export async function zoekVanSchrijver(naam, eigen = []) {
   // Voorkeur voor Nederlandse uitgaven. Pas als die er (bijna) niet zijn, ook andere talen,
   // en dan alleen Engels: Duitse of Franse uitgaven zijn voor een Nederlandse lezer ruis.
   const nlOfEn = (b) => b.taal === 'nl' || b.taal === 'en';
+  const kb = await kbBoekenVan(naam).catch(() => []);
+  lijst = boekenVanSchrijver(kb, naam, eigen);
   try {
     // Google houdt zich niet altijd aan de taalkeuze: daarom zelf nog eens op taal filteren.
     const nl = (await zoekGoogleBooks(vraag, true, 40)).map((b) => ({ ...b, taal: b.taal || 'nl' })).filter((b) => b.taal === 'nl');
-    lijst = boekenVanSchrijver(nl, naam, eigen);
+    lijst = boekenVanSchrijver([...kb, ...nl], naam, eigen);
     if (lijst.length < 4) lijst = boekenVanSchrijver([...lijst, ...(await zoekGoogleBooks(vraag, false, 40)).filter(nlOfEn)], naam, eigen);
   } catch {
     // Google lukt niet: dan Open Library.
@@ -724,5 +727,5 @@ export async function zoekVanSchrijver(naam, eigen = []) {
     lijst = boekenVanSchrijver([...lijst, ...ol.filter(nlOfEn)], naam, eigen);
   }
   for (const b of lijst) if (!b.coverUrl && b.isbn) b.coverUrl = biblionCoverUrl(b.isbn);
-  return lijst.slice(0, 30);
+  return lijst.slice(0, 40);
 }

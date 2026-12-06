@@ -141,3 +141,106 @@ SELECT ?label ?taal WHERE { ?b schema:isbn ${letterlijk(isbn)} . ?b schema:trans
     clearTimeout(timer);
   }
 }
+
+// --- Alle Nederlandse uitgaven van een schrijver ---
+// De KB kent elke schrijver als vaste persoon in haar register (id/thes/…). Die persoon vinden we
+// op de hele naam, of op achternaam met de voornaam als controle (de KB schrijft soms alle
+// voornamen uit: 'Carl Valdemar Jussi Henry Adler-Olsen'). Bij meer personen met die naam: wie de
+// meeste Nederlandse boeken heeft. Letters als de ä staan er op twee manieren in, dus beide vragen.
+const TUSSEN = new Set(['van', 'de', 'der', 'den', 'het', 'ten', 'ter', 'te', "'t", 'von', 'du', 'le', 'la']);
+
+export function naamDelen(naam) {
+  const woorden = String(naam ?? '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+  if (woorden.length < 2) return null;
+  const voornaam = woorden[0];
+  let i = 1;
+  while (i < woorden.length - 1 && TUSSEN.has(woorden[i].toLowerCase())) i += 1;
+  const tussen = woorden.slice(1, i).join(' ');
+  const achter = woorden.slice(i).join(' ');
+  const familie = new Set([achter]);
+  if (tussen) {
+    familie.add(`${tussen} ${achter}`);
+    familie.add(`${achter}, ${tussen}`);
+  }
+  return { voornaam, familie: [...familie] };
+}
+
+const vormen = (t) => [...new Set([t.normalize('NFC'), t.normalize('NFD')])];
+
+export async function kbPersoon(naam) {
+  const delen = naamDelen(naam);
+  if (!delen) return null;
+  const namen = vormen(naam.trim().replace(/\s+/g, ' '));
+  const families = delen.familie.flatMap(vormen);
+  // Voornaam met en zonder accenten (de KB schrijft soms 'Mariette' voor 'Mariëtte').
+  const kaleVoornaam = delen.voornaam.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const voor = [...new Set([delen.voornaam, kaleVoornaam])].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\\\$&')).join('|');
+  // Ook via de Wikipedia-pagina die de KB als bron noemt, en via een andere schrijfwijze
+  // ('Stieg Larsson' staat er als 'Karl Stig-Erland Larsson', met bron nl.wikipedia.org/wiki/Stieg_Larsson).
+  const pagina = naam.trim().replace(/\s+/g, '_');
+  const bronnen = ['nl', 'en'].map((t) => `bron: https://${t}.wikipedia.org/wiki/${pagina}`);
+  const anders = delen.familie.map((f) => `${f}, ${delen.voornaam}`);
+  const vraag = `PREFIX schema: <http://schema.org/>
+SELECT ?p (COUNT(DISTINCT ?b) AS ?n) WHERE {
+  { VALUES ?nm { ${namen.map(letterlijk).join(' ')} } ?p schema:name ?nm . }
+  UNION
+  { VALUES ?f { ${families.map(letterlijk).join(' ')} } ?p schema:familyName ?f ; schema:givenName ?g .
+    FILTER(REGEX(STR(?g), "(^|[ -])(${voor})([ -]|$)", "i")) }
+  UNION
+  { VALUES ?bron { ${bronnen.map(letterlijk).join(' ')} } ?p schema:description ?bron . }
+  UNION
+  { VALUES ?ander { ${anders.flatMap(vormen).map(letterlijk).join(' ')} } ?p schema:alternateName ?ander . }
+  FILTER(STRSTARTS(STR(?p), "http://data.bibliotheken.nl/id/thes/"))
+  ?b schema:author ?p ; schema:inLanguage "nl" .
+} GROUP BY ?p ORDER BY DESC(?n) LIMIT 1`;
+  const rij = (await vraagRuw(vraag))[0];
+  return rij?.p?.value ?? null;
+}
+
+// Per titel één boek: het eerste jaar van verschijnen en het ISBN van de nieuwste uitgave (voor de cover).
+export async function kbBoekenVan(naam) {
+  const persoon = await kbPersoon(naam);
+  if (!persoon) return [];
+  const vraag = `PREFIX schema: <http://schema.org/>
+SELECT ?t ?j ?i ?pag WHERE {
+  ?b schema:author <${persoon}> ; schema:inLanguage "nl" ; schema:name ?t ; schema:isbn ?i .
+  OPTIONAL { ?b <http://purl.org/dc/terms#issued> ?j }
+  OPTIONAL { ?b schema:numberOfPages ?pag }
+} LIMIT 1500`;
+  const perTitel = new Map();
+  for (const r of await vraagRuw(vraag)) {
+    // 'Het Bernini mysterie = Angels & demons' -> 'Het Bernini mysterie'.
+    const titel = String(r.t?.value ?? '').split(/\s+=\s+/)[0].replace(/\s+:\s+/g, ': ').trim();
+    const isbn = String(r.i?.value ?? '').replace(/[^0-9X]/gi, '');
+    if (!titel || !/^\d{13}$|^\d{9}[\dX]$/.test(isbn)) continue;
+    // Bundels ('Versplinterd ; Gevallen ; Genadeloos') en Engelse uitgaven die in Nederland verschenen.
+    if (/\s;\s/.test(titel) || /^the\s/i.test(titel)) continue;
+    const jaar = Number(r.j?.value) || null;
+    const paginas = Number(r.pag?.value);
+    // 'De jaloezieman: en zes andere verhalen' en 'De jaloezieman en zes andere verhalen' zijn één boek.
+    const k = titel.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const b = perTitel.get(k) ?? { titel, auteurs: [naam.trim()], isbn, isbnJaar: 0, jaar, paginas: null, coverUrl: '', uitgever: '', taal: 'nl' };
+    if (jaar && (!b.jaar || jaar < b.jaar)) b.jaar = jaar;
+    // Nieuwste uitgave met een 13-cijferig ISBN: daar is het vaakst een cover bij.
+    const score = (jaar ?? 0) + (isbn.length === 13 ? 10000 : 0);
+    if (score > b.isbnJaar) {
+      b.isbn = isbn;
+      b.isbnJaar = score;
+    }
+    if (!b.paginas && Number.isInteger(paginas) && paginas >= 40 && paginas <= 3000) b.paginas = paginas;
+    perTitel.set(k, b);
+  }
+  return [...perTitel.values()].map(({ isbnJaar, ...b }) => b);
+}
+
+async function vraagRuw(vraag) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), WACHTTIJD);
+  try {
+    const res = await fetch(`${KB}?query=${encodeURIComponent(vraag)}`, { signal: ctrl.signal, headers: { Accept: 'application/sparql-results+json' } });
+    if (!res.ok) throw Object.assign(new Error(`KB ${res.status}`), { status: res.status });
+    return (await res.json())?.results?.bindings ?? [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
