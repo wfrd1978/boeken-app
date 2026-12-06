@@ -1793,7 +1793,6 @@ async function toonLijst(pagina = 'start') {
       kleurVlakNaarCover(maandTegel, tc[1] ?? tc[0]);
     }
     vulBijbelKaart().catch(() => {});
-    vulBijbelHeld().catch(() => {});
     pasHeldTitels();
     // 'Alles ›' bij een rij: naar die tab op de pagina Boeken.
     document.querySelector('.start')?.addEventListener('click', (e) => {
@@ -5886,6 +5885,8 @@ async function vulBijbelKaart() {
   const e = rooster[nu.dag - 1];
   if (!e) return;
   const gelezenDagen = telKlaar(rooster, v);
+  const info = await bijbelInfo().catch(() => null);
+  const plek = bijbelLeesplek();
   const voorStart = vandaagIso() < '2027-01-01' && !gelezenDagen && !nu.klaar;
   const omtrek = 2 * Math.PI * 24;
   const deel = Math.max(0.015, gelezenDagen / 730);
@@ -5938,6 +5939,15 @@ async function vulBijbelKaart() {
         }
         <a class="bk-plan" href="#/bijbel/rooster">${gelezenDagen} van 730 · Leesplan ›</a>
       </div>
+      ${
+        info
+          ? `<a class="bk-open" href="#/bijbel">
+               <span class="bk-kaft" aria-hidden="true"></span>
+               <span class="bk-open-tekst"><strong>Open de Bijbel</strong><small>${plek && boekNaam(plek.code) ? `Verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}` : `${veilig(info.titel)}`}</small></span>
+               <b aria-hidden="true">›</b>
+             </a>`
+          : ''
+      }
     </section>`;
   const leesDag = async (dagE, soort) => {
     const info = await bijbelInfo().catch(() => null);
@@ -5958,6 +5968,12 @@ async function vulBijbelKaart() {
     if (bijbelAudio.dataset.dag === String(e.d)) bijbelAudio.currentTime = Math.max(0, bijbelAudio.currentTime - 15);
   });
   werkBijbelSpelerBij();
+  // Een klein plaatje van de kaft (NBV21 Standaardeditie) op de knop Open de Bijbel.
+  if (info) {
+    const src = await bijbelCover(zoekCover, haalPlaatje).catch(() => '');
+    const kaft = vak.querySelector('.bk-kaft');
+    if (src && kaft) kaft.outerHTML = `<img class="bk-kaft" src="${veilig(src)}" alt="" />`;
+  }
 }
 
 // Leesvenster: bible.com (BasisBijbel) binnen de app; bij meer hoofdstukken een knopje per hoofdstuk.
@@ -6058,8 +6074,6 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     else if (location.hash === '#/bijbel/aantekeningen') toonBijbelAantekeningen();
     else if (document.getElementById('bijbel-vak')) {
       vulBijbelKaart().catch(() => {});
-      document.querySelector('.bijbel-held')?.remove();
-      vulBijbelHeld().catch(() => {});
     }
   };
 
@@ -6525,35 +6539,6 @@ async function toonBijbelAantekeningen() {
   });
 }
 
-// De Bijbel bij Nu aan het lezen op Actueel (als hij is ingeladen): tik en je leest verder.
-async function vulBijbelHeld() {
-  const info = await bijbelInfo().catch(() => null);
-  const start = document.querySelector('.start');
-  if (!info || !start) return;
-  const plek = bijbelLeesplek();
-  const held = `
-    <a class="held bijbel-held" href="#/bijbel">
-      <div class="bijbel-omslag" aria-hidden="true"><span>${veilig(info.kort)}</span><b>Bijbel</b></div>
-      <div class="held-tekst">
-        <strong>De Bijbel</strong>
-        <span>${veilig(info.titel)}</span>
-        <span class="zacht">${plek ? `Verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}` : 'Kies een boek en begin'}</span>
-      </div>
-    </a>`;
-  const helden = start.querySelector('.helden:not(.tip-helden)');
-  const leeg = start.querySelector('.leeg-held');
-  if (helden) {
-    helden.insertAdjacentHTML('beforeend', held);
-    helden.classList.add('meer');
-  } else if (leeg) leeg.outerHTML = `<div class="helden">${held}</div>`;
-  else return;
-  pasHeldTitels();
-  // De echte kaft (NBV21 Standaardeditie) in plaats van het groene omslag, zodra hij er is.
-  const src = await bijbelCover(zoekCover, haalPlaatje).catch(() => '');
-  const omslag = document.querySelector('.bijbel-held .bijbel-omslag');
-  if (src && omslag) omslag.outerHTML = `<img class="held-cover bijbel-kaft" src="${veilig(src)}" alt="" />`;
-}
-
 // Instellingen: eigen Bijbel (epub) inladen of verwijderen. Alleen op deze telefoon.
 async function tekenBijbelInstelling() {
   const vak = document.getElementById('bijbel-inst');
@@ -6562,7 +6547,7 @@ async function tekenBijbelInstelling() {
   const nuLabel = document.getElementById('bijbel-nu');
   if (nuLabel) nuLabel.textContent = info ? info.kort : '';
   vak.innerHTML = info
-    ? `<p><strong>${veilig(info.titel)}</strong> staat in de app (${info.hoofdstukken} hoofdstukken). Bij De Bijbel in twee jaar lees je hierin, en bij Nu aan het lezen op Actueel staat hij om de hele Bijbel te lezen.</p>
+    ? `<p><strong>${veilig(info.titel)}</strong> staat in de app (${info.hoofdstukken} hoofdstukken). Bij De Bijbel in twee jaar lees je hierin; via Open de Bijbel op het kaartje op Actueel lees je de hele Bijbel.</p>
        <p><a class="link-knop" href="#/bijbel">Open de Bijbel ›</a></p>
        <p class="zacht klein">De tekst staat alleen op deze telefoon. Hij gaat niet mee in de backup en niet online; na een nieuwe telefoon laad je het bestand opnieuw in.</p>
        <label class="tweede-knop bestand-knop">Andere Bijbel inladen<input type="file" id="bijbel-bestand" accept=".epub,application/epub+zip" hidden /></label>

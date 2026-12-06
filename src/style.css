@@ -1959,3 +1959,11 @@ details[open] > summary > .bb-pijl { transform: rotate(180deg); }
 .bijbel-veeg .veeg-deel { touch-action: pan-y; }
 .bijbel-veeg > .bl-notitie, .bijbel-veeg > .ba-kaart { margin: 0; position: relative; }
 .bijbel-veeg .veeg-actie { border-radius: 12px; }
+
+/* Open de Bijbel, onderaan het kaartje */
+.bk-open { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgb(255 255 255 / 0.92); color: #10241c; text-decoration: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.15); }
+.bk-kaft { flex: none; width: 30px; height: 44px; border-radius: 2px; object-fit: cover; background: linear-gradient(160deg, #1b5a44, #0b2f23); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.bk-open-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bk-open-tekst strong { font-family: var(--schreef); font-size: 1.02rem; }
+.bk-open-tekst small { font-size: 0.78rem; color: #4a5a53; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-open b { color: #0f3d2e; font-size: 1.4rem; }
