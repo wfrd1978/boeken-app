@@ -1762,3 +1762,12 @@ div.erbij-cover .gc-titel { display: none; }
 .alfabet-bel.zichtbaar { opacity: 0.94; }
 /* Ruimte rechts zodat de sterren niet onder de letters vallen. */
 .lijst.met-alfabet { padding-right: 16px; }
+
+/* Cover die nog laadt: een zacht oplichtend vlak in plaats van een leeg blok. */
+img.laadt {
+  background-image: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.7) 50%, transparent 75%);
+  background-size: 250% 100%; background-repeat: no-repeat;
+  animation: oplichten 1.4s ease-in-out infinite;
+}
+@keyframes oplichten { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+@media (prefers-reduced-motion: reduce) { img.laadt { animation: none; } }

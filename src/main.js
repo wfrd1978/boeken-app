@@ -232,7 +232,7 @@ function coverHtml(boek, klasse, links = coverLinks) {
   // Laadt een cover niet (bijvoorbeeld offline bij een Google-cover), dan het vlak met de beginletter.
   if (src) {
     const id = Number.isInteger(boek.id) ? ` data-boek="${boek.id}"` : '';
-    return `<img class="${klasse}" src="${veilig(src)}" alt="" loading="lazy" data-letter="${letter}" data-titel="${veilig(titel)}" data-bij-fout="letter"${id} />`;
+    return `<img class="${klasse} laadt" src="${veilig(src)}" alt="" loading="lazy" data-letter="${letter}" data-titel="${veilig(titel)}" data-bij-fout="letter"${id} />`;
   }
   return leegCoverVlak(klasse, titel).outerHTML;
 }
@@ -316,7 +316,7 @@ document.addEventListener(
       return;
     }
     if (img.dataset.bijFout === 'letter') {
-      img.replaceWith(leegCoverVlak(img.className, img.dataset.titel || img.dataset.letter));
+      img.replaceWith(leegCoverVlak(img.className.replace(' laadt', ''), img.dataset.titel || img.dataset.letter));
     } else if (img.dataset.bijFout === 'weg') {
       (img.closest('.keuze-cover, .nieuws-beeld, .nieuws-figuur') ?? img).remove();
     }
@@ -329,7 +329,10 @@ document.addEventListener(
   'load',
   (e) => {
     const img = e.target;
-    if (!(img instanceof HTMLImageElement) || img.dataset.bijFout !== 'letter') return;
+    if (!(img instanceof HTMLImageElement)) return;
+    // Binnen: het oplichtende vlak mag weg.
+    img.classList.remove('laadt');
+    if (img.dataset.bijFout !== 'letter') return;
     if (img.naturalWidth >= MIN_COVER_BREEDTE) return;
     // Een eigen plaatje (van de telefoon) dat leeg laadt: Safari kon het niet lezen. Dan de cover
     // van internet (als het boek die heeft), niet meteen de letter.
@@ -344,7 +347,7 @@ document.addEventListener(
       });
       return;
     }
-    img.replaceWith(leegCoverVlak(img.className, img.dataset.titel || img.dataset.letter));
+    img.replaceWith(leegCoverVlak(img.className.replace(' laadt', ''), img.dataset.titel || img.dataset.letter));
   },
   true
 );

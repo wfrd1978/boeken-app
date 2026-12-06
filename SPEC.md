@@ -323,3 +323,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Wrapped: kaarten 'Je las de wereld rond' (land van de schrijver via KB, Wikidata of geboorteplaats; `src/landen.js`) en 'Ook op het scherm' (verfilmde boeken van het jaar). Verfilmingen herkennen ook titels onder 'mul' en een film met dezelfde titel als het boek; alleen verfilmingen ververst (`FILMS_VERSIE`). Ook in de deelbare app. |
 | 2026-12-06 | Wrapped: laadscherm met opverende covers en wisselende regel; landen en verfilmingen los van elkaar met elk tien seconden, en in december/januari één keer per dag vooraf opgehaald. |
 | 2026-12-06 | Wrapped: kaart 'Je las de wereld rond' weer weg (herkende te weinig landen); `src/landen.js` verwijderd. Verfilmingen en laadscherm blijven. |
+| 2026-12-06 | Covers die nog laden krijgen een zacht oplichtend vlak (`img.laadt`), in beide apps. |
