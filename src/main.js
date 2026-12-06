@@ -6057,6 +6057,11 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
     // Onderaan: verder met het rooster van vandaag, of bladeren door de Bijbel.
     const volgende = buurHoofdstuk(d.code, d.hoofdstuk, 1, aantallen);
     const vorige = buurHoofdstuk(d.code, d.hoofdstuk, -1, aantallen);
+    // Grote knop zoals 'Tweede gedeelte van vandaag', voor het volgende hoofdstuk.
+    const grootNaar = (x, label) =>
+      x
+        ? `<button class="bl-verder" data-naar="${x.code}.${x.hoofdstuk}"><span>${label}</span><strong>${veilig(x.boek)} ${x.hoofdstuk}</strong><b aria-hidden="true">›</b></button>`
+        : '';
     const knopNaar = (x, tekst, klasse) => (x ? `<button class="${klasse}" data-naar="${x.code}.${x.hoofdstuk}">${tekst}</button>` : '');
     let verder = '';
     if (i >= 0) {
@@ -6070,12 +6075,9 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null }) {
       } else {
         verder = `<div class="bl-klaar"><span aria-hidden="true">✓</span> Je hebt het gedeelte van vandaag gelezen.</div>`;
       }
-      verder += knopNaar(volgende, `Lees verder: ${veilig(volgende?.boek ?? '')} ${volgende?.hoofdstuk ?? ''} ›`, 'link-knop bl-ookverder');
+      verder += grootNaar(volgende, 'Lees verder');
     } else {
-      verder = `<div class="bl-blader">
-          ${knopNaar(vorige, `‹ ${veilig(vorige?.boek ?? '')} ${vorige?.hoofdstuk ?? ''}`, 'tweede-knop')}
-          ${knopNaar(volgende, `${veilig(volgende?.boek ?? '')} ${volgende?.hoofdstuk ?? ''} ›`, 'tweede-knop bl-volgende')}
-        </div>`;
+      verder = grootNaar(volgende, 'Volgend hoofdstuk') + knopNaar(vorige, `‹ Vorig hoofdstuk: ${veilig(vorige?.boek ?? '')} ${vorige?.hoofdstuk ?? ''}`, 'link-knop bl-vorige');
     }
     vak.innerHTML = `
       <h2 class="bl-titel">${veilig(naam)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>
