@@ -91,3 +91,13 @@ describe('bladeren', () => {
   });
   it('66 boeken', () => expect(BIJBELBOEKEN.length).toBe(66));
 });
+
+import { vertalingNaam, tellingUit } from '../src/bijbeltekst.js';
+describe('vertalingen', () => {
+  it('afkorting en telling', () => {
+    expect(vertalingNaam('Herziene Statenvertaling')).toMatchObject({ kort: 'HSV', telling: 'bb' });
+    expect(vertalingNaam('Bijbel in Gewone Taal').kort).toBe('BGT');
+    expect(tellingUit({ JOL: 4, MAL: 3 }, 'bb')).toBe('nbg');
+    expect(tellingUit({ JOL: 3, MAL: 4 }, 'nbg')).toBe('bb');
+  });
+});

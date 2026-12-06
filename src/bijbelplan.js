@@ -94,7 +94,7 @@ export async function bewaarBijbelAantekening(a) {
   if (a.id && lijst.some((x) => x.id === a.id)) {
     return bewaarAantekeningen(lijst.map((x) => (x.id === a.id ? { ...x, tekst: a.tekst, gewijzigd: nu } : x)));
   }
-  const nieuw = { id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, code: a.code, hoofdstuk: a.hoofdstuk, vers: a.vers || '', tekst: a.tekst, datum: nu };
+  const nieuw = { id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, code: a.code, hoofdstuk: a.hoofdstuk, vers: a.vers || '', tekst: a.tekst, datum: nu, ...(a.vertaling ? { vertaling: String(a.vertaling).slice(0, 20) } : {}) };
   return bewaarAantekeningen([...lijst, nieuw]);
 }
 
@@ -137,6 +137,7 @@ export function schoneBijbelAantekeningen(x) {
       tekst: a.tekst.slice(0, 20000),
       datum: typeof a.datum === 'string' ? a.datum : '',
       ...(typeof a.gewijzigd === 'string' ? { gewijzigd: a.gewijzigd } : {}),
+      ...(typeof a.vertaling === 'string' && a.vertaling ? { vertaling: a.vertaling.slice(0, 20) } : {}),
     }));
 }
 

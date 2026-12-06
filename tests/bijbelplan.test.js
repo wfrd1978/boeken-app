@@ -63,3 +63,10 @@ describe('aantekeningen bij de Bijbel', () => {
     expect(s[1].vers).toBe('');
   });
 });
+
+describe('vertaling bij een aantekening', () => {
+  it('blijft bewaard bij het schoonmaken van een backup', () => {
+    const [a] = schoneBijbelAantekeningen([{ id: 'x', code: 'GEN', hoofdstuk: 1, vers: '1', tekst: 'Licht', datum: '2027-01-01', vertaling: 'HSV' }]);
+    expect(a.vertaling).toBe('HSV');
+  });
+});

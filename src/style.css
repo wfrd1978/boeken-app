@@ -1841,6 +1841,21 @@ img.laadt {
 
 /* Lezen in de app (eigen Bijbel) */
 .bv-vertaling { justify-self: end; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); background: var(--accent-zacht); border-radius: 999px; padding: 4px 9px; }
+.bv-kies { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; }
+.bv-kies svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.bv-kies select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; cursor: pointer; }
+.bb-vertaalrij { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bb-vertaalrij .bb-vertaling { margin: 0; min-width: 0; }
+.bb-kies { flex: none; font-size: 0.8rem; padding: 6px 11px; }
+.bv-lijst { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bv-lijst li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--lijn); border-radius: 14px; padding: 4px 4px 4px 0; }
+.bv-lijst li.aan { border-color: var(--accent); background: var(--accent-zacht); }
+.bv-lijst-kies { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 8px 0 8px 12px; cursor: pointer; }
+.bv-lijst-kies b { flex: none; min-width: 52px; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--accent); }
+.bv-lijst-kies span { display: flex; flex-direction: column; min-width: 0; font-size: 0.9rem; font-weight: 600; }
+.bv-lijst-kies small { font-size: 0.75rem; font-weight: 400; color: var(--zacht); }
+.bv-lijst-weg { flex: none; width: 40px; height: 40px; border: 0; background: none; color: var(--zacht); cursor: pointer; border-radius: 50%; }
+.bv-lijst-weg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bl-tekst { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 22px calc(env(safe-area-inset-bottom) + 40px); max-width: 680px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .bl-titel { font-family: var(--schreef); font-size: 1.6rem; margin: 4px 0 14px; }
 .bl-titel small { font-size: 1rem; color: var(--zacht); }

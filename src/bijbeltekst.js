@@ -5,8 +5,12 @@ import { db } from './db.js';
 import { leesZip, leesTekst } from './epub.js';
 import { boekCode } from './bijbel.js';
 
+// Meerdere vertalingen. De eerste ingeladen Bijbel staat onder de oude sleutels (id ''), zodat er aan
+// bestaande gegevens niets verandert; elke volgende vertaling krijgt een eigen id.
 const META = 'bijbelTekst';
-const BOEK = (code) => `bijbelTekst:${code}`;
+const LIJST = 'bijbelVertalingen';
+const BOEK = (code, id = '') => (id ? `bijbelTekst:${id}:${code}` : `bijbelTekst:${code}`);
+const ACTIEF = 'bijbelActief';
 
 const ENTITEITEN = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 function tekstVan(html) {
@@ -78,7 +82,47 @@ export function vertalingNaam(titel) {
   if (/gewone taal/i.test(titel)) return { kort: 'BGT', telling: 'nbg' };
   if (/nieuwe bijbelvertaling|nbv/i.test(titel)) return { kort: /21/.test(titel) ? 'NBV21' : 'NBV', telling: 'nbg' };
   if (/basisbijbel/i.test(titel)) return { kort: 'BB', telling: 'bb' };
-  return { kort: titel.slice(0, 20), telling: 'nbg' };
+  if (/herziene statenvertaling|\bhsv\b/i.test(titel)) return { kort: 'HSV', telling: 'bb' };
+  if (/statenvertaling/i.test(titel)) return { kort: 'SV', telling: 'bb' };
+  if (/nbg.?51|nbg-vertaling 1951/i.test(titel)) return { kort: 'NBG51', telling: 'nbg' };
+  if (/willibrord/i.test(titel)) return { kort: 'WV', telling: 'nbg' };
+  if (/naardense/i.test(titel)) return { kort: 'NB', telling: 'nbg' };
+  return { kort: titel.replace(/^(de\s+)?bijbel\s*[-:–]?\s*/i, '').slice(0, 14) || 'Bijbel', telling: 'nbg' };
+}
+
+// Telt Joël vier hoofdstukken (NBV, BGT) of drie (BasisBijbel, Statenvertaling)? Dat bepaalt de telling.
+export function tellingUit(aantallen, gok) {
+  if (aantallen.JOL === 4 || aantallen.MAL === 3) return 'nbg';
+  if (aantallen.JOL === 3 || aantallen.MAL === 4) return 'bb';
+  return gok;
+}
+
+const lees = async (sleutel) => (await db.instellingen.get(sleutel))?.waarde ?? null;
+
+// Alle ingeladen vertalingen: [{ id, titel, kort, telling, boeken, aantallen, hoofdstukken, op }]
+export async function vertalingen() {
+  const eerste = await lees(META);
+  const rest = (await lees(LIJST)) ?? [];
+  return [...(eerste ? [{ ...eerste, id: '' }] : []), ...rest];
+}
+
+function actiefId() {
+  try {
+    return localStorage.getItem(ACTIEF) ?? '';
+  } catch {
+    return '';
+  }
+}
+export function kiesVertaling(id) {
+  try {
+    localStorage.setItem(ACTIEF, id);
+  } catch {
+    // Niet erg: dan de eerste.
+  }
+}
+async function actief(id = actiefId()) {
+  const alle = await vertalingen();
+  return alle.find((v) => v.id === id) ?? alle[0] ?? null;
 }
 
 // De epub inlezen en bewaren. voortgang(n, totaal) houdt het scherm op de hoogte.
@@ -99,37 +143,51 @@ export async function laadBijbel(buffer, voortgang = () => {}) {
   }
   if (hoofdstukken < 50) throw new Error('In dit bestand vond de app geen Bijbelhoofdstukken.');
   const naam = vertalingNaam(titel);
+  const aantallen = Object.fromEntries(Object.entries(boeken).map(([c, h]) => [c, Math.max(...Object.keys(h).map(Number))]));
+  naam.telling = tellingUit(aantallen, naam.telling);
+  const meta = { titel, ...naam, boeken: Object.keys(boeken), aantallen, hoofdstukken, op: new Date().toISOString() };
+  // Dezelfde vertaling opnieuw: die vervangen. Een nieuwe: erbij (de eerste onder de oude sleutels).
+  const alle = await vertalingen();
+  const zelfde = alle.find((v) => v.titel === titel || v.kort === naam.kort);
+  const id = zelfde ? zelfde.id : alle.length ? `v${Date.now().toString(36)}` : '';
   await db.transaction('rw', db.instellingen, async () => {
-    const oud = (await db.instellingen.get(META))?.waarde;
-    for (const code of oud?.boeken ?? []) await db.instellingen.delete(BOEK(code));
-    for (const [code, h] of Object.entries(boeken)) await db.instellingen.put({ sleutel: BOEK(code), waarde: h });
-    await db.instellingen.put({ sleutel: META, waarde: {
-        titel,
-        ...naam,
-        boeken: Object.keys(boeken),
-        aantallen: Object.fromEntries(Object.entries(boeken).map(([c, h]) => [c, Math.max(...Object.keys(h).map(Number))])),
-        hoofdstukken,
-        op: new Date().toISOString(),
-      },
-    });
+    for (const code of zelfde?.boeken ?? []) await db.instellingen.delete(BOEK(code, id));
+    for (const [code, h] of Object.entries(boeken)) await db.instellingen.put({ sleutel: BOEK(code, id), waarde: h });
+    if (id === '') await db.instellingen.put({ sleutel: META, waarde: meta });
+    else {
+      const rest = ((await db.instellingen.get(LIJST))?.waarde ?? []).filter((v) => v.id !== id);
+      await db.instellingen.put({ sleutel: LIJST, waarde: [...rest, { ...meta, id }] });
+    }
   });
+  kiesVertaling(id);
+  aantallenCache = null;
   return { titel, ...naam, hoofdstukken };
 }
 
-export async function bijbelInfo() {
-  return (await db.instellingen.get(META))?.waarde ?? null;
+// De vertaling waarin je nu leest (of de eerste).
+export async function bijbelInfo(id) {
+  return actief(id);
 }
 
-export async function hoofdstuk(code, nr) {
-  return (await db.instellingen.get(BOEK(code)))?.waarde?.[nr] ?? null;
+export async function hoofdstuk(code, nr, id) {
+  const v = await actief(id);
+  if (!v) return null;
+  return (await db.instellingen.get(BOEK(code, v.id)))?.waarde?.[nr] ?? null;
 }
 
-export async function verwijderBijbel() {
-  const oud = await bijbelInfo();
+// Eén vertaling verwijderen. Was het de eerste, dan schuift de volgende niet op (die houdt zijn eigen id).
+export async function verwijderBijbel(id) {
+  const oud = await actief(id);
+  if (!oud) return;
   await db.transaction('rw', db.instellingen, async () => {
-    for (const code of oud?.boeken ?? []) await db.instellingen.delete(BOEK(code));
-    await db.instellingen.delete(META);
+    for (const code of oud.boeken ?? []) await db.instellingen.delete(BOEK(code, oud.id));
+    if (oud.id === '') await db.instellingen.delete(META);
+    else {
+      const rest = ((await db.instellingen.get(LIJST))?.waarde ?? []).filter((v) => v.id !== oud.id);
+      await db.instellingen.put({ sleutel: LIJST, waarde: rest });
+    }
   });
+  if (actiefId() === oud.id) kiesVertaling((await vertalingen())[0]?.id ?? '');
 }
 
 // Hoeveel hoofdstukken elk boek in de ingeladen Bijbel heeft (één keer uitgerekend en onthouden).
@@ -138,6 +196,7 @@ export async function hoofdstukAantallen() {
   const info = await bijbelInfo();
   if (!info) return {};
   if (info.aantallen) return info.aantallen;
+  if (info.id) return {};
   if (aantallenCache?.op === info.op) return aantallenCache.a;
   const a = {};
   for (const code of info.boeken) {
