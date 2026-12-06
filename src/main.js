@@ -464,6 +464,24 @@ function filter(boeken) {
 const ICOON_SORTEER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4m-3.5 3.5L17 4l3.5 3.5"/></svg>';
 const ICOON_TOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 
+// De Bijbel als regel in je boekenlijst: titelcover met gouden legger, de dag van je leesplan.
+async function bijbelRegel() {
+  const [rooster, v, info] = await Promise.all([haalBijbelRooster(), bijbelVoortgang(), bijbelInfo().catch(() => null)]);
+  const nu = huidigeDag(rooster ?? [], v);
+  const gelezen = telKlaar(rooster ?? [], v);
+  const onder = [info?.kort ?? 'BasisBijbel', gelezen ? `dag ${nu.dag} van 730` : 'Bijbel in twee jaar'].join(' · ');
+  const kaft = leegCoverVlak('cover-klein', 'De Bijbel');
+  kaft.style.setProperty('--gc', '#0f3d2e');
+  return `<li><a class="boek" href="#/bijbel">
+      <span class="leest-cover">${kaft.outerHTML}<i class="legger" aria-hidden="true"></i></span>
+      <div class="boek-tekst">
+        <span class="regel"><span class="status status-${STATUSSEN.indexOf('Bezig')}">${veilig(statusNaam('Bezig'))}</span></span>
+        <strong>De Bijbel</strong>
+        <span>${veilig(onder)}</span>
+      </div>
+    </a></li>`;
+}
+
 function boekRegel(b) {
   return `
     <li class="veeg" data-id="${b.id}">
@@ -1855,11 +1873,17 @@ async function toonLijst(pagina = 'start') {
                </label>
              </div>
            </div>
+           <ul class="lijst bijbel-lijst" id="bijbel-rij" hidden></ul>
            <ul class="lijst" id="lijst"></ul>`
         : leeg
     }
   `;
   if (!boeken.length) return;
+
+  // De Bijbel als vaste regel bovenaan (bij Alles en Aan het lezen), als je meedoet met het
+  // leesplan. Geen boek in je kast: telt niet mee in aantallen, statistieken of Wrapped.
+  const bijbelRij = INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? await bijbelRegel().catch(() => '') : '';
+  if (nr !== schermNr) return;
 
   const teken = () => {
     ruimOp(lijstLinks);
@@ -1867,6 +1891,9 @@ async function toonLijst(pagina = 'start') {
     document.getElementById('lijst').innerHTML = zichtbaar.length
       ? zichtbaar.map(boekRegel).join('')
       : `<li class="leeg">${zoekterm ? `Geen boek gevonden voor "${veilig(zoekterm)}".` : toon ? 'Geen boeken met deze keuze.' : `Nog geen boeken bij ${veilig(statusNaam(tab))}.`}</li>`;
+    const bijbel = document.getElementById('bijbel-rij');
+    bijbel.innerHTML = bijbelRij;
+    bijbel.hidden = !bijbelRij || !['Alles', 'Bezig'].includes(tab) || Boolean(toon) || !(!zoekterm.trim() || kaal('de bijbel nbv').includes(kaal(zoekterm).trim()));
     zetAlfabet(document.getElementById('lijst'), zichtbaar, sortering === 'titel' ? (b) => b.titel : sortering === 'auteur' ? (b) => achternaam(b) : null);
     document.getElementById('aantal').textContent = zichtbaar.length === 1 ? '1 boek' : `${zichtbaar.length} boeken`;
   };

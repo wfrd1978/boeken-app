@@ -346,3 +346,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Bijbelleesplan begint niet meer op 1 januari: de maanden in het Leesplan tellen vanaf je eerste leesdag (Maand 1 tot 24, Jaar 1 en Jaar 2). |
 | 2026-12-07 | Bijbelkaartje op Actueel compacter: kleinere kop met Leesplan, lage tegels, dunnere speler, Open de Bijbel als link onderaan. |
 | 2026-12-07 | De Bijbel: Oude en Nieuwe Testament als twee knoppen naast elkaar. Deelkaart: water W2 Druppels en W3 Waterlelies gekozen. |
+| 2026-12-07 | De Bijbel als vaste regel bovenaan Mijn boeken (Alles en Aan het lezen), zonder hem als boek op te slaan. |
