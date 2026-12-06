@@ -12,7 +12,7 @@ const BOEKEN = {
   nehemia: 'NEH', ester: 'EST', esther: 'EST', job: 'JOB', psalmen: 'PSA', psalm: 'PSA', spreuken: 'PRO',
   prediker: 'ECC', hooglied: 'SNG', jesaja: 'ISA', jeremia: 'JER', klaagliederen: 'LAM', ezechiel: 'EZK',
   daniel: 'DAN', hosea: 'HOS', joel: 'JOL', amos: 'AMO', obadja: 'OBA', jona: 'JON', micha: 'MIC',
-  nahum: 'NAM', habakuk: 'HAB', sefanja: 'ZEP', haggai: 'HAG', zacharia: 'ZEC', maleachi: 'MAL',
+  nahum: 'NAM', habakuk: 'HAB', sefanja: 'ZEP', zefanja: 'ZEP', haggai: 'HAG', zacharia: 'ZEC', maleachi: 'MAL',
   matteus: 'MAT', mattheus: 'MAT', marcus: 'MRK', markus: 'MRK', lucas: 'LUK', lukas: 'LUK', johannes: 'JHN',
   handelingen: 'ACT', romeinen: 'ROM', '1 korintiers': '1CO', '2 korintiers': '2CO', galaten: 'GAL',
   efeziers: 'EPH', filippenzen: 'PHP', kolossenzen: 'COL', '1 tessalonicenzen': '1TH', '2 tessalonicenzen': '2TH',

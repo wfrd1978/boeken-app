@@ -51,9 +51,25 @@ export function kaleBoeknaam(t) {
     .trim();
 }
 
+// Een stuk lopende tekst -> een alinea, of (BasisBijbel) dichtregels: daar staat elke regel van een
+// psalm of lied op een eigen regel in de HTML, en een alinea proza op één regel.
+function tekstBlok(html, regels) {
+  if (regels && html.split(/\n/).filter((x) => /[\p{L}\d]/u.test(tekstVan(x))).length > 1) {
+    const r = html
+      .split(/\n|(?=<span class="verseNum">)/)
+      .map(verzen)
+      .map((rij) => rij.filter(([v, t]) => v != null || /[\p{L}\d]/u.test(t)))
+      .filter((rij) => rij.length);
+    if (r.length > 1) return { k: 'q', r };
+  }
+  const v = verzen(html);
+  return v.length ? { k: 'p', v } : null;
+}
+
 // Eén hoofdstuk (XHTML uit de epub) -> { boek, code, hoofdstuk, blokken }.
 // Blokken: { k: 'kop', t } | { k: 'spreker', t } | { k: 'p', v: [[vers, tekst]] } | { k: 'q', r: [[[vers, tekst]], ...] }
-export function leesHoofdstuk(xhtml) {
+// regels: losse regels in de HTML zijn dichtregels (BasisBijbel).
+export function leesHoofdstuk(xhtml, { regels = false } = {}) {
   const titel = tekstVan(xhtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
   const m = titel.match(/^(.*?)(?:\s+(\d+))?$/);
   const code = boekCode(kaleBoeknaam(m?.[1] ?? ''));
@@ -61,20 +77,27 @@ export function leesHoofdstuk(xhtml) {
   let lijf = xhtml.slice(xhtml.indexOf('</h2>') + 5);
   // Voetnoten en de regel van de uitgever ('bedankt … voor het aanschaffen') horen niet bij de tekst.
   lijf = lijf.replace(/<div class="notesContainer">[\s\S]*$/, '').replace(/<div class="socont">[\s\S]*$/, '');
+  lijf = lijf.replace(/<\/body>[\s\S]*$/, '');
   const blokken = [];
+  const voeg = (b) => b && blokken.push(b);
+  // Tekst die niet in een blok staat (bij de BasisBijbel het begin van elk hoofdstuk) telt ook mee.
+  const los = (html) => {
+    if (/class="verseNum"/.test(html)) voeg(tekstBlok(html.replace(/<\/?div[^>]*>/g, ''), regels));
+  };
   const patroon = /<h3[^>]*>([\s\S]*?)<\/h3>|<h4[^>]*>([\s\S]*?)<\/h4>|<div class="pogroup">([\s\S]*?)<\/div>\s*<\/div>|<div class="(?:ppar|blockindent|x-continued)">([\s\S]*?)<\/div>/g;
   let r;
+  let vorige = 0;
   while ((r = patroon.exec(lijf))) {
+    los(lijf.slice(vorige, r.index));
+    vorige = patroon.lastIndex;
     if (r[1] != null) blokken.push({ k: 'kop', t: tekstVan(r[1]).trim() });
     else if (r[2] != null) blokken.push({ k: 'spreker', t: tekstVan(r[2]).trim() });
     else if (r[3] != null) {
-      const regels = [...(r[3] + '</div>').matchAll(/<div class="poline\d*">([\s\S]*?)<\/div>/g)].map((x) => verzen(x[1]));
-      if (regels.length) blokken.push({ k: 'q', r: regels });
-    } else if (r[4] != null) {
-      const v = verzen(r[4]);
-      if (v.length) blokken.push({ k: 'p', v });
-    }
+      const rg = [...(r[3] + '</div>').matchAll(/<div class="poline\d*">([\s\S]*?)<\/div>/g)].map((x) => verzen(x[1]));
+      if (rg.length) blokken.push({ k: 'q', r: rg });
+    } else if (r[4] != null) voeg(tekstBlok(r[4], regels));
   }
+  los(lijf.slice(vorige));
   return { boek: m[1], code, hoofdstuk: Number(m[2] ?? 1), blokken };
 }
 
@@ -131,10 +154,11 @@ export async function laadBijbel(buffer, voortgang = () => {}) {
   const opf = [...bestanden.keys()].find((n) => n.endsWith('.opf'));
   const titel = tekstVan((await leesTekst(bestanden, opf)).match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/)?.[1] ?? 'Bijbel').trim();
   const html = [...bestanden.keys()].filter((n) => /\.x?html?$/i.test(n));
+  const regels = vertalingNaam(titel).kort === 'BB';
   const boeken = {};
   let hoofdstukken = 0;
   for (let i = 0; i < html.length; i++) {
-    const h = leesHoofdstuk(await leesTekst(bestanden, html[i]));
+    const h = leesHoofdstuk(await leesTekst(bestanden, html[i]), { regels });
     if (h?.blokken.length) {
       (boeken[h.code] ??= {})[h.hoofdstuk] = h.blokken;
       hoofdstukken++;

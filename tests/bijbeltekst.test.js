@@ -61,3 +61,26 @@ describe('samen genummerde verzen', () => {
     expect(h.blokken[0].v).toEqual([['1-2', 'Samen.'], [3, 'Los.']]);
   });
 });
+
+describe('BasisBijbel-opmaak', () => {
+  // Verzonnen tekst in de opmaak van die epub: het begin van een hoofdstuk staat los, niet in een blok.
+  const LOS = '<body><div><h2>Zefanja 1</h2><h3>Kop</h3><span class="verseNum"> 1 </span>Eerste.<span class="verseNum"> 2 </span>Tweede.\n\n<div class="x-continued"><span class="verseNum"> 3 </span>Derde.\n</div></div></body>';
+  const LIED = '<body><div><h2>Psalmen 9</h2><span class="verseNum"> 1 </span>Regel een.\n<span class="q-italic">.</span>\nRegel twee.<span class="verseNum"> 2 </span>Regel drie.\n</div></body>';
+  it('neemt losse tekst aan het begin mee', () => {
+    const h = leesHoofdstuk(LOS, { regels: true });
+    expect(h.code).toBe('ZEP');
+    expect(h.blokken).toEqual([
+      { k: 'kop', t: 'Kop' },
+      { k: 'p', v: [[1, 'Eerste.'], [2, 'Tweede.']] },
+      { k: 'p', v: [[3, 'Derde.']] },
+    ]);
+  });
+  it('maakt van losse regels dichtregels, elk vers op een nieuwe regel', () => {
+    expect(leesHoofdstuk(LIED, { regels: true }).blokken).toEqual([
+      { k: 'q', r: [[[1, 'Regel een.']], [[null, 'Regel twee.']], [[2, 'Regel drie.']]] },
+    ]);
+  });
+  it('herkent de BasisBijbel aan de titel', () => {
+    expect(vertalingNaam('BasisBijbel')).toEqual({ kort: 'BB', telling: 'bb' });
+  });
+});
