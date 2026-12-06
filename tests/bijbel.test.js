@@ -56,3 +56,25 @@ describe('het rooster', () => {
     expect(r.filter((e) => !e.a).map((e) => e.d)).toEqual([644]);
   });
 });
+
+import { naarTelling, inBereik } from '../src/bijbel.js';
+describe('telling NBV', () => {
+  it('Joël en Maleachi', () => {
+    expect(naarTelling(delen('Joël 2'), 'nbg').map((d) => d.tekst)).toEqual(['Joël 2', 'Joël 3']);
+    expect(naarTelling(delen('Joël 3'), 'nbg').map((d) => d.tekst)).toEqual(['Joël 4']);
+    expect(naarTelling(delen('Maleachi 3, 4'), 'nbg').map((d) => d.tekst)).toEqual(['Maleachi 3']);
+    expect(naarTelling(delen('Maleachi 3, 4'), 'bb').length).toBe(2);
+    expect(naarTelling(delen('Genesis 1'), 'nbg').map((d) => d.tekst)).toEqual(['Genesis 1']);
+  });
+  it('verzen in bereik', () => {
+    expect(inBereik(26, '26-40')).toBe(true);
+    expect(inBereik(25, '26-40')).toBe(false);
+    expect(inBereik(3, '')).toBe(true);
+  });
+});
+describe('bereik met samen genummerde verzen', () => {
+  it('overlapt', () => {
+    expect(inBereik('25-26', '26-40')).toBe(true);
+    expect(inBereik('23-24', '26-40')).toBe(false);
+  });
+});

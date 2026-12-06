@@ -8,7 +8,7 @@ export const DAGEN = 730;
 // Boeken van de Bijbel naar de afkortingen die bible.com gebruikt.
 const BOEKEN = {
   genesis: 'GEN', exodus: 'EXO', leviticus: 'LEV', numeri: 'NUM', deuteronomium: 'DEU', jozua: 'JOS',
-  richteren: 'JDG', richters: 'JDG', ruth: 'RUT', '1 samuel': '1SA', '2 samuel': '2SA',
+  richteren: 'JDG', richters: 'JDG', rechters: 'JDG', ruth: 'RUT', '1 samuel': '1SA', '2 samuel': '2SA',
   '1 koningen': '1KI', '2 koningen': '2KI', '1 kronieken': '1CH', '2 kronieken': '2CH', ezra: 'EZR',
   nehemia: 'NEH', ester: 'EST', esther: 'EST', job: 'JOB', psalmen: 'PSA', psalm: 'PSA', spreuken: 'PRO',
   prediker: 'ECC', hooglied: 'SNG', jesaja: 'ISA', jeremia: 'JER', klaagliederen: 'LAM', ezechiel: 'EZK',
@@ -22,7 +22,7 @@ const BOEKEN = {
   judas: 'JUD', openbaring: 'REV',
 };
 
-function boekCode(naam) {
+export function boekCode(naam) {
   const kaal = naam
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -52,6 +52,36 @@ export function delen(gedeelte) {
     }
   }
   return uit;
+}
+
+// Het rooster volgt de telling van de BasisBijbel. De NBV en de BGT (NBG) tellen bij Joël en
+// Maleachi anders: Joël 2:28-32 is daar Joël 3, Joël 3 is Joël 4, en Maleachi 4 is Maleachi 3:19-24.
+export function naarTelling(stukken, telling) {
+  if (telling !== 'nbg') return stukken;
+  const uit = [];
+  for (const d of stukken) {
+    if (d.code === 'JOL' && d.hoofdstuk === 2 && !d.verzen) uit.push({ ...d }, { ...d, hoofdstuk: 3 });
+    else if (d.code === 'JOL' && d.hoofdstuk === 3) uit.push({ ...d, hoofdstuk: 4 });
+    else if (d.code === 'MAL' && d.hoofdstuk === 4) uit.push({ ...d, hoofdstuk: 3, verzen: '19-24' });
+    else uit.push({ ...d });
+  }
+  // Maleachi 3 en 4 samen is in de NBG-telling gewoon het hele hoofdstuk 3.
+  const samen = [];
+  for (const d of uit) {
+    const vorige = samen.at(-1);
+    if (vorige && vorige.code === d.code && vorige.hoofdstuk === d.hoofdstuk) vorige.verzen = '';
+    else samen.push(d);
+  }
+  return samen.map((d) => ({ ...d, tekst: `${d.boek} ${d.hoofdstuk}${d.verzen ? `: ${d.verzen}` : ''}` }));
+}
+
+// Valt dit vers binnen '26-40' (of is er geen bereik)?
+// Een vers kan ook samen genummerd zijn ('1-2'): dan telt het als het bereik overlapt.
+export function inBereik(vers, verzen) {
+  if (!verzen) return true;
+  const [van, tot = van] = verzen.split('-').map(Number);
+  const [a, b = a] = String(vers).split('-').map(Number);
+  return b >= van && a <= tot;
 }
 
 export function bibleUrl(deel) {

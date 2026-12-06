@@ -1806,3 +1806,15 @@ img.laadt {
 .bv-tab { flex: none; border: 1px solid var(--lijn); background: none; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; color: var(--tekst); cursor: pointer; }
 .bv-tab.aan { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
 .bv-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+
+/* Lezen in de app (eigen Bijbel) */
+.bv-vertaling { justify-self: end; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); background: var(--accent-zacht); border-radius: 999px; padding: 4px 9px; }
+.bl-tekst { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 22px calc(env(safe-area-inset-bottom) + 40px); max-width: 680px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.bl-titel { font-family: var(--schreef); font-size: 1.6rem; margin: 4px 0 14px; }
+.bl-titel small { font-size: 1rem; color: var(--zacht); }
+.bl-kop { font-size: 0.95rem; font-weight: 700; margin: 22px 0 6px; color: var(--accent); }
+.bl-spreker { font-size: 0.85rem; font-style: italic; color: var(--zacht); margin: 16px 0 4px; }
+.bl-tekst p { font-size: 1.12rem; line-height: 1.7; margin: 0 0 12px; }
+.bl-tekst sup { font-size: 0.65em; font-weight: 700; color: var(--goud); margin-right: 2px; vertical-align: 0.45em; line-height: 0; }
+.bl-poezie .bl-regel { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.bl-onder { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--lijn); }

@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { leesHoofdstuk, vertalingNaam } from '../src/bijbeltekst.js';
+
+// Verzonnen voorbeeld in dezelfde opbouw als een Bijbel-epub (geen echte Bijbeltekst).
+const PROSA = `<html><body><div><div class="chapnavcontainer"><a href="x">[INHOUD]</a></div><h2>Genesis 1</h2>
+<h3>Een kopje</h3>
+<div class="ppar">
+<span class="verseNum">1 </span>Eerste vers.<span class="noteref">(1)</span>
+<span class="verseNum">2 </span>Tweede &amp; vers.</div>
+<div class="notesContainer"><div class="note">noot</div></div><br/><hr/><div class="socont">De uitgever bedankt <strong>Iemand</strong> voor het aanschaffen.</div></div></body></html>`;
+const POEZIE = `<h2>Psalmen 3</h2>
+<div class="pogroup">
+<div class="poline1">
+<span class="verseNum">1 </span>Een regel</div>
+<div class="poline1">nog een <span class="divineName">HEER</span>,</div></div>
+&nbsp;<div class="pogroup">
+<div class="poline1">
+<span class="verseNum">2 </span>Tweede groep</div></div>`;
+
+describe('hoofdstuk uit een epub', () => {
+  it('prosa met kopje, zonder noten en watermerk', () => {
+    const h = leesHoofdstuk(PROSA);
+    expect(h).toMatchObject({ code: 'GEN', hoofdstuk: 1 });
+    expect(h.blokken).toEqual([{ k: 'kop', t: 'Een kopje' }, { k: 'p', v: [[1, 'Eerste vers.'], [2, 'Tweede & vers.']] }]);
+    expect(JSON.stringify(h)).not.toMatch(/Iemand|noot/);
+  });
+  it('poëzie', () => {
+    const h = leesHoofdstuk(POEZIE);
+    expect(h.code).toBe('PSA');
+    expect(h.blokken).toEqual([
+      { k: 'q', r: [[[1, 'Een regel']], [[null, 'nog een HEER,']]] },
+      { k: 'q', r: [[[2, 'Tweede groep']]] },
+    ]);
+  });
+  it('boek van één hoofdstuk', () => {
+    expect(leesHoofdstuk('<h2>Obadja</h2><div class="ppar"><span class="verseNum">1 </span>Tekst.</div>')).toMatchObject({ code: 'OBA', hoofdstuk: 1 });
+  });
+  it('naam van de vertaling', () => {
+    expect(vertalingNaam('Nieuwe Bijbelvertaling').kort).toBe('NBV');
+    expect(vertalingNaam('De Bijbel in Gewone Taal').kort).toBe('BGT');
+  });
+});
+
+import { kaleBoeknaam } from '../src/bijbeltekst.js';
+describe('lange boeknamen', () => {
+  it('worden kort', () => {
+    expect(kaleBoeknaam('Het evangelie volgens Matteüs')).toBe('Matteüs');
+    expect(kaleBoeknaam('De eerste brief aan de Korintiërs')).toBe('1 Korintiërs');
+    expect(kaleBoeknaam('De derde brief van Johannes')).toBe('3 Johannes');
+    expect(kaleBoeknaam('De brief van Jakobus')).toBe('Jakobus');
+    expect(kaleBoeknaam('De handelingen van de apostelen')).toBe('Handelingen');
+    expect(kaleBoeknaam('Openbaring van Johannes')).toBe('Openbaring');
+    expect(kaleBoeknaam('Rechters')).toBe('Rechters');
+  });
+});
+
+describe('samen genummerde verzen', () => {
+  it('blijven als 1-2 staan', () => {
+    const h = leesHoofdstuk('<h2>Rechters 2</h2><div class="ppar"><span class="verseNum">1-2 </span>Samen. <span class="verseNum">3 </span>Los.</div>');
+    expect(h.code).toBe('JDG');
+    expect(h.blokken[0].v).toEqual([['1-2', 'Samen.'], [3, 'Los.']]);
+  });
+});

@@ -69,7 +69,8 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
-import { delen as bijbelDelen, bibleUrl, roosterDag, minuten as bijbelMinuten } from './bijbel.js';
+import { delen as bijbelDelen, bibleUrl, roosterDag, minuten as bijbelMinuten, naarTelling, inBereik } from './bijbel.js';
+import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
   maakBackupBestand,
@@ -2133,6 +2134,13 @@ async function toonInstellingen() {
       <a class="blok-link" href="#/kobo"><h2>Kobo-check</h2><span class="zacht">Kobo Plus nalopen</span></a>
     </section>
 
+    <section class="blok">
+      <details class="inklap" id="bijbel-blok">
+      <summary><h2>Bijbel</h2><span class="zacht" id="bijbel-nu"></span></summary>
+      <div id="bijbel-inst"></div>
+      </details>
+    </section>
+
     <section class="blok bieb-blok">
       <details class="inklap">
       <summary><h2>Bibliotheek</h2><span class="zacht" id="bieb-nu">${profielNu.bieb ? 'Aan' : 'Uit'}</span></summary>
@@ -2351,6 +2359,8 @@ async function toonInstellingen() {
     el.textContent = `Bij ${verrijkOpen} ${verrijkOpen === 1 ? 'boek worden' : 'boeken worden'} de gegevens nog aangevuld (zoals ISBN, uitgever en jaar). Dit gaat vanzelf verder zolang de app open is.`;
     el.hidden = false;
   }
+
+  tekenBijbelInstelling().catch(() => {});
 
   document.getElementById('excel-bestand')?.addEventListener('change', async (e) => {
     const gekozen = e.target.files?.[0];
@@ -5881,7 +5891,13 @@ async function vulBijbelKaart() {
           : '<p class="bk-geen zacht klein">Van deze dag is geen aflevering van de podcast.</p>'
       }
     </section>`;
-  vak.querySelectorAll('[data-lees]').forEach((knop) => knop.addEventListener('click', () => openBijbelVenster(e[knop.dataset.lees])));
+  vak.querySelectorAll('[data-lees]').forEach((knop) =>
+    knop.addEventListener('click', async () => {
+      const info = await bijbelInfo().catch(() => null);
+      if (info) openBijbelLezer(e[knop.dataset.lees], info);
+      else openBijbelVenster(e[knop.dataset.lees]);
+    })
+  );
   vak.querySelector('.bk-speel')?.addEventListener('click', () => speelBijbel(e));
   vak.querySelector('.bk-terug')?.addEventListener('click', () => {
     if (bijbelAudio.dataset.dag === String(e.d)) bijbelAudio.currentTime = Math.max(0, bijbelAudio.currentTime - 15);
@@ -5923,6 +5939,122 @@ function openBijbelVenster(gedeelte) {
       laag.querySelectorAll('.bv-tab').forEach((t) => t.classList.toggle('aan', t === tab));
     })
   );
+}
+
+// Lezen in de app, uit de eigen Bijbel (epub) op de telefoon. Bij een bereik ('Handelingen 8: 26-40')
+// alleen die verzen, met een knop voor het hele hoofdstuk.
+async function openBijbelLezer(gedeelte, info) {
+  const stukken = naarTelling(bijbelDelen(gedeelte), info.telling);
+  if (!stukken.length) return;
+  document.querySelector('.bijbel-venster')?.remove();
+  const laag = document.createElement('div');
+  laag.className = 'bijbel-venster bijbel-lezer';
+  laag.innerHTML = `
+    <div class="bv-kop">
+      <button class="bv-sluit" aria-label="Sluiten">×</button>
+      <strong>${veilig(gedeelte)}</strong>
+      <span class="bv-vertaling">${veilig(info.kort)}</span>
+    </div>
+    ${
+      stukken.length > 1
+        ? `<div class="bv-tabs">${stukken.map((d, i) => `<button class="bv-tab${i ? '' : ' aan'}" data-i="${i}">${veilig(d.tekst)}</button>`).join('')}</div>`
+        : ''
+    }
+    <div class="bl-tekst"></div>`;
+  document.body.append(laag);
+  document.body.classList.add('venster-open');
+  const vak = laag.querySelector('.bl-tekst');
+  const toon = async (d, heel = false) => {
+    const blokken = await bijbelHoofdstuk(d.code, d.hoofdstuk);
+    if (!blokken) {
+      vak.innerHTML = `<p class="zacht">Dit hoofdstuk staat niet in je ingeladen Bijbel.</p>
+        <p><a class="link-knop" href="${veilig(bibleUrl(d))}" target="_blank" rel="noopener">Lees het in de BasisBijbel ↗</a></p>`;
+      return;
+    }
+    const bereik = heel ? '' : d.verzen;
+    let laatste = null;
+    const binnen = (vers) => {
+      if (vers !== null) laatste = vers;
+      return inBereik(laatste ?? 0, bereik);
+    };
+    const vers = (v, t) => (binnen(v) ? `${v !== null ? `<sup>${veilig(String(v))}</sup>` : ''}${veilig(t)} ` : '');
+    let html = '';
+    let kop = '';
+    for (const b of blokken) {
+      if (b.k === 'kop' || b.k === 'spreker') {
+        kop = `<h3 class="${b.k === 'kop' ? 'bl-kop' : 'bl-spreker'}">${veilig(b.t)}</h3>`;
+        continue;
+      }
+      const inhoud =
+        b.k === 'p'
+          ? b.v.map(([v, t]) => vers(v, t)).join('')
+          : b.r
+              .map((regel) => regel.map(([v, t]) => vers(v, t)).join(''))
+              .filter((r) => r.trim())
+              .map((r) => `<span class="bl-regel">${r}</span>`)
+              .join('');
+      if (!inhoud.trim()) continue;
+      html += kop + (b.k === 'p' ? `<p>${inhoud}</p>` : `<p class="bl-poezie">${inhoud}</p>`);
+      kop = '';
+    }
+    vak.innerHTML = `<h2 class="bl-titel">${veilig(d.boek)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>${html}
+      <div class="bl-onder">
+        ${bereik ? '<button class="tweede-knop" id="bl-heel">Lees het hele hoofdstuk</button>' : ''}
+        <a class="link-knop stil-link" href="${veilig(bibleUrl(d))}" target="_blank" rel="noopener">Ook in de BasisBijbel ↗</a>
+      </div>`;
+    vak.scrollTop = 0;
+    vak.querySelector('#bl-heel')?.addEventListener('click', () => toon(d, true));
+  };
+  laag.querySelector('.bv-sluit').addEventListener('click', () => {
+    laag.remove();
+    document.body.classList.remove('venster-open');
+  });
+  laag.querySelectorAll('.bv-tab').forEach((tab) =>
+    tab.addEventListener('click', () => {
+      laag.querySelectorAll('.bv-tab').forEach((t) => t.classList.toggle('aan', t === tab));
+      toon(stukken[Number(tab.dataset.i)]);
+    })
+  );
+  await toon(stukken[0]);
+}
+
+// Instellingen: eigen Bijbel (epub) inladen of verwijderen. Alleen op deze telefoon.
+async function tekenBijbelInstelling() {
+  const vak = document.getElementById('bijbel-inst');
+  if (!vak) return;
+  const info = await bijbelInfo();
+  document.getElementById('bijbel-nu').textContent = info ? info.kort : '';
+  vak.innerHTML = info
+    ? `<p><strong>${veilig(info.titel)}</strong> staat in de app (${info.hoofdstukken} hoofdstukken). Bij De Bijbel in twee jaar lees je hierin.</p>
+       <p class="zacht klein">De tekst staat alleen op deze telefoon. Hij gaat niet mee in de backup en niet online; na een nieuwe telefoon laad je het bestand opnieuw in.</p>
+       <label class="tweede-knop bestand-knop">Andere Bijbel inladen<input type="file" id="bijbel-bestand" accept=".epub,application/epub+zip" hidden /></label>
+       <button class="link-knop stil-link" id="bijbel-weg">Verwijder deze Bijbel uit de app</button>`
+    : `<p>Heb je een Bijbel als e-book (epub, zonder kopieerbeveiliging)? Laad hem hier in, dan lees je De Bijbel in twee jaar in de app zelf. Anders opent de BasisBijbel in een venster.</p>
+       <p class="zacht klein">De tekst blijft op deze telefoon: niet in de backup, niet online.</p>
+       <label class="tweede-knop bestand-knop">Kies epub-bestand<input type="file" id="bijbel-bestand" accept=".epub,application/epub+zip" hidden /></label>`;
+  vak.insertAdjacentHTML('beforeend', '<p class="zacht klein" id="bijbel-voortgang" hidden></p>');
+  vak.querySelector('#bijbel-bestand')?.addEventListener('change', async (e) => {
+    const bestand = e.target.files?.[0];
+    e.target.value = '';
+    if (!bestand) return;
+    const status = document.getElementById('bijbel-voortgang');
+    status.hidden = false;
+    status.textContent = 'Bijbel inlezen…';
+    try {
+      const uit = await laadBijbel(await bestand.arrayBuffer(), (n, totaal) => {
+        status.textContent = `Bijbel inlezen… ${Math.round((n / totaal) * 100)}%`;
+      });
+      melding(`${uit.titel} staat in de app.`);
+      await tekenBijbelInstelling();
+    } catch (fout) {
+      status.textContent = `Dat lukte niet: ${fout?.message || 'onbekende fout'} Heeft het bestand misschien kopieerbeveiliging?`;
+    }
+  });
+  vak.querySelector('#bijbel-weg')?.addEventListener('click', async () => {
+    if (!confirm('Deze Bijbel uit de app verwijderen? Je kunt hem later opnieuw inladen.')) return;
+    await verwijderBijbel();
+    await tekenBijbelInstelling();
+  });
 }
 
 // De speler: één geluid voor de hele app, zodat het doorspeelt als je naar een andere pagina gaat.
