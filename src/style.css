@@ -1528,6 +1528,23 @@ html.typt .balk { display: none !important; }
 .stat-vanaf-onder { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--lijn); }
 .leesdoel.op-actueel { margin-top: 30px; }
 .actueel-terugblik .analyse-maanden { margin-top: 10px; }
+/* Terugblikken: drie maandkaarten met covers, daaronder de jaren als groene kaarten. */
+.tb-maanden { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.tb-kaart { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 10px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart, transparent); color: inherit; text-decoration: none; text-align: center; min-width: 0; }
+.tb-covers { position: relative; display: block; width: 72px; height: 66px; margin-bottom: 8px; }
+.tb-cover { position: absolute; bottom: 0; width: 40px; height: 60px; object-fit: cover; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; overflow: hidden; }
+.tb-covers .tb-cover:nth-child(1) { left: 16px; z-index: 3; }
+.tb-n2 .tb-cover:nth-child(1) { left: 26px; }
+.tb-n2 .tb-cover:nth-child(2) { left: 6px; z-index: 2; transform: rotate(-6deg); }
+.tb-n3 .tb-cover:nth-child(2) { left: 0; z-index: 2; transform: rotate(-8deg); }
+.tb-n3 .tb-cover:nth-child(3) { left: 32px; z-index: 1; transform: rotate(8deg); }
+.tb-kaart strong { text-transform: capitalize; font-size: 0.98rem; }
+.tb-onder { font-size: 0.8rem; opacity: 0.7; }
+.tb-jaren { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.tb-jaar { position: relative; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--diep); color: var(--diep-tekst); text-decoration: none; }
+.tb-jaar strong { font-size: 1.35rem; color: var(--goud); letter-spacing: 0.02em; line-height: 1.1; }
+.tb-jaar span { font-size: 0.8rem; opacity: 0.85; }
+.tb-jaar .tb-pijl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; opacity: 0.6; }
 .ld-kop a.link-knop, .actueel-cijfers .rij-kop a.link-knop { text-decoration: none; }
 
 /* ===== Aantekeningen-overzicht: uitgelicht, boeken met een kopstrook in de kleur van de cover ===== */

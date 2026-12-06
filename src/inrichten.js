@@ -22,9 +22,21 @@ export const PROFIEL_BLOKKEN = [
   { id: 'tegels', naam: 'Lezersprofiel en aantekeningen', uitleg: 'De twee tegels onder je foto' },
   { id: 'leesdoel', naam: 'Leesdoel', uitleg: 'Je doel voor dit jaar, met je leeslijst' },
   { id: 'statistieken', naam: 'Statistieken', uitleg: 'Per maand, per categorie, sterren' },
+  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je laatste maanden en jaren' },
   { id: 'top', naam: 'Mijn vijfsterrenboeken', uitleg: 'Je beste boeken op een rij' },
-  { id: 'terugblik', naam: 'Terugblikken', uitleg: 'Je jaren en maanden' },
 ];
+
+// Eén keer (december 2026): Terugblikken in een al ingerichte volgorde vóór de vijfsterrenboeken
+// zetten, zoals in de nieuwe vaste volgorde. Daarna blijft je eigen indeling staan.
+export function terugblikVoorTop(lijst) {
+  if (!Array.isArray(lijst)) return lijst;
+  const t = lijst.findIndex((x) => x?.id === 'terugblik');
+  const top = lijst.findIndex((x) => x?.id === 'top');
+  if (t < 0 || top < 0 || t < top) return lijst;
+  const uit = lijst.filter((_, i) => i !== t);
+  uit.splice(top, 0, lijst[t]);
+  return uit;
+}
 
 // opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
 export function maakInrichten(opslag, BLOKKEN = ACTUEEL_BLOKKEN, SLEUTEL = 'actueelBlokken') {
