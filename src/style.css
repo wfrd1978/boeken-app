@@ -2113,3 +2113,14 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .bk-knoppen button:active { background: rgb(255 255 255 / 0.14); }
 .bk-terug svg, .bk-vooruit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bk-begin svg { width: 18px; height: 18px; }
+
+/* Sierletter voor de Bijbeldeelkaart (Kaushan Script, OFL, zelf gehost) */
+@font-face { font-family: 'Kaushan'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/kaushan-script-latin-400-normal.woff2') format('woff2'); }
+
+/* Deelvenster: keuze van de achtergrond (Bijbelaantekening) */
+.bn-voet { display: flex; justify-content: flex-end; gap: 8px; }
+.achtergrond-keuze { display: flex; justify-content: center; gap: 10px; margin: 12px 0 2px; flex-wrap: wrap; }
+.ak-staal { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--rand, #ddd); padding: 0; cursor: pointer; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); }
+.ak-staal.gekozen { border-color: var(--accent); box-shadow: 0 0 0 2px var(--achtergrond, #fff), 0 0 0 4px var(--accent); }
+.ak-naam { text-align: center; margin: 4px 0 10px; }
+#beeld-laag { z-index: 96; }

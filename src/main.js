@@ -1,4 +1,5 @@
 import { maakDeelkaart, maakCitaatkaart, maakMaandkaart } from './deelkaart.js';
+import { maakBijbelkaart, ACHTERGRONDEN } from './bijbelkaart.js';
 import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, inlineOpmaak, kaal as zonderOpmaak } from './opmaak.js';
 import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
 import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN, terugblikVoorTop, zetBijbelBlok } from './inrichten.js';
@@ -879,7 +880,7 @@ function lokaleCover(b) {
 }
 
 // Een afbeelding delen (aantekening, leesmaand): eerst een voorbeeld, dan het deelmenu.
-function toonBeeldDelen({ kop = 'Delen', maak, naam = 'uitgelezen.jpg', tekst = '', bijschrift = '' }) {
+function toonBeeldDelen({ kop = 'Delen', maak, naam = 'uitgelezen.jpg', tekst = '', bijschrift = '', keuzes = null, keuze = '', opKeuze = null, uitleg = '' }) {
   document.querySelectorAll('#beeld-laag').forEach((l) => l.remove());
   document.body.insertAdjacentHTML(
     'beforeend',
@@ -887,8 +888,16 @@ function toonBeeldDelen({ kop = 'Delen', maak, naam = 'uitgelezen.jpg', tekst = 
        <div class="laag-blad">
          <div class="laag-kop"><h2>${veilig(kop)}</h2><button class="link-knop" id="beeld-sluit">Sluiten</button></div>
          <div class="deelkaart-vak" id="beeld-vak"><p class="zacht">Kaart maken…</p></div>
+         ${
+           keuzes
+             ? `<div class="achtergrond-keuze" role="radiogroup" aria-label="Achtergrond">${keuzes
+                 .map((k) => `<button class="ak-staal${k.id === keuze ? ' gekozen' : ''}" role="radio" aria-checked="${k.id === keuze}" data-keuze="${k.id}" aria-label="${veilig(k.naam)}" style="background:${k.staal}"></button>`)
+                 .join('')}</div>
+                <p class="zacht klein ak-naam" id="ak-naam">${veilig(keuzes.find((k) => k.id === keuze)?.naam ?? '')}</p>`
+             : ''
+         }
          <button class="hoofdknop" id="beeld-deel" disabled>Deel als afbeelding</button>
-         ${bijschrift ? '<p class="zacht klein deel-uitleg">Met links naar Kobo en bol.com. Valt de tekst weg? Plak hem dan zelf: hij staat op het klembord.</p>' : ''}
+         ${uitleg ? `<p class="zacht klein deel-uitleg">${veilig(uitleg)}</p>` : bijschrift ? '<p class="zacht klein deel-uitleg">Met links naar Kobo en bol.com. Valt de tekst weg? Plak hem dan zelf: hij staat op het klembord.</p>' : ''}
          ${tekst ? '<button class="tweede-knop" id="beeld-tekst">Deel als tekst, met afbeelding</button>' : ''}
        </div>
      </div>`
@@ -902,17 +911,36 @@ function toonBeeldDelen({ kop = 'Delen', maak, naam = 'uitgelezen.jpg', tekst = 
   };
   document.getElementById('beeld-sluit').addEventListener('click', sluit);
   laag.addEventListener('click', (e) => e.target === laag && sluit());
-  maak()
-    .then((blob) => {
-      if (!laag.isConnected) return;
-      bestand = new File([blob], naam, { type: 'image/jpeg' });
-      adres = URL.createObjectURL(blob);
-      document.getElementById('beeld-vak').innerHTML = `<img class="deelkaart" src="${adres}" alt="" />`;
-      document.getElementById('beeld-deel').disabled = false;
+  let beurt = 0;
+  const maakNu = () => {
+    const deze = ++beurt;
+    document.getElementById('beeld-deel').disabled = true;
+    maak(keuze)
+      .then((blob) => {
+        if (!laag.isConnected || deze !== beurt) return;
+        bestand = new File([blob], naam, { type: 'image/jpeg' });
+        if (adres) URL.revokeObjectURL(adres);
+        adres = URL.createObjectURL(blob);
+        document.getElementById('beeld-vak').innerHTML = `<img class="deelkaart" src="${adres}" alt="" />`;
+        document.getElementById('beeld-deel').disabled = false;
+      })
+      .catch(() => {
+        if (deze === beurt) document.getElementById('beeld-vak').innerHTML = '<p class="zacht">De kaart maken lukte niet.</p>';
+      });
+  };
+  maakNu();
+  laag.querySelectorAll('[data-keuze]').forEach((k) =>
+    k.addEventListener('click', () => {
+      keuze = k.dataset.keuze;
+      laag.querySelectorAll('[data-keuze]').forEach((x) => {
+        x.classList.toggle('gekozen', x === k);
+        x.setAttribute('aria-checked', String(x === k));
+      });
+      document.getElementById('ak-naam').textContent = keuzes.find((x) => x.id === keuze)?.naam ?? '';
+      opKeuze?.(keuze);
+      maakNu();
     })
-    .catch(() => {
-      document.getElementById('beeld-vak').innerHTML = '<p class="zacht">De kaart maken lukte niet.</p>';
-    });
+  );
   document.getElementById('beeld-deel').addEventListener('click', async () => {
     if (!bestand) return;
     try {
@@ -6180,6 +6208,56 @@ async function vertalingKeuze(info, klasse = '') {
     <select class="vertaling-kies" aria-label="Kies een vertaling">${alle.map((v) => `<option value="${veilig(v.id)}"${v.id === info.id ? ' selected' : ''}>${veilig(v.kort)} · ${veilig(v.titel)}</option>`).join('')}</select></label>`;
 }
 // Eén kaart voor een Bijbelaantekening, in de lezer en in het overzicht: plek, het vers zelf, je woorden.
+// Een Bijbelaantekening delen: het vers in sierschrift op een achtergrond naar keuze (de app
+// onthoudt de laatste), of als tekst. Werkt overal waar een aantekening staat.
+function bewaardeAchtergrond() {
+  try {
+    const id = localStorage.getItem('bijbelAchtergrond');
+    return ACHTERGRONDEN.some((a) => a.id === id) ? id : 'sterren';
+  } catch {
+    return 'sterren';
+  }
+}
+async function deelBijbelAantekening(id) {
+  const a = (await bijbelAantekeningen()).find((x) => x.id === id);
+  if (!a) return;
+  const info = await bijbelInfo().catch(() => null);
+  const blokken = info ? await bijbelHoofdstuk(a.code, a.hoofdstuk).catch(() => null) : null;
+  const vers = a.vers && blokken ? versTekst(blokken, a.vers) : '';
+  const plek = `${boekNaam(a.code)} ${a.hoofdstuk}${a.vers ? `:${a.vers}` : ''}`;
+  const vertaling = a.vertaling || info?.kort || '';
+  const notitie = zonderOpmaak(a.tekst).trim();
+  const tekst = [vers ? `‘${vers}’` : '', `${plek}${vertaling ? ` (${vertaling})` : ''}`, notitie].filter(Boolean).join('\n\n');
+  toonBeeldDelen({
+    kop: 'Aantekening delen',
+    naam: `${plek.replace(/[^\w]+/g, '-').toLowerCase()}.jpg`,
+    bijschrift: tekst,
+    tekst,
+    uitleg: 'Valt de tekst weg bij de afbeelding? Plak hem dan zelf: hij staat op het klembord.',
+    keuzes: ACHTERGRONDEN,
+    keuze: bewaardeAchtergrond(),
+    opKeuze: (k) => {
+      try {
+        localStorage.setItem('bijbelAchtergrond', k);
+      } catch {
+        // Niet erg.
+      }
+    },
+    maak: (achtergrond) => maakBijbelkaart({ plek, vers, notitie: a.tekst, vertaling, achtergrond }),
+  });
+}
+document.addEventListener(
+  'click',
+  (e) => {
+    const knop = e.target.closest('[data-bn-deel]');
+    if (!knop) return;
+    e.preventDefault();
+    e.stopPropagation();
+    deelBijbelAantekening(knop.dataset.bnDeel);
+  },
+  true
+);
+
 function bijbelNotitieKaart(a, { plek, vers = '', wijzig }) {
   const kort = vers.length > 170 ? `${vers.slice(0, 165).replace(/\s+\S*$/, '')} …` : vers;
   return `
@@ -6187,7 +6265,7 @@ function bijbelNotitieKaart(a, { plek, vers = '', wijzig }) {
       <div class="bn-kop">${plek}<span class="bn-datum">${veilig(notitieVoet(a))}</span></div>
       ${kort ? `<p class="bn-vers">${veilig(kort)}</p>` : ''}
       <div class="bn-tekst">${opmaakHtml(a.tekst)}</div>
-      <div class="bn-voet"><button class="bn-knop" ${wijzig}>Wijzig</button></div>
+      <div class="bn-voet"><button class="bn-knop" data-bn-deel="${veilig(a.id)}">Deel</button><button class="bn-knop" ${wijzig}>Wijzig</button></div>
     </article>`;
 }
 const notitieVoet = (a) => `${korteDatum(a.datum)}${a.vertaling ? ` · ${a.vertaling}` : ''}`;
