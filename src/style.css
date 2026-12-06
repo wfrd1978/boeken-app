@@ -2188,3 +2188,9 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 /* Bijbelkaartje: Leesplan als duidelijke knop (het aantal dagen staat al onder de titel) */
 .bk-kop .bk-plan { align-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .bk-kop .bk-plan span { font-size: 1.05rem; line-height: 1; }
+
+/* De Bijbel: volgorde van de boeken */
+.bb-sorteer { display: flex; justify-content: center; gap: 6px; margin: -2px 0 12px; }
+.bb-sorteer button { border: 1px solid var(--lijn); background: none; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--zacht); cursor: pointer; }
+.bb-sorteer button.aan { border-color: var(--accent); background: var(--accent-zacht); color: var(--accent); }
+.bb-wanneer { margin-left: auto; margin-right: 8px; font-size: 0.75rem; color: var(--zacht); font-weight: 500; }

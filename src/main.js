@@ -6184,7 +6184,23 @@ function bijbelLeesplek() {
     return null;
   }
 }
+// Per Bijbelboek wanneer je het voor het laatst opende (alleen op de telefoon), voor 'Laatst gelezen'.
+function bijbelGelezenOp() {
+  try {
+    const op = JSON.parse(localStorage.getItem('bijbelGelezenOp') || 'null');
+    if (op && typeof op === 'object') return op;
+  } catch {
+    // Dan leeg.
+  }
+  const plek = bijbelLeesplek();
+  return plek?.code ? { [plek.code]: '' } : {};
+}
 function bewaarLeesplek(code, hoofdstuk) {
+  try {
+    localStorage.setItem('bijbelGelezenOp', JSON.stringify({ ...bijbelGelezenOp(), [code]: new Date().toISOString() }));
+  } catch {
+    // Niet erg.
+  }
   try {
     localStorage.setItem('bijbelLeesplek', JSON.stringify({ code, hoofdstuk }));
   } catch {
@@ -6624,12 +6640,34 @@ async function toonBijbel() {
   const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
   const plekInNt = plek && boeken.findIndex(([c]) => c === plek.code) >= nt;
   const pijl = '<svg class="bb-pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  // Volgorde: zoals in de Bijbel, op alfabet, of laatst gelezen (daarna de rest in Bijbelvolgorde).
+  const sortering = (() => {
+    try {
+      return ['bijbel', 'alfabet', 'laatst'].includes(localStorage.getItem('bijbelSortering')) ? localStorage.getItem('bijbelSortering') : 'bijbel';
+    } catch {
+      return 'bijbel';
+    }
+  })();
+  const gelezenOp = bijbelGelezenOp();
+  const wanneer = (iso) => {
+    if (!iso) return '';
+    const dagen = Math.round((new Date(vandaagIso()) - new Date(iso.slice(0, 10))) / 86400000);
+    return dagen <= 0 ? 'vandaag' : dagen === 1 ? 'gisteren' : new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  };
+  const sorteer = (rij) => {
+    if (sortering === 'alfabet') return [...rij].sort((a, b) => kaal(a[1].replace(/^\d\s*/, '')).localeCompare(kaal(b[1].replace(/^\d\s*/, ''))) || a[1].localeCompare(b[1]));
+    if (sortering === 'laatst') {
+      const gelezen = rij.filter(([c]) => c in gelezenOp).sort((a, b) => String(gelezenOp[b[0]]).localeCompare(String(gelezenOp[a[0]])));
+      return [...gelezen, ...rij.filter(([c]) => !(c in gelezenOp))];
+    }
+    return rij;
+  };
   const lijst = (rij) =>
-    rij
+    sorteer(rij)
       .map(
         ([c, naam]) => `
         <details class="bb-boek" data-code="${c}" data-zoek="${veilig(kaal(naam))}"${plek?.code === c ? ' open' : ''}>
-          <summary><span>${veilig(naam)}</span>${pijl}</summary>
+          <summary><span>${veilig(naam)}</span>${sortering === 'laatst' && gelezenOp[c] ? `<small class="bb-wanneer">${veilig(wanneer(gelezenOp[c]))}</small>` : ''}${pijl}</summary>
           <div class="bb-hoofdstukken">${Array.from({ length: aantallen[c] }, (_, n) => `<button data-h="${n + 1}"${plek?.code === c && plek.hoofdstuk === n + 1 ? ' class="hier"' : ''}>${n + 1}</button>`).join('')}</div>
         </details>`
       )
@@ -6670,9 +6708,22 @@ async function toonBijbel() {
       <button data-testament="ot"${testament === 'ot' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Oude Testament</button>
       <button data-testament="nt"${testament === 'nt' ? ' class="actief" aria-pressed="true"' : ' aria-pressed="false"'}>Nieuwe Testament</button>
     </nav>
+    <div class="bb-sorteer" role="group" aria-label="Volgorde van de boeken">
+      ${[['bijbel', 'Bijbel'], ['alfabet', 'A–Z'], ['laatst', 'Laatst gelezen']].map(([id, naam]) => `<button data-sorteer="${id}"${sortering === id ? ' class="aan" aria-pressed="true"' : ' aria-pressed="false"'}>${naam}</button>`).join('')}
+    </div>
     ${deel('ot', 'Oude Testament', boeken.slice(0, nt))}
     ${deel('nt', 'Nieuwe Testament', boeken.slice(nt))}
     <p class="zacht klein bb-leeg" hidden>Geen boek gevonden.</p>`;
+  app.querySelectorAll('[data-sorteer]').forEach((b) =>
+    b.addEventListener('click', () => {
+      try {
+        localStorage.setItem('bijbelSortering', b.dataset.sorteer);
+      } catch {
+        // Niet erg.
+      }
+      toonBijbel();
+    })
+  );
   app.querySelectorAll('.bb-vt').forEach((b) =>
     b.addEventListener('click', () => {
       if (b.classList.contains('aan')) return;
