@@ -2055,3 +2055,11 @@ button.bn-plek { border: 0; background: none; padding: 4px 0; margin: 0; font-fa
 .aant-veeg > .aantekening, .bijbel-veeg > .bn-kaart { box-shadow: none; border: 1px solid var(--papier-rand); }
 .aant-kaarten .aant-veeg { border-radius: 0; }
 .aant-kaarten .aant-veeg > .aantekening { border: 0; }
+
+/* Voorkeuren: de Bijbelvragen */
+.welkom .keuzes + .zacht.klein,
+.welkom #v-epub-vak,
+.welkom #v-bb-uitleg { margin-top: 14px; }
+.welkom #v-epub-vak .zacht.klein { margin-top: 8px; }
+.v-bijbel-heb { margin: 6px 0 14px; }
+.bb-vertaling a.bb-eigen { color: var(--accent); font-weight: 600; }

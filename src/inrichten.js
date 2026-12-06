@@ -4,6 +4,7 @@
 // De tegels bovenaan (Wrapped, leesmaand, backup) staan er altijd en schuiven niet mee.
 
 export const ACTUEEL_BLOKKEN = [
+  { id: 'bijbel', naam: 'De Bijbel in twee jaar', uitleg: 'Je Bijbelgedeelte van vandaag, met de podcast' },
   { id: 'nu', naam: 'Nu aan het lezen', uitleg: 'Het boek dat je nu leest' },
   { id: 'opdezedag', naam: 'Vandaag, jaren geleden', uitleg: 'Eén regel als je op deze datum eerder een boek uitlas' },
   { id: 'nieuws', naam: 'Boekennieuws', uitleg: 'Elke ochtend vers nieuws' },
@@ -35,6 +36,18 @@ export function terugblikVoorTop(lijst) {
   if (t < 0 || top < 0 || t < top) return lijst;
   const uit = lijst.filter((_, i) => i !== t);
   uit.splice(top, 0, lijst[t]);
+  return uit;
+}
+
+// De Bijbel in twee jaar bovenaan zetten (aan) of uitzetten, in een bestaande indeling.
+// Zonder eigen indeling: de vaste volgorde, met 'bijbel' bovenaan; uit = alleen dat blok uit.
+export function zetBijbelBlok(lijst, aan) {
+  const basis = Array.isArray(lijst) && lijst.length ? lijst : ACTUEEL_BLOKKEN.map((b) => ({ id: b.id, aan: !b.standaardUit }));
+  const rest = basis.filter((x) => x?.id !== 'bijbel');
+  if (aan) return [{ id: 'bijbel', aan: true }, ...rest];
+  const oud = basis.findIndex((x) => x?.id === 'bijbel');
+  const uit = [...rest];
+  uit.splice(oud < 0 ? 0 : oud, 0, { id: 'bijbel', aan: false });
   return uit;
 }
 

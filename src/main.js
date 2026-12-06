@@ -1,7 +1,7 @@
 import { maakDeelkaart, maakCitaatkaart, maakMaandkaart } from './deelkaart.js';
 import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, inlineOpmaak, kaal as zonderOpmaak } from './opmaak.js';
 import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
-import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN, terugblikVoorTop } from './inrichten.js';
+import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN, terugblikVoorTop, zetBijbelBlok } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
 import { gemiddeldeBladzijden, doelInCijfers, doelAanmoediging, moetDoelVragen } from './leesdoel.js';
@@ -70,7 +70,7 @@ import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
-import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag } from './bijbel.js';
+import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, datumVanDag, HOOFDSTUKKEN_BB } from './bijbel.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, bijbelCover, herstelBijbelAantekening } from './bijbelplan.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
@@ -1582,8 +1582,19 @@ async function toonKoboCheck() {
 
 const INRICHTEN = maakInrichten(localStorage);
 const PROFIEL_INRICHTEN = maakInrichten(localStorage, PROFIEL_BLOKKEN, 'profielBlokken');
-// Eén keer: Terugblikken boven de vijfsterrenboeken, ook als je het profiel al had ingericht.
 try {
+  // Eén keer (december 2026): het Bijbelkaartje werd een blok van Actueel. In een eigen indeling
+  // komt het bovenaan, zoals het altijd stond.
+  if (!localStorage.getItem('bijbelBlok')) {
+    try {
+      const bewaard = JSON.parse(localStorage.getItem('actueelBlokken') || 'null');
+      if (Array.isArray(bewaard) && !bewaard.some((x) => x?.id === 'bijbel')) localStorage.setItem('actueelBlokken', JSON.stringify(zetBijbelBlok(bewaard, true)));
+      localStorage.setItem('bijbelBlok', 'ja');
+    } catch {
+      // Geen opslag: dan de vaste volgorde, met de Bijbel bovenaan.
+    }
+  }
+  // Eén keer: Terugblikken boven de vijfsterrenboeken, ook als je het profiel al had ingericht.
   if (!localStorage.getItem('terugblikVoorTop')) {
     const bewaard = JSON.parse(localStorage.getItem('profielBlokken') || 'null');
     if (Array.isArray(bewaard)) localStorage.setItem('profielBlokken', JSON.stringify(terugblikVoorTop(bewaard)));
@@ -1645,6 +1656,7 @@ function startHtml(boeken, profiel = {}) {
                </div>
              </div>`
       }`,
+    bijbel: () => '<div id="bijbel-vak"></div>',
     nieuws: () => '<section class="nieuws" id="nieuws-rij" hidden></section>',
     gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Gelezen</span>', gelezen, 'Gelezen'),
     tips: () => '<section class="rij" id="tips-rij" hidden></section>',
@@ -1697,13 +1709,13 @@ function startHtml(boeken, profiel = {}) {
     <section class="start">
       ${inSafari() ? safariHtml() : ''}
       ${moetHerinneren() ? herinneringHtml() : ''}
-      <div id="bijbel-vak"></div>
       ${jaarKaartHtml(boeken)}
       ${analyseKaartHtml(boeken)}
       ${koboSeintjeHtml(boeken)}
       ${INRICHTEN.indeling()
         .filter((b) => b.aan)
-        .map((b, i) => blokken[b.id]?.(i === 0) ?? '')
+        // 'Eerste' (kop zonder ruimte erboven) is het eerste blok met een kop; het Bijbelkaartje telt niet mee.
+        .map((b, i, rij) => blokken[b.id]?.(i === rij.findIndex((x) => x.id !== 'bijbel')) ?? '')
         .join('')}
       <div class="inrichten-onder">
         <button class="link-knop stil-link" id="inrichten-knop" aria-expanded="${actueelInrichtenOpen}">${actueelInrichtenOpen ? 'Klaar met inrichten' : 'Actueel inrichten ›'}</button>
@@ -1745,9 +1757,9 @@ async function toonLijst(pagina = 'start') {
             : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" /></svg>'
       }</a>
     </header>
-    ${boeken.length ? startHtml(boeken, profiel) : `${inSafari() ? safariHtml() : ''}${leeg}`}
+    ${boeken.length ? startHtml(boeken, profiel) : `${inSafari() ? safariHtml() : ''}${INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? '<div id="bijbel-vak"></div>' : ''}${leeg}`}
   `;
-    if (!boeken.length) return;
+    if (!boeken.length) return void vulBijbelKaart().catch(() => {});
   document.getElementById('jaar-later')?.addEventListener('click', (e) => {
     e.preventDefault();
     zetDatum('jaarLater');
@@ -3118,7 +3130,7 @@ function avatarHtml(klasse, profiel, foto, reserve) {
 
 // Voorkeuren doorlopen (via Instellingen): drie korte stappen met wat in deze app echt iets doet.
 // Elke stap wordt meteen bewaard; alleen het profiel verandert, je boeken niet.
-const VOORKEUR_STAPPEN = 3;
+const VOORKEUR_STAPPEN = 5;
 async function toonVoorkeuren(stap = 1) {
   const nr = schermNr;
   const [profiel, foto, boeken] = await Promise.all([haalProfiel(), profielFotoAdres(), alleBoeken()]);
@@ -3126,6 +3138,12 @@ async function toonVoorkeuren(stap = 1) {
   const jaar = String(new Date().getFullYear());
   const doel = profiel.leesdoelen?.[jaar];
   const vorig = jaarRapport(boeken, String(Number(jaar) - 1)).aantal;
+  const bijbelAan = INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan !== false;
+  const meeBijbel = profiel.bijbelPlan ?? bijbelAan;
+  const vertaald = stap === 5 ? await bijbelVertalingen().catch(() => []) : [];
+  if (nr !== schermNr) return;
+  // Wie niet meedoet met het leesrooster, is na stap 4 klaar.
+  const laatste = stap >= 4 && !meeBijbel ? 4 : VOORKEUR_STAPPEN;
   const inhoud = {
     1: `
       <h1>Hoe heet je?</h1>
@@ -3160,12 +3178,38 @@ async function toonVoorkeuren(stap = 1) {
       <p class="ld-cijfers doel-midden" id="v-cijfers"></p>
       <p class="doel-zin" id="v-zin"></p>
       <label class="v-geen"><input type="checkbox" id="v-geen-doel"${profiel.leesdoelen && !doel ? ' checked' : ''} /> Liever geen leesdoel</label>`,
+    4: `
+      <h1>Doe je mee met De Bijbel in twee jaar?</h1>
+      <p>Elke dag een gedeelte uit het Oude en het Nieuwe Testament, met de podcast van Groot Nieuws Radio erbij. Je begint op 1 januari 2027 of wanneer je wilt; het plan loopt op dagen, niet op de kalender.</p>
+      <div class="keuzes" id="v-bijbel">
+        <button class="keuze${meeBijbel ? ' actief' : ''}" data-ja="1">Ja, doe mee</button>
+        <button class="keuze${!meeBijbel ? ' actief' : ''}" data-ja="0">Nee</button>
+      </div>
+      <p class="zacht klein">Ja: het kaartje staat bovenaan Actueel. Nee: het verdwijnt. Je kunt het later aan- of uitzetten via Actueel inrichten.</p>`,
+    5: `
+      <h1>Heb je zelf een Bijbel als e-book?</h1>
+      <p>Met een eigen epub-bestand lees je in de app zelf: vers voor vers, met aantekeningen bij een vers. Zonder epub opent de BasisBijbel in een venster.</p>
+      ${
+        vertaald.length
+          ? `<p class="v-bijbel-heb">✓ In de app: <strong>${veilig(vertaald.map((v) => v.kort).join(' · '))}</strong></p>
+             <label class="tweede-knop bestand-knop">+ Nog een vertaling<input type="file" id="v-epub" accept=".epub,application/epub+zip" hidden /></label>`
+          : `<div class="keuzes" id="v-bron">
+               <button class="keuze${profiel.bijbelBron === 'epub' ? ' actief' : ''}" data-bron="epub">Ja, ik heb een epub</button>
+               <button class="keuze${profiel.bijbelBron !== 'epub' ? ' actief' : ''}" data-bron="bb">Nee, gebruik de BasisBijbel</button>
+             </div>
+             <div id="v-epub-vak"${profiel.bijbelBron === 'epub' ? '' : ' hidden'}>
+               <label class="tweede-knop bestand-knop">Kies epub-bestand<input type="file" id="v-epub" accept=".epub,application/epub+zip" hidden /></label>
+               <p class="zacht klein">Zonder kopieerbeveiliging. De tekst blijft op deze telefoon: niet in de backup, niet online.</p>
+             </div>
+             <p class="zacht klein" id="v-bb-uitleg"${profiel.bijbelBron === 'epub' ? ' hidden' : ''}>De BasisBijbel is gratis en in eenvoudig Nederlands. Je leest elk hoofdstuk in een venster in de app (internet nodig). Later een epub inladen kan altijd via Instellingen.</p>`
+      }
+      <p class="zacht klein" id="v-epub-status" hidden></p>`,
   }[stap];
   app.innerHTML = `
     <section class="welkom">
-      <p class="welkom-stap">Stap ${stap} van ${VOORKEUR_STAPPEN}</p>
+      <p class="welkom-stap">Stap ${stap} van ${laatste}</p>
       ${inhoud}
-      <button class="hoofdknop" id="v-verder">${stap === VOORKEUR_STAPPEN ? 'Klaar' : 'Volgende'}</button>
+      <button class="hoofdknop" id="v-verder">${stap === laatste ? 'Klaar' : 'Volgende'}</button>
       ${stap > 1 ? '<button class="link-knop" id="v-terug">‹ Terug</button>' : '<a class="link-knop zacht welkom-backup" href="#/instellingen">Terug naar Instellingen</a>'}
     </section>`;
 
@@ -3179,8 +3223,53 @@ async function toonVoorkeuren(stap = 1) {
       if (document.getElementById('v-geen-doel').checked) delete p.leesdoelen[jaar];
       else if (Number.isInteger(n) && n >= 1 && n <= 999) p.leesdoelen[jaar] = n;
     }
+    if (stap === 4) {
+      p.bijbelPlan = document.querySelector('#v-bijbel .keuze.actief')?.dataset.ja === '1';
+      INRICHTEN.bewaar(zetBijbelBlok(INRICHTEN.indeling(), p.bijbelPlan));
+    }
+    if (stap === 5) {
+      const bron = document.querySelector('#v-bron .keuze.actief')?.dataset.bron;
+      if (bron) p.bijbelBron = bron;
+    }
     await bewaarProfiel(p);
   };
+
+  // Ja/Nee bij de Bijbelvragen. Bij 'Nee, niet meedoen' wordt de knop 'Klaar'.
+  document.getElementById('v-bijbel')?.addEventListener('click', (e) => {
+    const knop = e.target.closest('.keuze');
+    if (!knop) return;
+    document.querySelectorAll('#v-bijbel .keuze').forEach((k) => k.classList.toggle('actief', k === knop));
+    const klaar = knop.dataset.ja !== '1';
+    document.getElementById('v-verder').textContent = klaar ? 'Klaar' : 'Volgende';
+    document.querySelector('.welkom-stap').textContent = `Stap 4 van ${klaar ? 4 : VOORKEUR_STAPPEN}`;
+  });
+  document.getElementById('v-bron')?.addEventListener('click', (e) => {
+    const knop = e.target.closest('.keuze');
+    if (!knop) return;
+    document.querySelectorAll('#v-bron .keuze').forEach((k) => k.classList.toggle('actief', k === knop));
+    document.getElementById('v-epub-vak').hidden = knop.dataset.bron !== 'epub';
+    document.getElementById('v-bb-uitleg').hidden = knop.dataset.bron === 'epub';
+  });
+  document.getElementById('v-epub')?.addEventListener('change', async (e) => {
+    const bestand = e.target.files?.[0];
+    e.target.value = '';
+    if (!bestand) return;
+    const status = document.getElementById('v-epub-status');
+    status.hidden = false;
+    status.textContent = 'Bijbel inlezen…';
+    try {
+      const uit = await laadBijbel(await bestand.arrayBuffer(), (n, totaal) => {
+        status.textContent = `Bijbel inlezen… ${Math.round((n / totaal) * 100)}%`;
+      });
+      const p = await haalProfiel();
+      p.bijbelBron = 'epub';
+      await bewaarProfiel(p);
+      melding(`${uit.titel} staat in de app.`);
+      toonVoorkeuren(5);
+    } catch (fout) {
+      status.textContent = `Dat lukte niet: ${fout?.message || 'onbekende fout'} Heeft het bestand misschien kopieerbeveiliging?`;
+    }
+  });
 
   document.getElementById('v-bieb')?.addEventListener('click', (e) => {
     const knop = e.target.closest('.keuze');
@@ -3225,7 +3314,8 @@ async function toonVoorkeuren(stap = 1) {
   });
   document.getElementById('v-verder').addEventListener('click', async () => {
     await bewaar();
-    if (stap < VOORKEUR_STAPPEN) return toonVoorkeuren(stap + 1);
+    const doorgaan = stap === 4 ? document.querySelector('#v-bijbel .keuze.actief')?.dataset.ja === '1' : stap < VOORKEUR_STAPPEN;
+    if (doorgaan) return toonVoorkeuren(stap + 1);
     melding('Je voorkeuren zijn bewaard');
     location.hash = '#/instellingen';
   });
@@ -5969,15 +6059,11 @@ async function vulBijbelKaart() {
         }
         <a class="bk-plan" href="#/bijbel/rooster">${gelezenDagen} van 730 · Leesplan ›</a>
       </div>`}
-      ${
-        info
-          ? `<a class="bk-open" href="#/bijbel">
+      <a class="bk-open" href="#/bijbel">
                <span class="bk-kaft" aria-hidden="true"></span>
-               <span class="bk-open-tekst"><strong>Open de Bijbel</strong><small>${plek && boekNaam(plek.code) ? `Verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}` : `${veilig(info.titel)}`}</small></span>
+               <span class="bk-open-tekst"><strong>Open de Bijbel</strong><small>${plek && boekNaam(plek.code) ? `Verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}` : veilig(info?.titel ?? 'BasisBijbel')}</small></span>
                <b aria-hidden="true">›</b>
-             </a>`
-          : ''
-      }
+             </a>
     </section>`;
   const leesDag = async (dagE, soort) => {
     const info = await bijbelInfo().catch(() => null);
@@ -6383,16 +6469,11 @@ async function toonBijbel() {
       <a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Actueel</a>
       <h1>${tweeKleur('De ', 'Bijbel')}</h1>
     </header>`;
-  if (!info) {
-    app.innerHTML = `${kop}
-      <section class="blok"><p>Laad eerst je Bijbel in (een epub-bestand), dan kun je hier de hele Bijbel lezen.</p>
-      <a class="tweede-knop" href="#/instellingen">Naar Instellingen</a></section>`;
-    return;
-  }
-  const aantallen = await hoofdstukAantallen();
+  // Zonder eigen epub: de hele Bijbel via de BasisBijbel, elk hoofdstuk in een venster.
+  const aantallen = info ? await hoofdstukAantallen() : HOOFDSTUKKEN_BB;
   const plek = bijbelLeesplek();
   const boeken = BIJBELBOEKEN.filter(([c]) => aantallen[c]);
-  const keuzeVertaling = await vertalingKeuze(info, 'bb-kies');
+  const keuzeVertaling = info ? await vertalingKeuze(info, 'bb-kies') : '';
   const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
   const plekInNt = plek && boeken.findIndex(([c]) => c === plek.code) >= nt;
   const pijl = '<svg class="bb-pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -6413,9 +6494,11 @@ async function toonBijbel() {
     </details>`;
   app.innerHTML = `${kop}
     ${
-      keuzeVertaling.includes('vertaling-kies')
-        ? `<div class="bb-vertaalrij"><p class="zacht bb-vertaling">${veilig(info.titel)}</p>${keuzeVertaling}</div>`
-        : `<p class="zacht bb-vertaling">${veilig(info.titel)}</p>`
+      !info
+        ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>`
+        : keuzeVertaling.includes('vertaling-kies')
+          ? `<div class="bb-vertaalrij"><p class="zacht bb-vertaling">${veilig(info.titel)}</p>${keuzeVertaling}</div>`
+          : `<p class="zacht bb-vertaling">${veilig(info.titel)}</p>`
     }
     ${
       plek && aantallen[plek.code]
@@ -6437,7 +6520,12 @@ async function toonBijbel() {
     kiesVertaling(ev.target.value);
     toonBijbel();
   });
-  const lees = (code, h) => openBijbelLezer({ los: { code, hoofdstuk: h } });
+  const lees = (code, h) => {
+    if (info) return openBijbelLezer({ los: { code, hoofdstuk: h } });
+    bewaarLeesplek(code, h);
+    openBijbelVenster(`${boekNaam(code)} ${h}`);
+    toonBijbel();
+  };
   // Eén boek tegelijk open.
   app.querySelectorAll('.bb-boek').forEach((d) =>
     d.addEventListener('toggle', () => {

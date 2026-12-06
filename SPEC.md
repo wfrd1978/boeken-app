@@ -341,3 +341,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-06 | Derde knop Aantekeningen naast Boeken en Schrijvers op de pagina Boeken. |
 | 2026-12-06 | Meerdere Bijbelvertalingen inladen en wisselen; aantekeningen per vers met de vertaling erbij. |
 | 2026-12-06 | Aantekeningen in één nieuwe stijl (crèmekleurige kaart, schreefletter, bij de Bijbel het vers erboven); plan voor delen als afbeelding, tekst en pdf. |
+| 2026-12-06 | Voorkeuren doorlopen vraagt of je meedoet met De Bijbel in twee jaar (kaartje bovenaan Actueel of weg) en of je een eigen epub hebt (anders BasisBijbel). Bijbelkaartje is een blok van Actueel inrichten. De Bijbel zonder epub: alle hoofdstukken via de BasisBijbel in een venster. |

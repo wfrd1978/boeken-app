@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maakInrichten, ACTUEEL_BLOKKEN } from '../src/inrichten.js';
+import { maakInrichten, ACTUEEL_BLOKKEN, zetBijbelBlok } from '../src/inrichten.js';
 import { moetWatIsNieuwTonen, markeerWatIsNieuw, UITGAVE } from '../src/watisnieuw.js';
 
 const geheugen = () => {
@@ -11,7 +11,7 @@ describe('Actueel inrichten', () => {
   it('geeft zonder keuze de vaste volgorde; de profielonderdelen staan standaard uit', () => {
     const i = maakInrichten(geheugen());
     expect(i.indeling().map((b) => b.id)).toEqual(ACTUEEL_BLOKKEN.map((b) => b.id));
-    expect(i.indeling().filter((b) => b.aan).map((b) => b.id)).toEqual(['nu', 'opdezedag', 'nieuws', 'gelezen', 'tips', 'wil']);
+    expect(i.indeling().filter((b) => b.aan).map((b) => b.id)).toEqual(['bijbel', 'nu', 'opdezedag', 'nieuws', 'gelezen', 'tips', 'wil']);
     expect(i.ingericht()).toBe(false);
   });
   it('bewaart volgorde en aan/uit, en zet nieuwe blokken achteraan', () => {
@@ -43,5 +43,12 @@ describe('Wat is nieuw', () => {
     markeerWatIsNieuw(o);
     expect(o.getItem('watIsNieuwGezien')).toBe(UITGAVE);
     expect(moetWatIsNieuwTonen(o)).toBe(false);
+  });
+  it('zet De Bijbel in twee jaar bovenaan of uit, zonder de rest te verschuiven', () => {
+    const eigen = [{ id: 'nu', aan: true }, { id: 'bijbel', aan: true }, { id: 'tips', aan: false }];
+    expect(zetBijbelBlok(eigen, true).map((b) => `${b.id}:${b.aan}`)).toEqual(['bijbel:true', 'nu:true', 'tips:false']);
+    expect(zetBijbelBlok(eigen, false).map((b) => `${b.id}:${b.aan}`)).toEqual(['nu:true', 'bijbel:false', 'tips:false']);
+    expect(zetBijbelBlok(null, false)[0]).toEqual({ id: 'bijbel', aan: false });
+    expect(zetBijbelBlok([{ id: 'nu', aan: true }], true)[0]).toEqual({ id: 'bijbel', aan: true });
   });
 });
