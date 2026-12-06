@@ -99,10 +99,12 @@ export async function bewaarBijbelAantekening(a) {
   const lijst = await bijbelAantekeningen();
   const nu = new Date().toISOString();
   if (a.id && lijst.some((x) => x.id === a.id)) {
-    return bewaarAantekeningen(lijst.map((x) => (x.id === a.id ? { ...x, tekst: a.tekst, gewijzigd: nu } : x)));
+    await bewaarAantekeningen(lijst.map((x) => (x.id === a.id ? { ...x, tekst: a.tekst, gewijzigd: nu } : x)));
+    return a.id;
   }
   const nieuw = { id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, code: a.code, hoofdstuk: a.hoofdstuk, vers: a.vers || '', tekst: a.tekst, datum: nu, ...(a.vertaling ? { vertaling: String(a.vertaling).slice(0, 20) } : {}) };
-  return bewaarAantekeningen([...lijst, nieuw]);
+  await bewaarAantekeningen([...lijst, nieuw]);
+  return nieuw.id;
 }
 
 export async function verwijderBijbelAantekening(id) {

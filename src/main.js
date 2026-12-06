@@ -3599,7 +3599,7 @@ function profielTegels(profiel, boeken) {
     </div>`;
 }
 // Sortering van het aantekeningen-overzicht, bewaard op de telefoon.
-const AANT_SORTERINGEN = { datum: 'Nieuwste eerst', schrijver: 'Schrijver', serie: 'Serie', alfabet: 'Titel (A-Z)' };
+const AANT_SORTERINGEN = { datum: 'Nieuwste', schrijver: 'Schrijver', serie: 'Serie', alfabet: 'Titel' };
 let aantSortering = 'datum';
 try {
   aantSortering = localStorage.getItem('aantSortering') || aantSortering;
@@ -3652,10 +3652,8 @@ async function toonAantekeningen() {
       met.length
         ? `<div class="aant-bediening">
              <p class="aant-telling">${n(alle.length, 'aantekening', 'aantekeningen')} uit ${n(met.length, 'boek', 'boeken')}</p>
-             ${met.length > 1 ? `<label class="sorteer">Sorteer
-               <select id="aant-sorteer">${Object.entries(AANT_SORTERINGEN).map(([k, v]) => `<option value="${k}"${k === keuze ? ' selected' : ''}>${v}</option>`).join('')}</select>
-             </label>` : ''}
            </div>
+           ${met.length > 1 ? `<div class="bb-sorteer aant-sorteer" role="group" aria-label="Volgorde">${Object.entries(AANT_SORTERINGEN).map(([k, v]) => `<button data-aant-sorteer="${k}"${k === keuze ? ' class="aan" aria-pressed="true"' : ' aria-pressed="false"'}>${v}</button>`).join('')}</div>` : ''}
            ${alle.length >= 8 ? '<input type="search" class="aant-zoek" id="aant-zoek" placeholder="Zoek in je aantekeningen" enterkeyhint="search" />' : ''}
            ${sorteerAantekeningBoeken(met, keuze)
              .map(
@@ -3675,15 +3673,15 @@ async function toonAantekeningen() {
     }`;
   // De kopstrook van elk boek in de kleur van zijn cover.
   app.querySelectorAll('.aant-boekkop').forEach((kop) => kleurVlakNaarCover(kop, kop.querySelector('img.aant-cover')));
-  document.getElementById('aant-sorteer')?.addEventListener('change', (e) => {
-    aantSortering = e.target.value;
+  app.querySelectorAll('[data-aant-sorteer]').forEach((k) => k.addEventListener('click', () => {
+    aantSortering = k.dataset.aantSorteer;
     try {
       localStorage.setItem('aantSortering', aantSortering);
     } catch {
       // Niet erg; dan geldt de keuze alleen nu.
     }
     toonAantekeningen();
-  });
+  }));
   // Zoeken: alleen de aantekeningen (en boeken) die het woord bevatten.
   document.getElementById('aant-zoek')?.addEventListener('input', (e) => {
     const woorden = kaal(e.target.value).split(/\s+/).filter(Boolean);
@@ -3753,9 +3751,11 @@ async function toonAantekeningen() {
         await boekBijwerken(id, { aantekeningen: boek.aantekeningen.filter((x) => x.id !== a.id) });
         return opnieuw();
       }
-      await boekBijwerken(id, { aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? { ...a, tekst: uit.tekst, pagina: uit.pagina } : x)) });
+      const nieuw = { ...a, tekst: uit.tekst, pagina: uit.pagina };
+      await boekBijwerken(id, { aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? nieuw : x)) });
+      await opnieuw();
+      if (uit.deel) return deelAantekening(nieuw, { ...boek, aantekeningen: boek.aantekeningen.map((x) => (x.id === a.id ? nieuw : x)) });
       melding('Aantekening bewaard');
-      opnieuw();
     });
   });
 }
@@ -5589,6 +5589,7 @@ async function toonBoek(id) {
     const nieuw = { id: a?.id ?? nieuwAantekeningId(), tekst: uit.tekst, pagina: uit.pagina, op: a?.op ?? new Date().toISOString() };
     await bewaar({ aantekeningen: [...lijst, nieuw] });
     tekenAantekeningen();
+    if (uit.deel) return deelAantekening(nieuw, boek);
     melding('Aantekening bewaard');
   };
   aantNieuw.addEventListener('click', () => aantFormulier(null));
@@ -6513,7 +6514,11 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     if (!uit) return opnieuw();
     if (uit.verwijder) await verwijderBijbelAantekening(bestaand.id);
     else {
-      await bewaarBijbelAantekening({ id: bestaand?.id, code: d.code, hoofdstuk: d.hoofdstuk, vers: v, tekst: uit.tekst, vertaling: bestaand?.vertaling || info.kort });
+      const nieuwId = await bewaarBijbelAantekening({ id: bestaand?.id, code: d.code, hoofdstuk: d.hoofdstuk, vers: v, tekst: uit.tekst, vertaling: bestaand?.vertaling || info.kort });
+      if (uit.deel) {
+        await opnieuw();
+        return deelBijbelAantekening(nieuwId);
+      }
       melding('Aantekening bewaard');
     }
     opnieuw();
@@ -6896,7 +6901,20 @@ async function toonBijbelRooster(blijf = false) {
 // Al je aantekeningen bij de Bijbel, in de volgorde van de Bijbel, met zoeken.
 async function toonBijbelAantekeningen() {
   ruimCoversOp();
-  const lijst = sorteerAantekeningen(await bijbelAantekeningen());
+  // Volgorde: zoals in de Bijbel, op alfabet van het Bijbelboek, of de nieuwste eerst.
+  let baSort = 'bijbel';
+  try {
+    baSort = ['bijbel', 'alfabet', 'nieuwste'].includes(localStorage.getItem('bijbelAantSortering')) ? localStorage.getItem('bijbelAantSortering') : 'bijbel';
+  } catch {
+    // Dan de Bijbelvolgorde.
+  }
+  const opBijbel = sorteerAantekeningen(await bijbelAantekeningen());
+  const lijst =
+    baSort === 'alfabet'
+      ? [...opBijbel].sort((a, b) => kaal(boekNaam(a.code).replace(/^\d\s*/, '')).localeCompare(kaal(boekNaam(b.code).replace(/^\d\s*/, ''))) || boekNaam(a.code).localeCompare(boekNaam(b.code)))
+      : baSort === 'nieuwste'
+        ? [...opBijbel].sort((a, b) => String(b.gewijzigd || b.datum).localeCompare(String(a.gewijzigd || a.datum)))
+        : opBijbel;
   // Het vers zelf boven elke aantekening (uit de ingeladen Bijbel, als die er is).
   const hoofdstukken = {};
   if (await bijbelInfo().catch(() => null))
@@ -6911,7 +6929,7 @@ async function toonBijbelAantekeningen() {
   const kaarten = lijst
     .map((a) => {
       const naam = boekNaam(a.code);
-      const kop = naam !== boek ? `<h3 class="ba-boek">${veilig(naam)}</h3>` : '';
+      const kop = baSort !== 'nieuwste' && naam !== boek ? `<h3 class="ba-boek">${veilig(naam)}</h3>` : '';
       boek = naam;
       return `${kop}
         <div class="veeg bijbel-veeg" data-notitie-id="${veilig(a.id)}" data-zoek="${veilig(kaal(`${naam} ${a.hoofdstuk} ${zonderOpmaak(a.tekst)}`))}">
@@ -6933,11 +6951,22 @@ async function toonBijbelAantekeningen() {
     ${
       lijst.length
         ? `<p class="zacht">${lijst.length === 1 ? 'Eén aantekening' : `${lijst.length} aantekeningen`} bij de Bijbel.</p>
+           ${lijst.length > 1 ? `<div class="bb-sorteer" role="group" aria-label="Volgorde">${[['bijbel', 'Bijbel'], ['alfabet', 'A–Z'], ['nieuwste', 'Nieuwste']].map(([k, v]) => `<button data-ba-sorteer="${k}"${k === baSort ? ' class="aan" aria-pressed="true"' : ' aria-pressed="false"'}>${v}</button>`).join('')}</div>` : ''}
            ${lijst.length >= 6 ? `<div class="zoek-vak bb-zoek"><input type="search" id="ba-zoek" placeholder="Zoek in je aantekeningen" value="${veilig(zoekterm)}" autocomplete="off" /></div>` : ''}
            <div class="ba-lijst">${kaarten}</div>
            <p class="zacht klein ba-leeg" hidden>Niets gevonden.</p>`
         : '<section class="blok"><p>Nog geen aantekeningen. Tik in de Bijbel op een vers, of kies onderaan een hoofdstuk <b>+ Aantekening</b>.</p></section>'
     }`;
+  app.querySelectorAll('[data-ba-sorteer]').forEach((k) =>
+    k.addEventListener('click', () => {
+      try {
+        localStorage.setItem('bijbelAantSortering', k.dataset.baSorteer);
+      } catch {
+        // Niet erg.
+      }
+      toonBijbelAantekeningen();
+    })
+  );
   const filter = () => {
     const q = kaal(app.querySelector('#ba-zoek')?.value ?? '');
     let n = 0;

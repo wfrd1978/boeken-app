@@ -1658,7 +1658,7 @@ div.erbij-cover .gc-titel { display: none; }
 /* Boeken | Schrijvers: een kleine schakelaar rechts in de kop van de pagina Boeken. */
 .boeken-kop:has(.weergave) { flex-direction: column; align-items: flex-start; gap: 10px; }
 .boeken-kop:has(.weergave) { align-items: stretch; }
-.weergave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; padding: 4px; border-radius: 14px; background: var(--vlak); box-sizing: border-box; }
+.weergave { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 100%; padding: 4px; border-radius: 14px; background: var(--vlak); box-sizing: border-box; }
 .weergave a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 4px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; color: var(--zacht); text-decoration: none; transition: background 0.15s, color 0.15s; }
 .weergave a svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .weergave a.actief { background: var(--diep); color: var(--diep-tekst); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
@@ -2194,3 +2194,7 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bb-sorteer button { border: 1px solid var(--lijn); background: none; border-radius: 999px; padding: 6px 12px; min-height: 32px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--zacht); cursor: pointer; }
 .bb-sorteer button.aan { border-color: var(--accent); background: var(--accent-zacht); color: var(--accent); }
 .bb-wanneer { margin-left: auto; margin-right: 8px; font-size: 0.75rem; color: var(--zacht); font-weight: 500; }
+
+.ns-rechts { justify-self: end; display: inline-flex; align-items: center; gap: 2px; }
+.ns-deel { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--accent); cursor: pointer; border-radius: 50%; }
+.ns-deel svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
