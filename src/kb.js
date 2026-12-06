@@ -181,7 +181,7 @@ export async function kbPersoon(naam) {
   const bronnen = ['nl', 'en'].map((t) => `bron: https://${t}.wikipedia.org/wiki/${pagina}`);
   const anders = delen.familie.map((f) => `${f}, ${delen.voornaam}`);
   const vraag = `PREFIX schema: <http://schema.org/>
-SELECT ?p (COUNT(DISTINCT ?b) AS ?n) WHERE {
+SELECT ?p (SAMPLE(?nat) AS ?land) (SAMPLE(?wd) AS ?wikidata) (COUNT(DISTINCT ?b) AS ?n) WHERE {
   { VALUES ?nm { ${namen.map(letterlijk).join(' ')} } ?p schema:name ?nm . }
   UNION
   { VALUES ?f { ${families.map(letterlijk).join(' ')} } ?p schema:familyName ?f ; schema:givenName ?g .
@@ -192,14 +192,21 @@ SELECT ?p (COUNT(DISTINCT ?b) AS ?n) WHERE {
   { VALUES ?ander { ${anders.flatMap(vormen).map(letterlijk).join(' ')} } ?p schema:alternateName ?ander . }
   FILTER(STRSTARTS(STR(?p), "http://data.bibliotheken.nl/id/thes/"))
   ?b schema:author ?p ; schema:inLanguage "nl" .
+  OPTIONAL { ?p schema:nationality ?nat }
+  OPTIONAL { ?p schema:sameAs ?wd FILTER(STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/Q")) }
 } GROUP BY ?p ORDER BY DESC(?n) LIMIT 1`;
   const rij = (await vraagRuw(vraag))[0];
-  return rij?.p?.value ?? null;
+  if (!rij?.p?.value) return null;
+  return {
+    id: rij.p.value,
+    land: /^[a-z]{2}$/i.test(rij.land?.value ?? '') ? rij.land.value.toUpperCase() : '',
+    wikidata: (rij.wikidata?.value ?? '').match(/Q\d+$/)?.[0] ?? '',
+  };
 }
 
 // Per titel één boek: het eerste jaar van verschijnen en het ISBN van de nieuwste uitgave (voor de cover).
 export async function kbBoekenVan(naam) {
-  const persoon = await kbPersoon(naam);
+  const persoon = (await kbPersoon(naam))?.id;
   if (!persoon) return [];
   const vraag = `PREFIX schema: <http://schema.org/>
 SELECT ?t ?j ?i ?pag WHERE {

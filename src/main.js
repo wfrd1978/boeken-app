@@ -62,7 +62,8 @@ import { bolZoekUrl, deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht 
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, nederlandseTekst, vetgedrukt } from './schrijver.js';
+import { landenVan, telLanden, vlag, landNaam, landInZin } from './landen.js';
+import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, nederlandseTekst, vetgedrukt } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -1122,6 +1123,22 @@ async function toonJaar(jaar) {
 // Elke kaart heeft een eigen kleur met daaroverheen een wazige cover voor de sfeer.
 const WRAPPED_KLEUREN = ['#123a2d', '#5e2230', '#1b3760', '#6e4710', '#3a2459', '#1c4a4f', '#5a2f18', '#262f44', '#4a1f3d', '#203a2a', '#0d2a20', '#0d2a20', '#0d2a20'];
 
+// Voor Wrapped: uit welke landen de schrijvers van dit jaar kwamen, en welke boeken verfilmd zijn.
+async function wrappedOnline(volledig) {
+  const namen = [...new Set(volledig.map((b) => eersteAuteur(b)).filter(Boolean))];
+  const landen = telLanden(await landenVan(namen).catch(() => ({})));
+  const films = [];
+  for (const naam of namen.slice(0, 40)) {
+    const lijst = await filmsVanSchrijver(naam).catch(() => []);
+    if (!lijst.length) continue;
+    for (const b of volledig.filter((x) => eersteAuteur(x) === naam)) {
+      const f = filmsVoorBoek(b, lijst)[0];
+      if (f) films.push({ id: b.id, titel: b.titel, film: f.titel, jaar: f.jaar, serie: f.serie });
+    }
+  }
+  return { landen, films };
+}
+
 async function toonWrapped(jaar) {
   const nr = schermNr;
   ruimCoversOp();
@@ -1142,7 +1159,16 @@ async function toonWrapped(jaar) {
     .filter((b) => b.status === 'Wil ik lezen')
     .sort((a, b) => (b.cover instanceof Blob) - (a.cover instanceof Blob) || b.toegevoegdOp.localeCompare(a.toegevoegdOp))
     .map((b) => b.id);
-  const kaarten = wrappedKaarten(r, { wil, volledig: r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean) });
+  const volledig = r.boeken.map((b) => boeken.find((x) => x.id === b.id)).filter(Boolean);
+  // Landen en verfilmingen komen van internet; meestal staan ze al op de telefoon. Hooguit acht
+  // seconden wachten, daarna zonder die kaarten (de volgende keer zijn ze er wel).
+  const wachtTekst = setTimeout(() => {
+    if (nr === schermNr) app.innerHTML = '<p class="leeg">Even je leesjaar verzamelen…</p>';
+  }, 400);
+  const online = await Promise.race([wrappedOnline(volledig).catch(() => ({})), new Promise((klaar) => setTimeout(() => klaar({}), 8000))]);
+  clearTimeout(wachtTekst);
+  if (nr !== schermNr) return;
+  const kaarten = wrappedKaarten(r, { wil, volledig, landen: online.landen ?? [], films: online.films ?? [] });
   const lopend = jaar === String(new Date().getFullYear()) && !officieel;
   const komma = (x) => x.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const getal = (n) => n.toLocaleString('nl-NL');
@@ -1170,6 +1196,8 @@ async function toonWrapped(jaar) {
         return sfeer(boek(k.eerste.id));
       case 'leeftijd':
         return sfeer(boek(k.oudste.id));
+      case 'films':
+        return sfeer(boek(k.films[0]?.id));
       case 'stapel':
       case 'race':
       case 'quiz':
@@ -1249,6 +1277,22 @@ async function toonWrapped(jaar) {
           <p class="w-tekst">Zo oud zijn je boeken gemiddeld${k.nieuw ? `, en ${k.nieuw === 1 ? 'één was' : `${k.nieuw} waren`} gloednieuw` : ''}. ${veilig(k.zin)}</p>
           <div class="w-bron">${b ? coverHtml(b, 'w-bron-cover') : ''}<span>Het oudste: <strong>${veilig(titelDelen(k.oudste.titel).hoofd)}</strong><br />uit ${k.oudste.jaar}</span></div>`;
       }
+      case 'landen': {
+        const top = k.landen[0];
+        return `<p class="w-label">Je las de wereld rond</p><p class="w-reuze">${k.aantal}</p><p class="w-groot">landen</p>
+          <p class="w-vlaggen" aria-hidden="true">${k.landen.slice(0, 12).map((l) => vlag(l.code)).join(' ')}</p>
+          <ul class="w-lijst">${k.landen.slice(0, 4).map((l) => `<li><span>${vlag(l.code)} ${veilig(landNaam(l.code))}</span><span>${l.aantal} ${l.aantal === 1 ? 'schrijver' : 'schrijvers'}</span></li>`).join('')}</ul>
+          <p class="w-tekst w-zacht">De meeste schrijvers kwamen uit ${veilig(landInZin(top.code))}.</p>`;
+      }
+      case 'films':
+        return `<p class="w-label">Ook op het scherm</p><p class="w-reuze">${k.aantal}</p><p class="w-groot">${k.aantal === 1 ? 'boek is verfilmd' : 'boeken zijn verfilmd'}</p>
+          <ul class="w-films">${k.films
+            .map((f) => {
+              const b = boek(f.id);
+              return `<li>${b ? coverHtml(b, 'w-bron-cover') : ''}<span><strong>${veilig(titelDelen(f.titel).hoofd)}</strong><br />${f.serie ? 'Serie' : 'Film'}${f.jaar ? ` uit ${f.jaar}` : ''}${kaal(f.film) !== kaal(f.titel) ? `: ${veilig(f.film)}` : ''}</span></li>`;
+            })
+            .join('')}</ul>
+          <p class="w-tekst w-zacht">Eerst het boek, dan de film. Of andersom?</p>`;
       case 'quiz':
         return `<p class="w-label">Even testen</p><p class="w-groot">Welk boek gaf je dit jaar de meeste sterren?</p>
           <div class="w-quiz" data-winnaar="${k.winnaar}">${k.opties

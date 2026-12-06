@@ -14,6 +14,8 @@ const BEWAARDAGEN = 30;
 const OPNIEUW_ZOEKEN_DAGEN = 7;
 // Hoger zetten als de opgeslagen gegevens anders worden: dan wordt alles opnieuw opgehaald.
 const VERSIE = 10;
+// Verhoogd als alleen de verfilmingen opnieuw moeten (december 2026: titels onder 'mul').
+const FILMS_VERSIE = 2;
 // Lukte het ophalen (deels) niet, bijvoorbeeld door een trage verbinding: na een uur opnieuw.
 const OPNIEUW_NA = 3600000;
 // Korter dan dit (vaak één zin): dan de eerste drie zinnen van het artikel erbij halen.
@@ -319,7 +321,8 @@ export async function extraFoto(naam, { wikidata = true } = {}) {
 // Films en series op basis van werken van deze schrijver, met de titels van het boek (nl en en).
 async function wikidata(naam) {
   const letterlijk = JSON.stringify(naam.trim());
-  const vraag = `SELECT ?werkNl ?werkEn ?filmNl ?filmEn ?jaar ?serie WHERE {
+  // Bekende titels staan in Wikidata soms alleen onder 'mul' (alle talen), niet onder Engels.
+  const vraag = `SELECT ?werkNl ?werkEn ?werkMul ?filmNl ?filmEn ?filmMul ?jaar ?serie WHERE {
   { ?a rdfs:label ${letterlijk}@en } UNION { ?a rdfs:label ${letterlijk}@nl }
   ?werk wdt:P50 ?a . ?film wdt:P144 ?werk .
   { ?film wdt:P31/wdt:P279* wd:Q11424 } UNION { ?film wdt:P31/wdt:P279* wd:Q5398426 } UNION { ?film wdt:P31 wd:Q3464665 . BIND(true AS ?serie) }
@@ -327,6 +330,8 @@ async function wikidata(naam) {
   OPTIONAL { ?werk rdfs:label ?werkEn FILTER(lang(?werkEn) = "en") }
   OPTIONAL { ?film rdfs:label ?filmNl FILTER(lang(?filmNl) = "nl") }
   OPTIONAL { ?film rdfs:label ?filmEn FILTER(lang(?filmEn) = "en") }
+  OPTIONAL { ?werk rdfs:label ?werkMul FILTER(lang(?werkMul) = "mul") }
+  OPTIONAL { ?film rdfs:label ?filmMul FILTER(lang(?filmMul) = "mul") }
   OPTIONAL { ?film wdt:P577 ?d . BIND(YEAR(?d) AS ?jaar) }
   OPTIONAL { ?film wdt:P31 wd:Q5398426 . BIND(true AS ?serie) }
 } LIMIT 200`;
@@ -339,14 +344,14 @@ export function leesFilms(rijen) {
   const w = (r, k) => (typeof r[k]?.value === 'string' ? r[k].value : '');
   const perTitel = new Map();
   for (const r of rijen) {
-    const titel = (w(r, 'filmNl') || w(r, 'filmEn')).replace(/,?\s*(season|seizoen)\s*\d+$/i, '').trim();
+    const titel = (w(r, 'filmNl') || w(r, 'filmEn') || w(r, 'filmMul')).replace(/,?\s*(season|seizoen)\s*\d+$/i, '').trim();
     if (!titel) continue;
     const jaar = Number(w(r, 'jaar')) || null;
     const k = kaal(titel);
     const al = perTitel.get(k) ?? { titel, jaar, serie: false, werken: [] };
     if (jaar && (!al.jaar || jaar < al.jaar)) al.jaar = jaar;
     if (w(r, 'serie') === 'true' || /season|seizoen/i.test(w(r, 'filmEn'))) al.serie = true;
-    for (const t of [w(r, 'werkNl'), w(r, 'werkEn')]) if (t && !al.werken.includes(t)) al.werken.push(t);
+    for (const t of [w(r, 'werkNl'), w(r, 'werkEn'), w(r, 'werkMul')]) if (t && !al.werken.includes(t)) al.werken.push(t);
     perTitel.set(k, al);
   }
   return [...perTitel.values()];
@@ -358,8 +363,10 @@ export function filmsVoorBoek(boek, films, extraTitels = []) {
   // Ook zonder ondertitel: "Pogingen iets van het leven te maken: Het geheime dagboek …".
   const varianten = (t) => [kern(t), kern(String(t).split(/[:(]/)[0])];
   const titels = new Set([boek.titel, ...extraTitels].flatMap(varianten).filter(Boolean));
+  // Ook als de film precies zo heet als het boek ('De vrouw in de kooi'), want van sommige boeken
+  // kent Wikidata alleen de Engelse titel.
   return films
-    .filter((f) => f.werken.some((t) => varianten(t).some((v) => titels.has(v))))
+    .filter((f) => [...f.werken, f.titel].some((t) => varianten(t).some((v) => titels.has(v))))
     .sort((a, b) => (a.jaar ?? 9999) - (b.jaar ?? 9999));
 }
 
@@ -428,12 +435,30 @@ export async function nederlandseTekst(naam, info, opslag) {
   return { tekst: nl, vertaald: true };
 }
 
+// Alleen de verfilmingen (voor Wrapped): wat bewaard is meteen, ook als foto of tekst nog
+// onvolledig is; anders opnieuw ophalen.
+export async function filmsVanSchrijver(naam) {
+  const bewaard = (await db.instellingen.get('schrijvers'))?.waarde?.[kaal(naam).trim()];
+  if (bewaard?.v === VERSIE && bewaard.fv === FILMS_VERSIE) return bewaard.films ?? [];
+  return (await schrijverGegevens(naam))?.films ?? [];
+}
+
 export async function schrijverGegevens(naam) {
   if (!naam) return null;
   const sleutel = kaal(naam).trim();
   const alle = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
   const bewaard = alle[sleutel];
-  if (!verlopen(bewaard)) return bewaard;
+  if (!verlopen(bewaard)) {
+    if (bewaard.fv === FILMS_VERSIE || !navigator.onLine) return bewaard;
+    // Alleen de verfilmingen vernieuwen; foto en tekst blijven staan (Wikipedia niet extra belasten).
+    const films = await wikidata(zoekNaam(naam)).catch(() => null);
+    if (films === null) return bewaard;
+    const nu = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+    const bijgewerkt = { ...(nu[sleutel] ?? bewaard), films, fv: FILMS_VERSIE };
+    nu[sleutel] = bijgewerkt;
+    await db.instellingen.put({ sleutel: 'schrijvers', waarde: nu });
+    return bijgewerkt;
+  }
   if (!navigator.onLine) return bewaard ?? null;
   const [info, films] = await Promise.all([wikipedia(zoekNaam(naam)).catch(() => undefined), wikidata(zoekNaam(naam)).catch(() => null)]);
   const fotoMislukt = Boolean(info?.fotoMislukt);
@@ -456,6 +481,7 @@ export async function schrijverGegevens(naam) {
   if (!foto && bewaard?.foto) foto = bewaard.foto;
   const nieuw = {
     v: VERSIE,
+    fv: filmsMislukt ? bewaard?.fv : FILMS_VERSIE,
     op: new Date().toISOString(),
     foto,
     info: infoMislukt ? (bewaard?.info ?? null) : info,
