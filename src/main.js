@@ -72,7 +72,7 @@ import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statisti
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
-import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening } from './bijbelplan.js';
+import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening, bijbelCover } from './bijbelplan.js';
 import { openNotitie } from './notitie.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
@@ -472,9 +472,12 @@ async function bijbelRegel() {
   const nu = huidigeDag(rooster ?? [], v);
   const gelezen = telKlaar(rooster ?? [], v);
   const alle = await bijbelVertalingen().catch(() => []);
-  const plan = gelezen ? `Dag ${nu.dag} van 730` : 'Bijbel in twee jaar';
-  const kaft = leegCoverVlak('cover-klein', 'De Bijbel');
-  kaft.style.setProperty('--gc', '#0f3d2e');
+  const plan = gelezen ? `Dag ${nu.dag} van 730` : '';
+  // De kaft van de NBV (één keer opgehaald en bewaard); de eerste keer hooguit even wachten.
+  const src = await Promise.race([bijbelCover(zoekCover, haalPlaatje).catch(() => ''), new Promise((r) => setTimeout(() => r(''), 1500))]);
+  const leeg = leegCoverVlak('cover-klein', 'De Bijbel');
+  leeg.style.setProperty('--gc', '#0f3d2e');
+  const kaft = { outerHTML: src ? `<img class="cover-klein" src="${veilig(src)}" alt="" data-letter="D" data-titel="De Bijbel" data-bij-fout="letter" />` : leeg.outerHTML };
   // Meerdere vertalingen: één Bijbel, met een stapeltje kaften en de vertalingen als labels;
   // de vertaling waarin je nu leest is gevuld. Kiezen doe je op De Bijbel.
   const stapel = alle.length > 1;
@@ -486,7 +489,7 @@ async function bijbelRegel() {
       <div class="boek-tekst">
         <span class="regel"><span class="status status-${STATUSSEN.indexOf('Bezig')}">${veilig(statusNaam('Bezig'))}</span>${stapel ? `<span class="status kobo">· ${alle.length} vertalingen</span>` : ''}</span>
         <strong>De Bijbel</strong>
-        ${labels ? `<span class="bijbel-onder">${labels}<span>${veilig(plan)}</span></span>` : `<span>${veilig(['BasisBijbel', plan].join(' · '))}</span>`}
+        ${labels ? `<span class="bijbel-onder">${labels}${plan ? `<span>${veilig(plan)}</span>` : ''}</span>` : `<span>${veilig(['BasisBijbel', plan].filter(Boolean).join(' · '))}</span>`}
       </div>
     </a></li>`;
 }
