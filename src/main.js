@@ -6120,17 +6120,24 @@ async function toonBijbel() {
   const aantallen = await hoofdstukAantallen();
   const plek = bijbelLeesplek();
   const boeken = BIJBELBOEKEN.filter(([c]) => aantallen[c]);
-  const nt = boeken.findIndex(([c]) => c === EERSTE_NT);
+  const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
+  const plekInNt = plek && boeken.findIndex(([c]) => c === plek.code) >= nt;
+  const pijl = '<svg class="bb-pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   const lijst = (rij) =>
     rij
       .map(
         ([c, naam]) => `
-        <details class="bb-boek" data-code="${c}"${plek?.code === c ? ' open' : ''}>
-          <summary><span>${veilig(naam)}</span><span class="zacht">${aantallen[c]}</span></summary>
+        <details class="bb-boek" data-code="${c}" data-zoek="${veilig(kaal(naam))}"${plek?.code === c ? ' open' : ''}>
+          <summary><span>${veilig(naam)}</span>${pijl}</summary>
           <div class="bb-hoofdstukken">${Array.from({ length: aantallen[c] }, (_, n) => `<button data-h="${n + 1}"${plek?.code === c && plek.hoofdstuk === n + 1 ? ' class="hier"' : ''}>${n + 1}</button>`).join('')}</div>
         </details>`
       )
       .join('');
+  const deel = (soort, titel, rij, open) => `
+    <details class="bb-deel" data-deel="${soort}"${open ? ' open' : ''}>
+      <summary><span>${titel}</span>${pijl}</summary>
+      <div class="bb-lijst">${lijst(rij)}</div>
+    </details>`;
   app.innerHTML = `${kop}
     <p class="zacht bb-vertaling">${veilig(info.titel)}</p>
     ${
@@ -6140,30 +6147,56 @@ async function toonBijbel() {
            </button>`
         : ''
     }
-    <div class="bb-schakel" role="tablist">
-      <button class="${plek && boeken.findIndex(([c]) => c === plek.code) >= nt ? '' : 'aan'}" data-deel="ot">Oude Testament</button>
-      <button class="${plek && boeken.findIndex(([c]) => c === plek.code) >= nt ? 'aan' : ''}" data-deel="nt">Nieuwe Testament</button>
-    </div>
-    <div class="bb-lijst" data-deel="ot">${lijst(nt < 0 ? boeken : boeken.slice(0, nt))}</div>
-    <div class="bb-lijst" data-deel="nt">${nt < 0 ? '' : lijst(boeken.slice(nt))}</div>`;
-  const toonDeel = (deel) => {
-    app.querySelectorAll('.bb-schakel button').forEach((b) => b.classList.toggle('aan', b.dataset.deel === deel));
-    app.querySelectorAll('.bb-lijst').forEach((l) => (l.hidden = l.dataset.deel !== deel));
-  };
-  toonDeel(app.querySelector('.bb-schakel .aan').dataset.deel);
-  app.querySelectorAll('.bb-schakel button').forEach((b) => b.addEventListener('click', () => toonDeel(b.dataset.deel)));
+    <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>
+    <div id="bb-sprong"></div>
+    ${deel('ot', 'Oude Testament', boeken.slice(0, nt), !plekInNt)}
+    ${deel('nt', 'Nieuwe Testament', boeken.slice(nt), plekInNt)}
+    <p class="zacht klein bb-leeg" hidden>Geen boek gevonden.</p>`;
+  const lees = (code, h) => openBijbelLezer({ los: { code, hoofdstuk: h } });
   // Eén boek tegelijk open.
   app.querySelectorAll('.bb-boek').forEach((d) =>
     d.addEventListener('toggle', () => {
-      if (d.open) app.querySelectorAll('.bb-boek[open]').forEach((x) => x !== d && (x.open = false));
+      if (d.open && !app.querySelector('#bb-zoek').value) app.querySelectorAll('.bb-boek[open]').forEach((x) => x !== d && (x.open = false));
     })
   );
-  app.querySelectorAll('.bb-hoofdstukken button').forEach((b) =>
-    b.addEventListener('click', () => openBijbelLezer({ los: { code: b.closest('.bb-boek').dataset.code, hoofdstuk: Number(b.dataset.h) } }))
-  );
-  app.querySelector('.bb-verder')?.addEventListener('click', (e) =>
-    openBijbelLezer({ los: { code: e.currentTarget.dataset.code, hoofdstuk: Number(e.currentTarget.dataset.h) } })
-  );
+  app.querySelectorAll('.bb-hoofdstukken button').forEach((b) => b.addEventListener('click', () => lees(b.closest('.bb-boek').dataset.code, Number(b.dataset.h))));
+  app.querySelector('.bb-verder')?.addEventListener('click', (e) => lees(e.currentTarget.dataset.code, Number(e.currentTarget.dataset.h)));
+  app.querySelector(`.bb-boek[open]`)?.scrollIntoView({ block: 'center' });
+  window.scrollTo(0, 0);
+
+  // Zoeken: boeken filteren; met een nummer erachter ('jes 58') meteen een knop naar dat hoofdstuk.
+  const veld = app.querySelector('#bb-zoek');
+  veld.addEventListener('input', () => {
+    const m = kaal(veld.value).match(/^(.*?)\s*(\d+)?$/);
+    const woord = (m?.[1] ?? '').trim();
+    const nr = Number(m?.[2]) || 0;
+    // '1 kon' en '1kon': het nummer vooraan hoort bij de naam.
+    const zoek = kaal(veld.value).replace(/^([1-3])\s*/, '$1 ');
+    let treffers = 0;
+    let eerste = null;
+    app.querySelectorAll('.bb-boek').forEach((d) => {
+      const raak = !zoek || d.dataset.zoek.includes(zoek) || (woord && d.dataset.zoek.startsWith(woord.replace(/^([1-3])\s*/, '$1 ')));
+      d.hidden = !raak;
+      if (raak) {
+        treffers++;
+        eerste ??= d;
+      }
+    });
+    app.querySelectorAll('.bb-deel').forEach((d) => {
+      const zichtbaar = d.querySelector('.bb-boek:not([hidden])');
+      d.hidden = !zichtbaar;
+      if (zoek && zichtbaar) d.open = true;
+    });
+    app.querySelector('.bb-leeg').hidden = treffers > 0;
+    const sprong = app.querySelector('#bb-sprong');
+    const code = eerste?.dataset.code;
+    if (zoek && treffers === 1) eerste.open = true;
+    sprong.innerHTML =
+      zoek && code && nr >= 1 && nr <= aantallen[code]
+        ? `<button class="bb-verder bb-sprong-knop"><span>Lees</span><strong>${veilig(boekNaam(code))} ${nr}</strong><b aria-hidden="true">›</b></button>`
+        : '';
+    sprong.querySelector('button')?.addEventListener('click', () => lees(code, nr));
+  });
 }
 
 // De Bijbel bij Nu aan het lezen op Actueel (als hij is ingeladen): tik en je leest verder.

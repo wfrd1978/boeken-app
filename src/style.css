@@ -1715,8 +1715,8 @@ div.erbij-cover .gc-titel { display: none; }
   background: var(--zacht); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.zoek-vak #lijst-zoek { padding: 10px 14px 10px 38px; border-color: transparent; border-radius: 12px; }
-.zoek-vak #lijst-zoek:focus { border-color: var(--lijn); background: var(--bg); }
+.zoek-vak #lijst-zoek, .zoek-vak #bb-zoek { padding: 10px 14px 10px 38px; border-color: transparent; border-radius: 12px; }
+.zoek-vak #lijst-zoek:focus, .zoek-vak #bb-zoek:focus { border-color: var(--lijn); background: var(--bg); }
 .boeken-kop + .zoek-vak { margin-bottom: 10px; }
 #tabs { margin-bottom: 6px; padding-bottom: 6px; gap: 6px; }
 #tabs .tab { padding: 6px 13px; font-size: 0.92rem; }
@@ -1841,16 +1841,23 @@ img.laadt {
 .bb-verder span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--goud); }
 .bb-verder strong { grid-column: 1; font-family: var(--schreef); font-size: 1.4rem; }
 .bb-verder b { grid-column: 2; grid-row: 1 / span 2; font-size: 1.6rem; color: var(--goud); }
-.bb-schakel { display: flex; background: var(--vlak); border-radius: 999px; padding: 3px; margin-bottom: 8px; }
-.bb-schakel button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 8px; font: inherit; font-size: 0.88rem; color: var(--zacht); cursor: pointer; }
-.bb-schakel button.aan { background: var(--bg); color: var(--tekst); font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
-.bb-boek { border-bottom: 1px solid var(--lijn); }
-.bb-boek summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: 1.02rem; cursor: pointer; list-style: none; }
-.bb-boek summary::-webkit-details-marker { display: none; }
-.bb-boek[open] summary span:first-child { font-weight: 700; color: var(--accent); }
-.bb-hoofdstukken { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; padding: 0 0 16px; }
-.bb-hoofdstukken button { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--vlak); color: var(--tekst); font: inherit; font-size: 0.95rem; cursor: pointer; }
-.bb-hoofdstukken button.hier { background: var(--accent); color: var(--accent-tekst); font-weight: 700; }
+.bb-zoek { margin: 0 0 10px; }
+.bb-zoek input { width: 100%; box-sizing: border-box; }
+.bb-deel { margin-top: 6px; }
+.bb-deel > summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); cursor: pointer; list-style: none; }
+.bb-deel > summary::-webkit-details-marker, .bb-boek > summary::-webkit-details-marker { display: none; }
+.bb-pijl { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+details[open] > summary > .bb-pijl { transform: rotate(180deg); }
+.bb-lijst { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.bb-boek { background: var(--vlak); border-radius: 16px; overflow: hidden; }
+.bb-boek > summary { display: flex; justify-content: space-between; align-items: center; padding: 15px 16px; font-size: 1.05rem; cursor: pointer; list-style: none; color: var(--tekst); }
+.bb-boek[open] > summary { font-weight: 700; color: var(--accent); }
+.bb-boek[open] { background: var(--accent-zacht); }
+.bb-hoofdstukken { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; padding: 0 12px 14px; }
+.bb-hoofdstukken button { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--bg); color: var(--tekst); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.bb-hoofdstukken button.hier { background: var(--accent); color: var(--accent-tekst); }
+.bb-sprong-knop { margin: 0 0 10px; }
+.bb-leeg { text-align: center; margin: 20px 0; }
 
 /* De Bijbel bij Nu aan het lezen */
 .bijbel-omslag { position: relative; flex: none; width: 118px; height: 177px; border-radius: 3px; background: linear-gradient(160deg, #1b5a44, #0b2f23); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 16px rgb(0 0 0 / 0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--goud); }
