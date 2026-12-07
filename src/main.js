@@ -6056,11 +6056,12 @@ async function vulBijbelKaart() {
   const deel = Math.max(0.015, gelezenDagen / 730);
   const status = nu.klaar ? `Dag ${e.d} gelezen` : `Dag ${e.d} van 730`;
   // Ingeklapt: alleen de kop (ring, dag en Leesplan); de keuze blijft bewaard.
+  // Is de dag al gelezen, dan staat hij standaard ingeklapt, tenzij je hem die dag zelf openklapte.
   let dicht = false;
   try {
-    dicht = localStorage.getItem('bijbelKaartDicht') === 'ja';
+    dicht = nu.klaar ? localStorage.getItem('bijbelKaartOpenDag') !== String(e.d) : localStorage.getItem('bijbelKaartDicht') === 'ja';
   } catch {
-    // Niet erg.
+    dicht = Boolean(nu.klaar);
   }
   const openBijbel = `<a class="bk-open" href="#/bijbel"${plek && boekNaam(plek.code) ? ` aria-label="Open de Bijbel, verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}"` : ''}>Open de Bijbel <b aria-hidden="true">›</b></a>`;
   vak.innerHTML = `
@@ -6129,7 +6130,8 @@ async function vulBijbelKaart() {
     ev.currentTarget.setAttribute('aria-expanded', nuDicht ? 'false' : 'true');
     ev.currentTarget.setAttribute('aria-label', nuDicht ? 'Uitklappen' : 'Inklappen');
     try {
-      localStorage.setItem('bijbelKaartDicht', nuDicht ? 'ja' : 'nee');
+      if (nu.klaar) localStorage.setItem('bijbelKaartOpenDag', nuDicht ? '' : String(e.d));
+      else localStorage.setItem('bijbelKaartDicht', nuDicht ? 'ja' : 'nee');
     } catch {
       // Niet erg.
     }

@@ -365,3 +365,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Prullenbakje bij elke aantekening, ook op de telefoon: boekaantekeningen (rondje naast Deel en Wijzig) en Bijbelaantekeningen (links onder de kaart); na een vraag verwijderd, Bijbel met Ongedaan maken |
 | 2026-12-07 | Bijbelkaartje op Actueel in te klappen met een rond pijltje rechtsboven; ingeklapt alleen ring, dag en Leesplan (`bijbelKaartDicht`, alleen op de telefoon) |
 | 2026-12-07 | Bijbelkaartje: titel loopt niet meer onder Leesplan door (kleinere titel en knop, op smalle telefoons nog iets kleiner); 'Morgen dag N ›' is zelf de knop, 'lees alvast' weg |
+| 2026-12-07 | Bijbelkaartje klapt vanzelf in zodra de dag gelezen is; openklappen kan en blijft die dag zo (`bijbelKaartOpenDag`) |
