@@ -2227,5 +2227,14 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bijbel-kaart.dicht .bk-kop { margin-bottom: 0; }
 .bijbel-kaart.dicht { padding-bottom: 12px; }
 .bijbel-kaart.dicht .bk-ring { width: 40px; height: 40px; }
-.bijbel-kaart .bk-label { white-space: nowrap; }
 .bijbel-kaart .bk-kop .bk-plan { padding: 0 11px; }
+/* Kop past ook op een smalle telefoon: kleinere titel en Leesplan-knop, de titel mag als laatste redmiddel afbreken. */
+.bijbel-kaart .bk-koptekst { min-width: 0; }
+.bijbel-kaart .bk-label { font-size: 0.68rem; letter-spacing: 0.07em; }
+.bijbel-kaart .bk-kop .bk-plan { padding: 0 10px; font-size: 0.8rem; min-height: 34px; flex: none; }
+.bk-alvast b { color: var(--bk-goud); margin-left: 2px; }
+.bk-alvast { font-weight: 700; }
+@media (max-width: 385px) {
+  .bijbel-kaart .bk-label { font-size: 0.64rem; letter-spacing: 0.04em; }
+  .bijbel-kaart .bk-kop { gap: 8px; }
+}

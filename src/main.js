@@ -6079,7 +6079,7 @@ async function vulBijbelKaart() {
         <button class="bk-klap" aria-expanded="${dicht ? 'false' : 'true'}" aria-label="${dicht ? 'Uitklappen' : 'Inklappen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
       </div>
       ${nu.klaar ? `<div class="bk-klein">
-          ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
+          ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}" aria-label="Lees alvast dag ${nu.volgende}">Morgen dag ${nu.volgende} <b aria-hidden="true">›</b></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
           ${openBijbel}
         </div>` : `
       <div class="bk-delen">
@@ -6110,7 +6110,7 @@ async function vulBijbelKaart() {
         ${
           nu.klaar
             ? nu.volgende
-              ? `<button class="bk-alvast" data-alvast="${nu.volgende}">Morgen dag ${nu.volgende} · <u>lees alvast</u></button>`
+              ? `<button class="bk-alvast" data-alvast="${nu.volgende}" aria-label="Lees alvast dag ${nu.volgende}">Morgen dag ${nu.volgende} <b aria-hidden="true">›</b></button>`
               : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'
             : `<button class="bk-vink">✓ Gelezen of geluisterd</button>`
         }
