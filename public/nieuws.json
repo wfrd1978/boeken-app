@@ -1,7 +1,28 @@
 {
-  "gemaakt": "2026-12-06",
-  "week": "2026-week-49",
+  "gemaakt": "2026-12-07",
+  "week": "2026-week-50",
   "berichten": [
+    {
+      "id": "2026-12-07-coben-i-will-find-you-netflix",
+      "titel": "Harlan Coben-serie I Will Find You best bekeken van Netflix in 2026",
+      "tekst": "De verfilming van Cobens thriller uit 2023 is de meest bekeken eigen serie van Netflix dit jaar.",
+      "artikel": [
+        "Harlan Coben is de streamingkoning van 2026. De achtdelige serie I Will Find You, naar zijn gelijknamige thriller uit 2023, is volgens Collider de meest bekeken eigen serie van Netflix dit jaar. Met nog maar een paar weken te gaan kan geen andere titel die cijfers nog inhalen.",
+        "De serie verscheen in juni, met Sam Worthington en Britt Lower in de hoofdrollen. Volgens gegevens van Flixpatrol stond I Will Find You 110 dagen in de Top 10 van Netflix. De serie zou ruim 120 miljoen keer zijn bekeken en is pas de tweede Engelstalige Netflix-serie die in de lijst van best bekeken titels aller tijden belandt.",
+        "Daarmee laat de serie His & Hers ruim achter zich: die stond 67 dagen in de lijsten en haalt de derde plaats van het jaar. Netflix blijft intussen boeken van Coben verfilmen. Volgens Collider komt er een Engelstalige versie van The Innocent, dat eerder als Spaanse serie te zien was, en is een Engelstalige verfilming van The Woods al verder gevorderd."
+      ],
+      "bron": "Collider",
+      "url": "https://collider.com/harlan-coben-i-will-find-you-streaming-success-netflix-2026/",
+      "datum": "2026-12-05",
+      "schrijvers": [
+        "Harlan Coben"
+      ],
+      "boek": {
+        "titel": "I Will Find You",
+        "auteur": "Harlan Coben",
+        "isbn": "9781529135503"
+      }
+    },
     {
       "id": "2026-12-06-beste-boeken-volkskrant",
       "titel": "De Volkskrant kiest de beste boeken van 2026",
