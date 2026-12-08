@@ -367,3 +367,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-07 | Bijbelkaartje: titel loopt niet meer onder Leesplan door (kleinere titel en knop, op smalle telefoons nog iets kleiner); 'Morgen dag N ›' is zelf de knop, 'lees alvast' weg |
 | 2026-12-07 | Bijbelkaartje klapt vanzelf in zodra de dag gelezen is; openklappen kan en blijft die dag zo (`bijbelKaartOpenDag`) |
 | 2026-12-08 | Lezer: knop 'Liever een andere vertaling? Lees dit gedeelte in de Basisbijbel' weg (vertaling kies je bovenin); alleen nog als een hoofdstuk niet in je Bijbel staat |
+| 2026-12-08 | Bijbelkaartje gelezen: altijd smal, knoppen Lees verder en Bijbel (geen inklappen, `bijbelKaartOpenDag` vervalt); in de lezer onderaan een kaart 'Naar het leesplan' met voortgang |

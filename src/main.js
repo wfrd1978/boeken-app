@@ -6056,12 +6056,12 @@ async function vulBijbelKaart() {
   const deel = Math.max(0.015, gelezenDagen / 730);
   const status = nu.klaar ? `Dag ${e.d} gelezen` : `Dag ${e.d} van 730`;
   // Ingeklapt: alleen de kop (ring, dag en Leesplan); de keuze blijft bewaard.
-  // Is de dag al gelezen, dan staat hij standaard ingeklapt, tenzij je hem die dag zelf openklapte.
+  // Is de dag gelezen, dan is het kaartje altijd een smalle balk met Lees verder en Bijbel.
   let dicht = false;
   try {
-    dicht = nu.klaar ? localStorage.getItem('bijbelKaartOpenDag') !== String(e.d) : localStorage.getItem('bijbelKaartDicht') === 'ja';
+    dicht = !nu.klaar && localStorage.getItem('bijbelKaartDicht') === 'ja';
   } catch {
-    dicht = Boolean(nu.klaar);
+    // Niet erg.
   }
   const openBijbel = `<a class="bk-open" href="#/bijbel"${plek && boekNaam(plek.code) ? ` aria-label="Open de Bijbel, verder bij ${veilig(boekNaam(plek.code))} ${plek.hoofdstuk}"` : ''}>Open de Bijbel <b aria-hidden="true">›</b></a>`;
   vak.innerHTML = `
@@ -6076,13 +6076,14 @@ async function vulBijbelKaart() {
           <span class="bk-label">Bijbel in twee jaar</span>
           <span class="bk-dag">${veilig(status)}</span>
         </div>
-        <a class="bk-plan" href="#/bijbel/rooster" aria-label="Leesplan, ${gelezenDagen} van 730 dagen gelezen">Leesplan <span aria-hidden="true">›</span></a>
-        <button class="bk-klap" aria-expanded="${dicht ? 'false' : 'true'}" aria-label="${dicht ? 'Uitklappen' : 'Inklappen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+        ${
+          nu.klaar
+            ? `${nu.volgende ? `<button class="bk-plan bk-verder" data-alvast="${nu.volgende}" aria-label="Lees verder met dag ${nu.volgende}">Lees verder <span aria-hidden="true">›</span></button>` : ''}<a class="bk-plan bk-bijbel" href="#/bijbel">Bijbel</a>`
+            : `<a class="bk-plan" href="#/bijbel/rooster" aria-label="Leesplan, ${gelezenDagen} van 730 dagen gelezen">Leesplan <span aria-hidden="true">›</span></a>
+        <button class="bk-klap" aria-expanded="${dicht ? 'false' : 'true'}" aria-label="${dicht ? 'Uitklappen' : 'Inklappen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`
+        }
       </div>
-      ${nu.klaar ? `<div class="bk-klein">
-          ${nu.volgende ? `<button class="bk-alvast" data-alvast="${nu.volgende}" aria-label="Lees alvast dag ${nu.volgende}">Morgen dag ${nu.volgende} <b aria-hidden="true">›</b></button>` : '<span class="bk-gedaan">Je hebt de hele Bijbel gelezen!</span>'}
-          ${openBijbel}
-        </div>` : `
+      ${nu.klaar ? '' : `
       <div class="bk-delen">
         ${['ot', 'nt']
           .filter((k) => e[k])
@@ -6130,8 +6131,7 @@ async function vulBijbelKaart() {
     ev.currentTarget.setAttribute('aria-expanded', nuDicht ? 'false' : 'true');
     ev.currentTarget.setAttribute('aria-label', nuDicht ? 'Uitklappen' : 'Inklappen');
     try {
-      if (nu.klaar) localStorage.setItem('bijbelKaartOpenDag', nuDicht ? '' : String(e.d));
-      else localStorage.setItem('bijbelKaartDicht', nuDicht ? 'ja' : 'nee');
+      localStorage.setItem('bijbelKaartDicht', nuDicht ? 'ja' : 'nee');
     } catch {
       // Niet erg.
     }
@@ -6514,12 +6514,21 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     } else {
       verder = grootNaar(volgende, 'Volgend hoofdstuk') + knopNaar(vorige, `‹ Vorig hoofdstuk: ${veilig(vorige?.boek ?? '')} ${vorige?.hoofdstuk ?? ''}`, 'link-knop bl-vorige');
     }
+    // Onderaan altijd een kaart naar het leesplan, met je voortgang.
+    const planRooster = rooster ?? (await haalBijbelRooster());
+    const planKlaar = planRooster ? telKlaar(planRooster, await bijbelVoortgang()) : 0;
+    const pOmtrek = 2 * Math.PI * 15;
+    const planKaart = `<a class="bl-plan" href="#/bijbel/rooster">
+        <svg class="bl-plan-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="15" class="vol" stroke-dasharray="${(Math.max(0.02, planKlaar / 730) * pOmtrek).toFixed(1)} ${pOmtrek.toFixed(1)}"/></svg>
+        <span><small>Bijbel in twee jaar</small><strong>Naar het leesplan</strong><em>${planKlaar} van 730 dagen gelezen</em></span>
+        <b aria-hidden="true">›</b>
+      </a>`;
     vak.innerHTML = `
       <h2 class="bl-titel">${veilig(naam)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>
       ${html}
       ${bereik ? '<button class="link-knop bl-heel">Lees het hele hoofdstuk</button>' : ''}
       ${notitiesHtml}
-      <div class="bl-onder">${verder}</div>`;
+      <div class="bl-onder">${verder}${planKaart}</div>`;
     vak.scrollTop = blijf ? scroll : 0;
     if (open) schrijfNotitie(open);
   };
@@ -6565,6 +6574,8 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
 
   vak.addEventListener('click', async (ev) => {
     const t = ev.target;
+    // Naar het leesplan: eerst de lezer dicht, dan gaat de link zijn gang.
+    if (t.closest('.bl-plan')) return sluit();
     const versEl = t.closest('.bl-vers');
     if (versEl && !t.closest('a, button')) {
       if (window.getSelection()?.toString()) return; // tekst aan het selecteren

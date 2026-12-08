@@ -2238,3 +2238,26 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
   .bijbel-kaart .bk-label { font-size: 0.64rem; letter-spacing: 0.04em; }
   .bijbel-kaart .bk-kop { gap: 8px; }
 }
+/* Na een gelezen dag: Lees verder en Bijbel in de kop van het kaartje. */
+.bijbel-kaart .bk-kop .bk-verder { margin-left: auto; cursor: pointer; font-family: inherit; color: var(--bk-licht); }
+.bijbel-kaart .bk-kop .bk-verder + .bk-bijbel { margin-left: 0; }
+.bijbel-kaart .bk-kop .bk-verder span { color: var(--bk-goud); }
+.bijbel-kaart .bk-kop .bk-bijbel { background: var(--bk-goud); color: #3a2a00; border-color: transparent; }
+.bijbel-kaart.voltooid { padding-bottom: 12px; }
+.bijbel-kaart.voltooid .bk-kop { margin-bottom: 0; gap: 8px; }
+/* Lezer: kaart naar het leesplan onderaan. */
+.bl-plan { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: #fff; background: linear-gradient(150deg, #0f3d2e 0%, #1d6650 60%, #3f8c6e 100%); box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset; }
+.bl-plan-ring { width: 44px; height: 44px; transform: rotate(-90deg); }
+.bl-plan-ring circle { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 4; }
+.bl-plan-ring circle.vol { stroke: #f3cf6b; stroke-linecap: round; }
+.bl-plan span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.bl-plan small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #f3cf6b; }
+.bl-plan strong { font-size: 1.05rem; }
+.bl-plan em { font-style: normal; font-size: 0.82rem; color: rgb(255 255 255 / 0.75); }
+.bl-plan b { font-size: 1.5rem; color: #f3cf6b; font-weight: 400; }
+.bl-plan:active { transform: scale(0.99); }
+/* Gelezen: alles op één regel houden */
+.bijbel-kaart.voltooid .bk-label, .bijbel-kaart.voltooid .bk-dag { white-space: nowrap; }
+.bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 9px; font-size: .78rem; }
+@media (max-width: 400px) { .bijbel-kaart.voltooid .bk-label { font-size: .6rem; letter-spacing: .03em; } .bijbel-kaart.voltooid .bk-dag { font-size: .95rem; } .bijbel-kaart.voltooid .bk-kop { gap: 6px; } }
+@media (max-width: 380px) { .bijbel-kaart.voltooid .bk-label { font-size: .56rem; } .bijbel-kaart.voltooid .bk-ring { width: 34px; height: 34px; } .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 8px; } }
