@@ -74,7 +74,7 @@ import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening, bijbelCover } from './bijbelplan.js';
 import { openNotitie } from './notitie.js';
-import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst } from './bijbeltekst.js';
+import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst, vertalingKaft } from './bijbeltekst.js';
 import { tipsUitArchief, verversTips, zetTipReactie } from './tips.js';
 import {
   maakBackupBestand,
@@ -466,6 +466,23 @@ function filter(boeken) {
 const ICOON_SORTEER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4m-3.5 3.5L17 4l3.5 3.5"/></svg>';
 const ICOON_TOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 
+// Kaft van één vertaling (een adres voor <img>, of ''). Geen vertaling: de NBV21.
+const KAFT_ISBN = { NBV: '9789089124005', NBV21: '9789089124005', BGT: '9789089120403' };
+const kaftAdressen = new Map();
+async function bijbelKaftAdres(v) {
+  const isbn = v ? KAFT_ISBN[v.kort] : KAFT_ISBN.NBV21;
+  if (isbn) {
+    const src = await bijbelCover(zoekCover, haalPlaatje, isbn).catch(() => '');
+    if (src) return src;
+  }
+  if (!v) return '';
+  if (!kaftAdressen.get(v.id)) {
+    const blob = await vertalingKaft(v.id).catch(() => null);
+    if (blob) kaftAdressen.set(v.id, URL.createObjectURL(blob));
+  }
+  return kaftAdressen.get(v.id) ?? '';
+}
+
 // De Bijbel als regel in je boekenlijst: titelcover met gouden legger, de dag van je leesplan.
 async function bijbelRegel() {
   const [rooster, v, info] = await Promise.all([haalBijbelRooster(), bijbelVoortgang(), bijbelInfo().catch(() => null)]);
@@ -473,11 +490,20 @@ async function bijbelRegel() {
   const gelezen = telKlaar(rooster ?? [], v);
   const alle = await bijbelVertalingen().catch(() => []);
   const plan = gelezen ? `Dag ${nu.dag} van 730` : '';
-  // De kaft van de NBV (één keer opgehaald en bewaard); de eerste keer hooguit even wachten.
-  const src = await Promise.race([bijbelCover(zoekCover, haalPlaatje).catch(() => ''), new Promise((r) => setTimeout(() => r(''), 1500))]);
-  const leeg = leegCoverVlak('cover-klein', 'De Bijbel');
-  leeg.style.setProperty('--gc', '#0f3d2e');
-  const kaft = { outerHTML: src ? `<img class="cover-klein" src="${veilig(src)}" alt="" data-letter="D" data-titel="De Bijbel" data-bij-fout="letter" />` : leeg.outerHTML };
+  // Per vertaling een echte kaft: de uitgave in de winkel (NBV, BGT), anders de kaft uit de epub,
+  // anders een groen kaftje met de afkorting. De vertaling waarin je leest ligt vooraan.
+  const wacht = (p) => Promise.race([p.catch(() => ''), new Promise((r) => setTimeout(() => r(''), 1500))]);
+  const vooraan = alle.length ? [...alle].sort((a, b) => (b.id === info?.id) - (a.id === info?.id)) : [null];
+  const kaften = await Promise.all(vooraan.slice(0, 3).map((v) => wacht(bijbelKaftAdres(v))));
+  const kaftHtml = (src, v, i) => {
+    const klasse = `cover-klein${i ? ` bijbel-achter bijbel-achter-${i}` : ''}`;
+    if (src) return `<img class="${klasse}" src="${veilig(src)}" alt="" data-letter="B" data-titel="De Bijbel" data-bij-fout="letter" />`;
+    const leeg = leegCoverVlak(klasse, v?.kort ?? 'De Bijbel');
+    leeg.style.setProperty('--gc', i ? (i === 1 ? '#2f7a5e' : '#6fa58b') : '#0f3d2e');
+    return leeg.outerHTML;
+  };
+  // Achterste eerst in de html, zodat de voorste kaft erbovenop ligt.
+  const kaft = { outerHTML: kaften.map((src, i) => kaftHtml(src, vooraan[i], i)).reverse().join('') };
   // Meerdere vertalingen: één Bijbel, met een stapeltje kaften en de vertalingen als labels;
   // de vertaling waarin je nu leest is gevuld. Kiezen doe je op De Bijbel.
   const stapel = alle.length > 1;
@@ -5824,6 +5850,8 @@ async function route({ naarBoven = false } = {}) {
   }
 }
 
+// Na herladen hoort er geen venster meer bij de huidige stap in de geschiedenis.
+if (history.state?.venster) history.replaceState(null, '');
 window.addEventListener('hashchange', route);
 
 // Gaat de app naar de achtergrond, dan een half getypte recensie of profieltekst meteen bewaren.
@@ -6161,11 +6189,46 @@ async function vulBijbelKaart() {
   werkBijbelSpelerBij();
 }
 
+// Een venster over de pagina krijgt een eigen stap in de geschiedenis: terugswipen (of de
+// terugknop van de browser) sluit dan het venster in plaats van niets te doen.
+function vensterGeschiedenis(laag, opruimen) {
+  const vorige = document.querySelector('.bijbel-venster');
+  if (vorige?._los) vorige._los();
+  else vorige?.remove();
+  if (history.state?.venster) history.replaceState({ venster: true }, '');
+  else history.pushState({ venster: true }, '');
+  let dicht = false;
+  const bijTerug = () => {
+    if (dicht) return;
+    dicht = true;
+    opruimen();
+  };
+  window.addEventListener('popstate', bijTerug);
+  const klaar = () => window.removeEventListener('popstate', bijTerug);
+  // Een nieuw venster neemt de plek in de geschiedenis over.
+  laag._los = () => {
+    dicht = true;
+    klaar();
+    laag.remove();
+  };
+  const sluit = (naar = '') => {
+    if (dicht) return;
+    dicht = true;
+    klaar();
+    opruimen();
+    if (history.state?.venster) {
+      if (naar) window.addEventListener('popstate', () => (location.hash = naar), { once: true });
+      history.back();
+    } else if (naar) location.hash = naar;
+  };
+  laag._sluit = sluit;
+  return sluit;
+}
+
 // Leesvenster: bible.com (BasisBijbel) binnen de app; bij meer hoofdstukken een knopje per hoofdstuk.
 function openBijbelVenster(gedeelte) {
   const stukken = bijbelDelen(gedeelte);
   if (!stukken.length) return;
-  document.querySelector('.bijbel-venster')?.remove();
   const laag = document.createElement('div');
   laag.className = 'bijbel-venster';
   laag.innerHTML = `
@@ -6180,13 +6243,13 @@ function openBijbelVenster(gedeelte) {
         : ''
     }
     <iframe class="bv-frame" src="${veilig(bibleUrl(stukken[0]))}" title="${veilig(gedeelte)}" referrerpolicy="no-referrer"></iframe>`;
-  document.body.append(laag);
-  document.body.classList.add('venster-open');
-  const sluit = () => {
+  const sluit = vensterGeschiedenis(laag, () => {
     laag.remove();
     document.body.classList.remove('venster-open');
-  };
-  laag.querySelector('.bv-sluit').addEventListener('click', sluit);
+  });
+  document.body.append(laag);
+  document.body.classList.add('venster-open');
+  laag.querySelector('.bv-sluit').addEventListener('click', () => sluit());
   laag.querySelectorAll('.bv-tab').forEach((tab) =>
     tab.addEventListener('click', () => {
       const d = stukken[Number(tab.dataset.i)];
@@ -6288,9 +6351,12 @@ async function kiesVertalingVenster() {
     laag.addEventListener('click', (ev) => {
       if (ev.target === laag || ev.target.closest('.vk-sluit')) return sluit(null);
       if (ev.target.closest('.vk-erbij')) {
-        document.querySelector('.bijbel-venster')?.remove();
-        document.body.classList.remove('bijbel-open');
-        return sluit(null);
+        ev.preventDefault();
+        sluit(null);
+        const lezer = document.querySelector('.bijbel-venster');
+        if (lezer?._sluit) lezer._sluit('#/instellingen');
+        else location.hash = '#/instellingen';
+        return;
       }
       const k = ev.target.closest('.vk-kaart');
       if (k) sluit(k.dataset.id === info?.id ? null : k.dataset.id);
@@ -6379,7 +6445,6 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
   const aantallen = await hoofdstukAantallen();
   const rooster = e ? await haalBijbelRooster() : null;
   const dagNaam = e ? (huidigeDag(rooster, await bijbelVoortgang()).dag === e.d ? 'van vandaag' : `van dag ${e.d}`) : '';
-  document.querySelector('.bijbel-venster')?.remove();
   const laag = document.createElement('div');
   laag.className = 'bijbel-venster bijbel-lezer';
   laag.innerHTML = `
@@ -6395,11 +6460,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     }
     <div class="bl-tekst"></div>
     <div class="bl-keuze" hidden><span></span><button class="bl-keuze-maak">+ Aantekening</button><button class="bl-keuze-weg" aria-label="Keuze opheffen">×</button></div>`;
-  document.body.append(laag);
-  document.body.classList.add('venster-open');
-  const vak = laag.querySelector('.bl-tekst');
-  const keuzeBalk = laag.querySelector('.bl-keuze');
-  const sluit = () => {
+  const sluit = vensterGeschiedenis(laag, () => {
     laag.remove();
     document.body.classList.remove('venster-open');
     // De pagina eronder laat zien wat er veranderd is (gelezen, aantekeningen, waar je was).
@@ -6409,7 +6470,11 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     else if (document.getElementById('bijbel-vak')) {
       vulBijbelKaart().catch(() => {});
     }
-  };
+  });
+  document.body.append(laag);
+  document.body.classList.add('venster-open');
+  const vak = laag.querySelector('.bl-tekst');
+  const keuzeBalk = laag.querySelector('.bl-keuze');
 
   let gekozen = new Set(); // gekozen verzen voor een aantekening
   let nu = null; // { d, i, heel }
@@ -6570,7 +6635,10 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
   vak.addEventListener('click', async (ev) => {
     const t = ev.target;
     // Naar het leesplan: eerst de lezer dicht, dan gaat de link zijn gang.
-    if (t.closest('.bl-plan')) return sluit();
+    if (t.closest('.bl-plan')) {
+      ev.preventDefault();
+      return sluit('#/bijbel/rooster');
+    }
     const versEl = t.closest('.bl-vers');
     if (versEl && !t.closest('a, button')) {
       if (window.getSelection()?.toString()) return; // tekst aan het selecteren
@@ -6621,7 +6689,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     werkKeuzeBij();
     schrijfNotitie({ vers });
   });
-  laag.querySelector('.bv-sluit').addEventListener('click', sluit);
+  laag.querySelector('.bv-sluit').addEventListener('click', () => sluit());
   laag.querySelectorAll('.bv-tab').forEach((tab) => tab.addEventListener('click', () => toon(reeks[Number(tab.dataset.i)], Number(tab.dataset.i))));
   // Andere vertaling gekozen: het venster opnieuw openen op dezelfde plek.
   laag.querySelector('.vertaling-kies')?.addEventListener('click', async () => {

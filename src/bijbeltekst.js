@@ -9,6 +9,8 @@ import { boekCode, inBereik } from './bijbel.js';
 // bestaande gegevens niets verandert; elke volgende vertaling krijgt een eigen id.
 const META = 'bijbelTekst';
 const LIJST = 'bijbelVertalingen';
+// De kaft uit de epub (alleen op de telefoon, niet in de backup).
+const KAFT = (id = '') => `bijbelKaft:${id || 'eerste'}`;
 const BOEK = (code, id = '') => (id ? `bijbelTekst:${id}:${code}` : `bijbelTekst:${code}`);
 const ACTIEF = 'bijbelActief';
 
@@ -195,6 +197,32 @@ async function actief(id = actiefId()) {
 }
 
 // De epub inlezen en bewaren. voortgang(n, totaal) houdt het scherm op de hoogte.
+// De kaft van een epub zoeken: in het opf als cover-image of via <meta name="cover">,
+// anders een plaatje met 'cover' in de naam.
+const PLAATJE = /\.(png|jpe?g|gif|webp)$/i;
+export async function epubKaft(bestanden) {
+  const opf = [...bestanden.keys()].find((n) => n.endsWith('.opf'));
+  const tekst = opf ? await leesTekst(bestanden, opf) : '';
+  const map = opf?.includes('/') ? opf.slice(0, opf.lastIndexOf('/') + 1) : '';
+  const items = [...tekst.matchAll(/<(?:\w+:)?item\b[^>]*>/g)].map((m) => m[0]);
+  const attr = (el, naam) => el.match(new RegExp(`\\b${naam}="([^"]*)"`))?.[1] ?? '';
+  const metaId = tekst.match(/<(?:\w+:)?meta\b[^>]*name="cover"[^>]*>/)?.[0];
+  const coverId = metaId ? attr(metaId, 'content') : '';
+  const item = items.find((el) => /\bcover-image\b/.test(attr(el, 'properties'))) ?? items.find((el) => coverId && attr(el, 'id') === coverId && PLAATJE.test(attr(el, 'href')));
+  let naam = item ? decodeURIComponent(map + attr(item, 'href')) : '';
+  if (!bestanden.has(naam)) naam = [...bestanden.keys()].find((n) => PLAATJE.test(n) && /cover/i.test(n.split('/').pop())) ?? '';
+  if (!naam) return null;
+  const bytes = await bestanden.get(naam)();
+  const soort = /\.png$/i.test(naam) ? 'image/png' : /\.gif$/i.test(naam) ? 'image/gif' : /\.webp$/i.test(naam) ? 'image/webp' : 'image/jpeg';
+  return new Blob([bytes], { type: soort });
+}
+
+// De bewaarde epub-kaft van een vertaling (Blob), of null.
+export async function vertalingKaft(id = '') {
+  const w = (await db.instellingen.get(KAFT(id)))?.waarde;
+  return w instanceof Blob ? w : null;
+}
+
 export async function laadBijbel(buffer, voortgang = () => {}) {
   const bestanden = leesZip(buffer);
   const opf = [...bestanden.keys()].find((n) => n.endsWith('.opf'));
@@ -220,7 +248,9 @@ export async function laadBijbel(buffer, voortgang = () => {}) {
   const alle = await vertalingen();
   const zelfde = alle.find((v) => v.titel === titel || v.kort === naam.kort);
   const id = zelfde ? zelfde.id : alle.length ? `v${Date.now().toString(36)}` : '';
+  const kaft = await epubKaft(bestanden).catch(() => null);
   await db.transaction('rw', db.instellingen, async () => {
+    if (kaft) await db.instellingen.put({ sleutel: KAFT(id), waarde: kaft });
     for (const code of zelfde?.boeken ?? []) await db.instellingen.delete(BOEK(code, id));
     for (const [code, h] of Object.entries(boeken)) await db.instellingen.put({ sleutel: BOEK(code, id), waarde: h });
     if (id === '') await db.instellingen.put({ sleutel: META, waarde: meta });
@@ -251,6 +281,7 @@ export async function verwijderBijbel(id) {
   if (!oud) return;
   await db.transaction('rw', db.instellingen, async () => {
     for (const code of oud.boeken ?? []) await db.instellingen.delete(BOEK(code, oud.id));
+    await db.instellingen.delete(KAFT(oud.id));
     if (oud.id === '') await db.instellingen.delete(META);
     else {
       const rest = ((await db.instellingen.get(LIJST))?.waarde ?? []).filter((v) => v.id !== oud.id);

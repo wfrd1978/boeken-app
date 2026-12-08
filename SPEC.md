@@ -369,3 +369,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-08 | Lezer: knop 'Liever een andere vertaling? Lees dit gedeelte in de Basisbijbel' weg (vertaling kies je bovenin); alleen nog als een hoofdstuk niet in je Bijbel staat |
 | 2026-12-08 | Bijbelkaartje gelezen: altijd smal, knoppen Lees verder en Bijbel (geen inklappen, `bijbelKaartOpenDag` vervalt); in de lezer onderaan een kaart 'Naar het leesplan' met voortgang |
 | 2026-12-08 | De Bijbel: groene kaart 'Naar het leesplan' bovenaan (zelfde als in de lezer), kleine knop Leesplan weg |
+| 2026-12-08 | Terugswipen sluit de Bijbellezer; echte kaften van alle vertalingen in het stapeltje bij De Bijbel (ISBN voor NBV/BGT, anders uit de epub) |

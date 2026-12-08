@@ -153,25 +153,29 @@ export function schoneBijbelAantekeningen(x) {
 // De cover van de Bijbel bij Nu aan het lezen: de NBV21 Standaardeditie (ISBN 9789089124005),
 // één keer opgehaald en op de telefoon bewaard. zoek: functie die een cover zoekt (zoeken.js).
 const COVER = 'bijbelCover';
-let coverAdres = null;
-export async function bijbelCover(zoek, haal) {
-  if (coverAdres !== null) return coverAdres;
-  const op = (await db.instellingen.get(COVER))?.waarde;
-  if (op?.cover instanceof Blob) return (coverAdres = URL.createObjectURL(op.cover));
-  if (op?.coverUrl) return (coverAdres = op.coverUrl);
+const NBV_ISBN = '9789089124005';
+const coverAdres = new Map();
+// isbn: een andere uitgave (bijvoorbeeld de BGT), apart bewaard onder bijbelCover:ISBN.
+export async function bijbelCover(zoek, haal, isbn = NBV_ISBN) {
+  if (coverAdres.has(isbn)) return coverAdres.get(isbn);
+  const sleutel = isbn === NBV_ISBN ? COVER : `${COVER}:${isbn}`;
+  const klaar = (adres) => (coverAdres.set(isbn, adres), adres);
+  const op = (await db.instellingen.get(sleutel))?.waarde;
+  if (op?.cover instanceof Blob) return klaar(URL.createObjectURL(op.cover));
+  if (op?.coverUrl) return klaar(op.coverUrl);
   if (op?.geprobeerd && Date.now() - op.geprobeerd < 7 * 86400000) return '';
-  let gevonden = await zoek({ isbn: '9789089124005', titel: 'NBV21 Standaardeditie', auteurs: [] }, { opTitel: false }).catch(() => ({}));
-  // Reserve: dezelfde kaft (de editie met deuterocanonieke boeken) bij Open Library.
-  if (!gevonden?.cover && !gevonden?.coverUrl) {
+  let gevonden = await zoek({ isbn, titel: isbn === NBV_ISBN ? 'NBV21 Standaardeditie' : 'Bijbel', auteurs: [] }, { opTitel: false }).catch(() => ({}));
+  // Reserve voor de NBV21: dezelfde kaft (de editie met deuterocanonieke boeken) bij Open Library.
+  if (!gevonden?.cover && !gevonden?.coverUrl && isbn === NBV_ISBN) {
     const url = 'https://covers.openlibrary.org/b/id/13175340-L.jpg';
     const blob = await haal(url).catch(() => null);
     gevonden = blob ? { cover: blob, coverUrl: url } : {};
   }
-  if (gevonden.cover || gevonden.coverUrl) {
-    await db.instellingen.put({ sleutel: COVER, waarde: { cover: gevonden.cover ?? null, coverUrl: gevonden.coverUrl ?? '' } });
-    return (coverAdres = gevonden.cover ? URL.createObjectURL(gevonden.cover) : gevonden.coverUrl);
+  if (gevonden?.cover || gevonden?.coverUrl) {
+    await db.instellingen.put({ sleutel, waarde: { cover: gevonden.cover ?? null, coverUrl: gevonden.coverUrl ?? '' } });
+    return klaar(gevonden.cover ? URL.createObjectURL(gevonden.cover) : gevonden.coverUrl);
   }
-  await db.instellingen.put({ sleutel: COVER, waarde: { geprobeerd: Date.now() } });
+  await db.instellingen.put({ sleutel, waarde: { geprobeerd: Date.now() } });
   return '';
 }
 

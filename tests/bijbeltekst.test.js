@@ -104,3 +104,28 @@ describe('BGT-opmaak', () => {
     expect(vertalingNaam('Bijbel in Gewone Taal')).toEqual({ kort: 'BGT', telling: 'nbg' });
   });
 });
+
+import { epubKaft } from '../src/bijbeltekst.js';
+describe('kaft uit een epub', () => {
+  const zip = (bestanden) => new Map(Object.entries(bestanden).map(([n, t]) => [n, async () => new TextEncoder().encode(t)]));
+  it('vindt de kaft via meta name="cover"', async () => {
+    const b = zip({
+      'Ops/boek.opf': '<package><metadata><meta name="cover" content="kaft"/></metadata><manifest><item id="kaft" href="plaatjes/voor.png" media-type="image/png"/></manifest></package>',
+      'Ops/plaatjes/voor.png': 'PNG',
+    });
+    const kaft = await epubKaft(b);
+    expect(kaft.type).toBe('image/png');
+    expect(await kaft.text()).toBe('PNG');
+  });
+  it('vindt de kaft via cover-image', async () => {
+    const b = zip({ 'boek.opf': '<manifest><item properties="cover-image" id="x" href="k.jpg"/></manifest>', 'k.jpg': 'JPG' });
+    expect((await epubKaft(b)).type).toBe('image/jpeg');
+  });
+  it('valt terug op een bestand met cover in de naam', async () => {
+    const b = zip({ 'Ops/inhoud.opf': '<manifest></manifest>', 'Ops/cover.png': 'P' });
+    expect(await (await epubKaft(b)).text()).toBe('P');
+  });
+  it('zonder kaft: null', async () => {
+    expect(await epubKaft(zip({ 'a.opf': '<manifest></manifest>', 'a.html': '<p/>' }))).toBeNull();
+  });
+});
