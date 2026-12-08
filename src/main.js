@@ -6517,12 +6517,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     // Onderaan altijd een kaart naar het leesplan, met je voortgang.
     const planRooster = rooster ?? (await haalBijbelRooster());
     const planKlaar = planRooster ? telKlaar(planRooster, await bijbelVoortgang()) : 0;
-    const pOmtrek = 2 * Math.PI * 15;
-    const planKaart = `<a class="bl-plan" href="#/bijbel/rooster">
-        <svg class="bl-plan-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="15" class="vol" stroke-dasharray="${(Math.max(0.02, planKlaar / 730) * pOmtrek).toFixed(1)} ${pOmtrek.toFixed(1)}"/></svg>
-        <span><small>Bijbel in twee jaar</small><strong>Naar het leesplan</strong><em>${planKlaar} van 730 dagen gelezen</em></span>
-        <b aria-hidden="true">›</b>
-      </a>`;
+    const planKaart = leesplanKaart(planKlaar);
     vak.innerHTML = `
       <h2 class="bl-titel">${veilig(naam)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>
       ${html}
@@ -6667,6 +6662,16 @@ function bewaardTestament() {
   }
 }
 
+// Groene kaart naar het leesplan, met een ring voor je voortgang (lezer en De Bijbel).
+function leesplanKaart(klaar, extra = '') {
+  const omtrek = 2 * Math.PI * 15;
+  return `<a class="bl-plan${extra}" href="#/bijbel/rooster">
+        <svg class="bl-plan-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="15" class="vol" stroke-dasharray="${(Math.max(0.02, klaar / 730) * omtrek).toFixed(1)} ${omtrek.toFixed(1)}"/></svg>
+        <span><small>Bijbel in twee jaar</small><strong>Naar het leesplan</strong><em>${klaar} van 730 dagen gelezen</em></span>
+        <b aria-hidden="true">›</b>
+      </a>`;
+}
+
 async function toonBijbel() {
   ruimCoversOp();
   const info = await bijbelInfo().catch(() => null);
@@ -6727,6 +6732,7 @@ async function toonBijbel() {
   const planKlaar = telKlaar((await haalBijbelRooster()) ?? [], await bijbelVoortgang());
   const aantN = (await bijbelAantekeningen()).length;
   app.innerHTML = `${kop}
+    ${leesplanKaart(planKlaar, ' bb-plan')}
     ${!info ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>` : ''}
     ${
       plek && aantallen[plek.code]
@@ -6736,7 +6742,6 @@ async function toonBijbel() {
         : ''
     }
     <div class="bb-snel">
-      <a href="#/bijbel/rooster">Leesplan <small>${planKlaar}/730</small> <b aria-hidden="true">›</b></a>
       <a href="#/bijbel/aantekeningen">Aantekeningen <small>${aantN}</small> <b aria-hidden="true">›</b></a>
     </div>
     <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>

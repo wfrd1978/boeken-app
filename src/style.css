@@ -2261,3 +2261,5 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 9px; font-size: .78rem; }
 @media (max-width: 400px) { .bijbel-kaart.voltooid .bk-label { font-size: .6rem; letter-spacing: .03em; } .bijbel-kaart.voltooid .bk-dag { font-size: .95rem; } .bijbel-kaart.voltooid .bk-kop { gap: 6px; } }
 @media (max-width: 380px) { .bijbel-kaart.voltooid .bk-label { font-size: .56rem; } .bijbel-kaart.voltooid .bk-ring { width: 34px; height: 34px; } .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 8px; } }
+/* Leesplan-kaart bovenaan De Bijbel */
+.bl-plan.bb-plan { margin: 0 0 12px; }
