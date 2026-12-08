@@ -6101,12 +6101,12 @@ async function vulBijbelKaart() {
           <span>${nu.klaar ? '✓' : e.d}</span>
         </div>
         <div class="bk-koptekst">
-          <span class="bk-label">${nu.klaar ? 'Gelezen' : 'Bijbel in twee jaar'}</span>
-          <span class="bk-dag">${nu.klaar ? `Dag ${e.d}` : veilig(status)}</span>
+          <span class="bk-label">Bijbel in twee jaar</span>
+          <span class="bk-dag">${veilig(status)}</span>
         </div>
         ${
           nu.klaar
-            ? `${nu.volgende ? `<button class="bk-plan bk-verder" data-alvast="${nu.volgende}" aria-label="Lees verder met dag ${nu.volgende}">Lees verder <span aria-hidden="true">›</span></button>` : ''}<a class="bk-plan bk-bijbel" href="#/bijbel">Bijbel</a>`
+            ? `${nu.volgende ? `<button class="bk-plan bk-verder" data-alvast="${nu.volgende}" aria-label="Lees verder met dag ${nu.volgende}">Lees verder <span aria-hidden="true">›</span></button>` : ''}<a class="bk-plan bk-bijbel" href="#/bijbel" aria-label="Open de Bijbel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.6v13.3c3.9 0 6.3.6 8 1.9 1.7-1.3 4.1-1.9 8-1.9V4.6c-3.9 0-6.3.6-8 1.9Z"/><path d="M12 6.5v13.3"/></svg></a>`
             : `<a class="bk-plan" href="#/bijbel/rooster" aria-label="Leesplan, ${gelezenDagen} van 730 dagen gelezen">Leesplan <span aria-hidden="true">›</span></a>
         <button class="bk-klap" aria-expanded="${dicht ? 'false' : 'true'}" aria-label="${dicht ? 'Uitklappen' : 'Inklappen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`
         }

@@ -2277,3 +2277,6 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 /* Gelezen: kortere tekst links, dus ruimere knoppen. */
 .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 13px; font-size: .82rem; min-height: 36px; }
 @media (max-width: 380px) { .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 12px; } .bijbel-kaart.voltooid .bk-label { font-size: .6rem; } }
+/* Bijbel als rond goud knopje met een boek: de titel 'Bijbel in twee jaar' past er weer naast. */
+.bijbel-kaart.voltooid .bk-kop .bk-bijbel { width: 38px; min-height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+.bijbel-kaart .bk-bijbel svg { width: 20px; height: 20px; fill: none; stroke: #3a2a00; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }

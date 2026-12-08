@@ -371,3 +371,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-08 | De Bijbel: groene kaart 'Naar het leesplan' bovenaan (zelfde als in de lezer), kleine knop Leesplan weg |
 | 2026-12-08 | Terugswipen sluit de Bijbellezer; echte kaften van alle vertalingen in het stapeltje bij De Bijbel (ISBN voor NBV/BGT, anders uit de epub) |
 | 2026-12-08 | Bijbelkaartje gelezen: 'Gelezen' / 'Dag N' in plaats van de lange titel, ruimere knoppen; sterren van de nachtkaart niet meer door de knop Bijbel |
+| 2026-12-08 | Bijbelkaartje gelezen: titel 'Bijbel in twee jaar' terug; knop Bijbel is een rond goud knopje met een boekicoon |
