@@ -6545,7 +6545,6 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
           </div>`
           )
           .join('')}
-        ${notities.length ? '' : '<p class="zacht klein">Tik op een vers om er een aantekening bij te maken, of maak er een bij het hele hoofdstuk.</p>'}
       </section>`;
 
     // Onderaan: verder met het rooster van deze dag, of bladeren door de Bijbel.
