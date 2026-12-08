@@ -6519,7 +6519,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
       ${html}
       ${bereik ? '<button class="link-knop bl-heel">Lees het hele hoofdstuk</button>' : ''}
       ${notitiesHtml}
-      <div class="bl-onder">${verder}${bbLink}</div>`;
+      <div class="bl-onder">${verder}</div>`;
     vak.scrollTop = blijf ? scroll : 0;
     if (open) schrijfNotitie(open);
   };
