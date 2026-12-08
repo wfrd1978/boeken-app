@@ -6101,8 +6101,8 @@ async function vulBijbelKaart() {
           <span>${nu.klaar ? '✓' : e.d}</span>
         </div>
         <div class="bk-koptekst">
-          <span class="bk-label">Bijbel in twee jaar</span>
-          <span class="bk-dag">${veilig(status)}</span>
+          <span class="bk-label">${nu.klaar ? 'Gelezen' : 'Bijbel in twee jaar'}</span>
+          <span class="bk-dag">${nu.klaar ? `Dag ${e.d}` : veilig(status)}</span>
         </div>
         ${
           nu.klaar

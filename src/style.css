@@ -2272,3 +2272,8 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bijbel-stapel > .bijbel-achter-1 { z-index: 1; }
 .bijbel-stapel > .bijbel-achter-2 { z-index: 0; }
 .bijbel-stapel > .legger { z-index: 3; }
+/* De sterren van de nachtkaart achter de knoppen en tekst, niet erdoorheen. */
+.bijbel-kaart .bk-kop { position: relative; z-index: 1; }
+/* Gelezen: kortere tekst links, dus ruimere knoppen. */
+.bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 13px; font-size: .82rem; min-height: 36px; }
+@media (max-width: 380px) { .bijbel-kaart.voltooid .bk-kop .bk-plan { padding: 0 12px; } .bijbel-kaart.voltooid .bk-label { font-size: .6rem; } }
