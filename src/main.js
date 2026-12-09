@@ -1,7 +1,7 @@
 import { maakDeelkaart, maakCitaatkaart, maakMaandkaart } from './deelkaart.js';
 import { maakBijbelkaart, ACHTERGRONDEN } from './bijbelkaart.js';
 import { opmaakHtml, opmaakUitHtml, opmaakVeldHtml, startOpmaak, inlineOpmaak, kaal as zonderOpmaak } from './opmaak.js';
-import { moetWatIsNieuwTonen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
+import { moetWatIsNieuwTonen, teTonenSchermen, toonWatIsNieuw, archief, archiefHtml, uitgaveNaam } from './watisnieuw.js';
 import { maakInrichten, inrichtenHtml, koppelInrichten, PROFIEL_BLOKKEN, terugblikVoorTop, zetBijbelBlok } from './inrichten.js';
 import { wrappedKaarten, maakWrappedAfbeelding, wrappedVanzelf, tegelTekst, LEESCITAAT } from './wrapped.js';
 import { kleurVlakNaarCover } from './kleur.js';
@@ -72,6 +72,7 @@ import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statisti
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
+import { bijbelStatistiek, registreer as registreerBijbel, hoeAfgevinkt, telGeluisterd, telWoorden, bewaarWoorden, berekenStatistiek, maandAanmoediging } from './bijbelstats.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening, bijbelCover } from './bijbelplan.js';
 import { openNotitie } from './notitie.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst, vertalingKaft } from './bijbeltekst.js';
@@ -6178,7 +6179,9 @@ async function vulBijbelKaart() {
   vak.querySelector('[data-alvast]')?.addEventListener('click', (ev) => leesDag(rooster[Number(ev.currentTarget.dataset.alvast) - 1], 'ot'));
   // Gelezen in de Basisbijbel of je papieren Bijbel, of geluisterd: de hele dag in één keer afvinken.
   vak.querySelector('.bk-vink')?.addEventListener('click', async () => {
-    await markeerBijbelGelezen(e.d, ['ot', 'nt'].filter((k) => e[k]));
+    const soorten = ['ot', 'nt'].filter((k) => e[k]);
+    await markeerBijbelGelezen(e.d, soorten);
+    await registreerBijbel(e.d, soorten, { hoe: hoeAfgevinkt(await bijbelStatistiek(), e) }).catch(() => {});
     melding(`Dag ${e.d} gelezen`);
     vulBijbelKaart();
   });
@@ -6306,6 +6309,22 @@ function bewaarLeesplek(code, hoofdstuk) {
 // omgerekend naar de telling van de ingeladen Bijbel.
 function bijbelReeks(e, info) {
   return ['ot', 'nt'].flatMap((k) => naarTelling(bijbelDelen(e[k]).map((d) => ({ ...d, bb: bibleUrl(d), soort: k })), info.telling));
+}
+
+// Hoeveel woorden een gedeelte van een dag heeft in de ingeladen vertaling (voor de bladzijden).
+async function woordenVanGedeelte(e, soort, info) {
+  let n = 0;
+  for (const d of bijbelReeks(e, info).filter((x) => x.soort === soort)) n += telWoorden(await bijbelHoofdstuk(d.code, d.hoofdstuk), d.verzen);
+  return n;
+}
+
+// Gelezen in de lezer zelf: vastleggen met de vertaling en het aantal woorden.
+async function registreerGelezenInLezer(e, soort, info) {
+  try {
+    await registreerBijbel(e.d, [soort], { hoe: 'gelezen', vertaling: info?.kort ?? '', woorden: await woordenVanGedeelte(e, soort, info) });
+  } catch {
+    // De statistiek is bijzaak: lezen gaat altijd voor.
+  }
 }
 
 // Keuze van de vertaling (alleen als er meer dan één is): een knopje met de afkorting en een pijltje.
@@ -6673,11 +6692,13 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     }
     if (knop.dataset.gelezen) {
       await markeerBijbelGelezen(e.d, [d.soort]);
+      await registreerGelezenInLezer(e, d.soort, info);
       const j = Number(knop.dataset.gelezen);
       return toon(reeks[j], j);
     }
     if (knop.hasAttribute('data-voltooi')) {
       await markeerBijbelGelezen(e.d, [d.soort]);
+      await registreerGelezenInLezer(e, d.soort, info);
       melding(`Bijbellezing ${dagNaam} voltooid`);
       await toon(d, i, heel, { blijf: true });
       vak.querySelector('.bl-klaar')?.scrollIntoView({ block: 'center' });
@@ -6923,6 +6944,153 @@ async function toonBijbel() {
 // alleen de dagen van de gekozen maand, standaard de maand waarin je nu leest.
 // Tik op een dag om te lezen, op het rondje om hem (weer) af te vinken.
 let lpBlok = null;
+let lpStatsOpen = true;
+// --- Statistieken bij het leesplan ---
+
+const MAANDEN_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const dagMaand = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : '');
+const DAGDEEL_ZIN = { ochtend: "Je leest het vaakst 's ochtends", middag: "Je leest het vaakst 's middags", avond: "Je leest het vaakst 's avonds", nacht: "Je leest het vaakst 's nachts" };
+
+// Woorden aanvullen voor gedeelten die je buiten de lezer afvinkte (in de vertaling die nu ingeladen is).
+async function vulBijbelWoordenAan(rooster, v, stats) {
+  const info = await bijbelInfo().catch(() => null);
+  if (!info) return stats;
+  const nieuw = {};
+  let n = 0;
+  for (const e of rooster) {
+    for (const k of ['ot', 'nt']) {
+      const sleutel = `${e.d}:${k}`;
+      if (!e[k] || !v[e.d]?.[k] || stats.woorden[sleutel] || stats.gedeelten[sleutel]?.hoe === 'geluisterd') continue;
+      const w = await woordenVanGedeelte(e, k, info).catch(() => 0);
+      if (w) nieuw[sleutel] = w;
+      if (++n >= 60) break;
+    }
+    if (n >= 60) break;
+  }
+  if (!Object.keys(nieuw).length) return stats;
+  await bewaarWoorden(nieuw);
+  return { ...stats, woorden: { ...stats.woorden, ...nieuw } };
+}
+
+async function bijbelStatsVoor(periode = {}) {
+  const rooster = (await haalBijbelRooster()) ?? [];
+  const v = await bijbelVoortgang();
+  const stats = await vulBijbelWoordenAan(rooster, v, await bijbelStatistiek());
+  return berekenStatistiek({ rooster, voortgang: v, stats, aantekeningen: await bijbelAantekeningen(), ...periode });
+}
+
+const getal = (n) => Number(n).toLocaleString('nl-NL');
+function vertalingenRegel(st) {
+  return Object.entries(st.vertalingen)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${veilig(k)} ${n}×`)
+    .join(' · ');
+}
+
+function hoeBalk(st) {
+  const delen = [
+    ['gelezen', 'Gelezen in de app'],
+    ['geluisterd', 'Geluisterd'],
+    ['elders', 'Elders gelezen'],
+    ['onbekend', 'Van vóór de statistieken'],
+  ].filter(([k]) => st.hoe[k]);
+  if (!st.gedeelten) return '';
+  return `<div class="bs-balk">${delen.map(([k]) => `<i class="bs-${k}" style="flex:${st.hoe[k]}"></i>`).join('')}</div>
+    <ul class="bs-legenda">${delen.map(([k, naam]) => `<li><i class="bs-${k}"></i>${naam} <strong>${st.hoe[k]}</strong></li>`).join('')}</ul>`;
+}
+
+function bijbelStatsHtml(st) {
+  if (!st.start) return '<p class="zacht klein">Zodra je gaat lezen of luisteren, verschijnen hier je statistieken.</p>';
+  const p = st.langstePauze;
+  const regels = [
+    ['Geluisterd', st.minuten ? `${getal(st.minuten)} minuten` : '—', 'Basisbijbel, via de podcast'],
+    ['Gelezen', st.bladzijden ? `ongeveer ${getal(st.bladzijden)} ${st.bladzijden === 1 ? 'bladzijde' : 'bladzijden'}` : '—', st.woorden ? `${getal(st.woorden)} woorden` : 'telt zodra een vertaling is ingeladen'],
+    ['Vertalingen', vertalingenRegel(st) || '—', ''],
+    ['Leesdagen', `${st.leesdagen} van ${st.periodeDagen}`, `sinds ${dagMaand(st.start)}`],
+    ['Even niet gelezen', st.zonderLezen ? `${st.zonderLezen} ${st.zonderLezen === 1 ? 'dag' : 'dagen'}` : 'geen dag', p ? `langste pauze ${p.dagen} ${p.dagen === 1 ? 'dag' : 'dagen'} (${p.van === p.tot ? dagMaand(p.van) : `${dagMaand(p.van)} – ${dagMaand(p.tot)}`})` : ''],
+    ['Tempo', `${getal(st.perWeek)} dagen per week`, st.klaarOp ? `zo ben je rond ${new Date(`${st.klaarOp}T12:00:00`).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })} klaar` : ''],
+    ['Bijbelboeken uit', st.boekenUit.length ? st.boekenUit.map((b) => veilig(b.naam)).join(', ') : 'nog geen', ''],
+    ['Aantekeningen', String(st.aantekeningen), ''],
+  ];
+  return `
+    ${hoeBalk(st)}
+    <dl class="bs-lijst">${regels.map(([k, w, z]) => `<div><dt>${k}</dt><dd>${w}${z ? `<small>${z}</small>` : ''}</dd></div>`).join('')}</dl>
+    ${st.vaakst ? `<p class="zacht klein bs-moment">${DAGDEEL_ZIN[st.vaakst]}.</p>` : ''}
+    ${st.hoe.onbekend ? `<p class="zacht klein">De statistieken lopen sinds 9 december. Van de ${st.hoe.onbekend} gedeelten daarvoor weet de app alleen dat je ze las.</p>` : ''}`;
+}
+
+// Het maandoverzicht: wat je in een maand las en luisterde, met een aanmoediging.
+async function toonBijbelMaand(jaarMaand) {
+  const [j, m] = jaarMaand.split('-').map(Number);
+  const laatste = new Date(j, m, 0).getDate();
+  const st = await bijbelStatsVoor({ van: `${jaarMaand}-01`, tot: `${jaarMaand}-${String(laatste).padStart(2, '0')}` });
+  const lopend = jaarMaand === vandaagIso().slice(0, 7);
+  const laag = document.createElement('div');
+  laag.className = 'bijbel-venster bm-venster';
+  laag.innerHTML = `
+    <div class="bv-kop"><button class="bv-sluit" aria-label="Sluiten">×</button><strong>Je Bijbelmaand</strong><span></span></div>
+    <div class="bm-inhoud">
+      <p class="bm-label">De Bijbel in twee jaar</p>
+      <h2 class="bm-titel">${MAANDEN_NL[m - 1]} ${j}${lopend ? '<small>tot nu toe</small>' : ''}</h2>
+      <div class="bm-groot"><strong>${st.dagen}</strong><span>${st.dagen === 1 ? 'dag' : 'dagen'} van het leesplan gelezen</span></div>
+      <div class="tegels bm-tegels">
+        <div class="tegel"><strong>${getal(st.minuten)}</strong><span>minuten geluisterd</span></div>
+        <div class="tegel"><strong>${getal(st.bladzijden)}</strong><span>bladzijden gelezen</span></div>
+        <div class="tegel"><strong>${st.leesdagen}</strong><span>van ${st.periodeDagen || laatste} dagen gelezen</span></div>
+      </div>
+      ${hoeBalk(st)}
+      ${vertalingenRegel(st) ? `<p class="bm-regel"><span>Vertalingen</span>${vertalingenRegel(st)}</p>` : ''}
+      ${st.boekenUit.length ? `<p class="bm-regel"><span>Helemaal uit</span>${st.boekenUit.map((b) => veilig(b.naam)).join(', ')}</p>` : ''}
+      ${st.zonderLezen ? `<p class="bm-regel"><span>Even niet gelezen</span>${st.zonderLezen} ${st.zonderLezen === 1 ? 'dag' : 'dagen'}</p>` : ''}
+      ${st.aantekeningen ? `<p class="bm-regel"><span>Aantekeningen</span>${st.aantekeningen}</p>` : ''}
+      <div class="bm-aanmoediging">${veilig(maandAanmoediging(st))}</div>
+      <a class="hoofdknop bm-verder" href="#/bijbel/rooster">Naar het leesplan</a>
+    </div>`;
+  const sluit = vensterGeschiedenis(laag, () => {
+    laag.remove();
+    document.body.classList.remove('venster-open');
+  });
+  document.body.append(laag);
+  document.body.classList.add('venster-open');
+  laag.querySelector('.bv-sluit').addEventListener('click', () => sluit());
+  laag.querySelector('.bm-verder').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    sluit(location.hash === '#/bijbel/rooster' ? '' : '#/bijbel/rooster');
+  });
+}
+
+// Eén keer per nieuwe maand het overzicht van de vorige maand, als je toen iets las of luisterde.
+async function bijbelMaandVanzelf() {
+  const vandaag = vandaagIso();
+  const d = new Date(`${vandaag.slice(0, 7)}-01T12:00:00`);
+  d.setMonth(d.getMonth() - 1);
+  const vorige = vandaagIso(d).slice(0, 7);
+  let gezien = '';
+  try {
+    gezien = localStorage.getItem('bijbelMaandGezien') || '';
+  } catch {
+    return false;
+  }
+  if (gezien >= vorige) return false;
+  const v = await bijbelVoortgang();
+  const begin = startDatum(v);
+  const zet = () => {
+    try {
+      localStorage.setItem('bijbelMaandGezien', vorige);
+    } catch {
+      // Niet erg.
+    }
+  };
+  // Nog niet begonnen, of pas deze maand begonnen: niets te laten zien.
+  if (!Object.keys(v).length || begin.slice(0, 7) > vorige) {
+    if (begin.slice(0, 7) >= vandaag.slice(0, 7)) zet();
+    return false;
+  }
+  zet();
+  await toonBijbelMaand(vorige);
+  return true;
+}
+
 async function toonBijbelRooster(blijf = false) {
   const scroll = window.scrollY;
   ruimCoversOp();
@@ -6934,6 +7102,8 @@ async function toonBijbelRooster(blijf = false) {
   const klaar = telKlaar(rooster, v);
   const procent = Math.round((klaar / 730) * 1000) / 10;
   const maanden = leesplanMaanden(startDatum(v), rooster.length);
+  const st = await bijbelStatsVoor();
+  const statsKort = st.start ? [st.minuten ? `${getal(st.minuten)} min geluisterd` : '', st.bladzijden ? `± ${getal(st.bladzijden)} blz gelezen` : ''].filter(Boolean).join(' · ') || `sinds ${dagMaand(st.start)}` : '';
   const blokVan = (d) => Math.max(0, maanden.findIndex((m) => d >= m.van && d <= m.tot));
   const blokken = maanden.length;
   if (!blijf || lpBlok === null) lpBlok = blokVan(vandaagDag);
@@ -6974,6 +7144,11 @@ async function toonBijbelRooster(blijf = false) {
       <div class="tegel"><strong>${procent.toLocaleString('nl-NL')}<small>%</small></strong><span>van de Bijbel</span></div>
       <div class="tegel"><strong>${730 - klaar}</strong><span>dagen te gaan</span></div>
     </div>
+    <details class="lp-stats"${lpStatsOpen ? ' open' : ''}>
+      <summary><h3 class="lp-maand">Statistieken</h3><span class="zacht klein">${statsKort}</span></summary>
+      ${bijbelStatsHtml(st)}
+      <button class="tweede-knop lp-maandknop">Je Bijbelmaand ${MAANDEN_NL[new Date().getMonth()]} ›</button>
+    </details>
     <div class="lp-raster-kop"><h3 class="lp-maand">Per maand</h3><span class="zacht klein">${klaar ? 'vanaf je eerste leesdag' : 'begint als je gaat lezen'}</span></div>
     ${raster}
     <div class="lp-blokkop">
@@ -6990,6 +7165,8 @@ async function toonBijbelRooster(blijf = false) {
   app.querySelectorAll('[data-blok]').forEach((k) => k.addEventListener('click', () => kiesBlok(Number(k.dataset.blok))));
   app.querySelectorAll('[data-stap]').forEach((k) => k.addEventListener('click', () => kiesBlok(lpBlok + Number(k.dataset.stap))));
   app.querySelector('.lp-naar-vandaag')?.addEventListener('click', () => kiesBlok(blokVan(vandaagDag)));
+  app.querySelector('.lp-stats').addEventListener('toggle', (ev) => (lpStatsOpen = ev.currentTarget.open));
+  app.querySelector('.lp-maandknop').addEventListener('click', () => toonBijbelMaand(vandaagIso().slice(0, 7)));
   // Na het wisselen van scherm zet de app de pagina bovenaan; daarna pas naar de juiste plek.
   setTimeout(() => {
     if (blijf) window.scrollTo(0, scroll);
@@ -6999,7 +7176,10 @@ async function toonBijbelRooster(blijf = false) {
     const vink = ev.target.closest('[data-vink]');
     if (vink) {
       const e = rooster[Number(vink.dataset.vink) - 1];
-      await markeerBijbelGelezen(e.d, ['ot', 'nt'].filter((k) => e[k]), !dagKlaar(await bijbelVoortgang(), e));
+      const soorten = ['ot', 'nt'].filter((k) => e[k]);
+      const aan = !dagKlaar(await bijbelVoortgang(), e);
+      await markeerBijbelGelezen(e.d, soorten, aan);
+      await registreerBijbel(e.d, soorten, { aan, hoe: hoeAfgevinkt(await bijbelStatistiek(), e) }).catch(() => {});
       return toonBijbelRooster(true);
     }
     const open = ev.target.closest('[data-dag]');
@@ -7191,6 +7371,8 @@ function bewaarBijbelPlek(dag, t) {
 }
 function speelBijbel(e) {
   if (bijbelAudio.dataset.dag !== String(e.d)) {
+    bewaarGehoord();
+    bijbelVorigeTijd = null;
     bijbelAudio.src = e.a;
     bijbelAudio.dataset.dag = String(e.d);
     const plek = bijbelPlek();
@@ -7216,7 +7398,22 @@ function werkBijbelSpelerBij() {
   if (tekst) tekst.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')} te gaan`;
 }
 let bijbelLaatstBewaard = 0;
+// Geluisterde tijd bijhouden: alleen gewoon doorspelen telt (geen sprongen vooruit).
+let bijbelVorigeTijd = null;
+let bijbelGehoord = 0;
+function bewaarGehoord() {
+  const dag = Number(bijbelAudio.dataset.dag);
+  if (bijbelGehoord >= 1 && dag) telGeluisterd(dag, bijbelGehoord).catch(() => {});
+  bijbelGehoord = 0;
+}
 bijbelAudio.addEventListener('timeupdate', () => {
+  const t = bijbelAudio.currentTime;
+  if (!bijbelAudio.paused && bijbelVorigeTijd != null) {
+    const stap = t - bijbelVorigeTijd;
+    if (stap > 0 && stap < 2) bijbelGehoord += stap;
+  }
+  bijbelVorigeTijd = t;
+  if (bijbelGehoord >= 30) bewaarGehoord();
   werkBijbelSpelerBij();
   if (Date.now() - bijbelLaatstBewaard > 5000) {
     bijbelLaatstBewaard = Date.now();
@@ -7224,6 +7421,12 @@ bijbelAudio.addEventListener('timeupdate', () => {
   }
 });
 ['play', 'pause'].forEach((n) => bijbelAudio.addEventListener(n, werkBijbelSpelerBij));
+document.addEventListener('visibilitychange', () => document.hidden && bewaarGehoord());
+['pause', 'ended'].forEach((n) => bijbelAudio.addEventListener(n, () => {
+  bewaarGehoord();
+  bijbelVorigeTijd = null;
+}));
+bijbelAudio.addEventListener('seeking', () => (bijbelVorigeTijd = null));
 bijbelAudio.addEventListener('pause', () => bewaarBijbelPlek(Number(bijbelAudio.dataset.dag), bijbelAudio.currentTime));
 bijbelAudio.addEventListener('ended', () => bewaarBijbelPlek(Number(bijbelAudio.dataset.dag), 0));
 // Podcast helemaal beluisterd: de knop om af te vinken licht op.
@@ -7273,10 +7476,15 @@ wrappedOpenen()
       doelJaar = '';
     }
     if (doelJaar) return setTimeout(() => vraagLeesdoel(doelJaar).catch(() => {}), 2500);
-    if (!moetWatIsNieuwTonen(localStorage)) return;
+    // Anders, aan het begin van een nieuwe maand: het overzicht van je Bijbelmaand.
+    if (!moetWatIsNieuwTonen(localStorage)) {
+      return setTimeout(() => {
+        if (['', '#/'].includes(location.hash) && !document.querySelector('.wn-laag, .bijbel-venster')) bijbelMaandVanzelf().catch(() => {});
+      }, 1500);
+    }
     setTimeout(async () => {
       if (!['', '#/'].includes(location.hash) || document.querySelector('.wn-laag')) return;
-      if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'Uitgelezen' });
+      if ((await alleBoeken()).length) toonWatIsNieuw(localStorage, { app: 'Uitgelezen', schermen: teTonenSchermen(localStorage) });
     }, 1200);
   });
 

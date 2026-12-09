@@ -5,9 +5,84 @@
 // Instellingen › Wat is nieuw, met alle eerdere rondes.
 export const UITGAVE = '2026-12';
 const SLEUTEL = 'watIsNieuwGezien';
+// Halverwege de maand kwam er veel bij. VERSIE telt dan door ('2026-12b'): wie de ronde van
+// december al zag, krijgt één keer alleen de nieuwe schermen (NIEUW); in het archief blijft het één maand.
+export const VERSIE = '2026-12b';
+
+// Erbij gekomen sinds de ronde van december (6–9 december).
+export const NIEUW = [
+  {
+    label: 'De Bijbel',
+    titel: 'De Bijbel in twee jaar',
+    tekst: 'Elke dag een gedeelte uit het Oude en het Nieuwe Testament, met Groot Nieuws Radio. Het kaartje bovenaan Actueel kleurt mee met het moment van de dag. <b>Lees</b> het in de app of <b>luister</b> naar de podcast, en vink de dag af. Begin wanneer je wilt; mis je een dag, dan ga je gewoon verder.',
+    waar: 'Bovenaan Actueel',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">✦</span>', 'Dag 5 van 730'),
+    kleur: ['#24456b', '#0b1626'],
+  },
+  {
+    label: 'De Bijbel',
+    titel: 'Lees in je eigen vertaling',
+    tekst: 'Laad je Bijbel als <b>e-book</b> in, of meer dan één: NBV, BGT, BasisBijbel. Wissel met het knopje bovenin de lezer. De kaften staan als stapeltje in je boekenlijst, en met <b>terugvegen</b> sluit je de lezer.',
+    waar: 'Instellingen › Bijbel, en via Boeken › De Bijbel',
+    beeld: symbool('<span class="wn-stapel"><i style="--c:#1d5a43"></i><i style="--c:#7a6440"></i><i style="--c:#2f6f8f"></i></span>', 'NBV · BGT · BB'),
+    kleur: ['#1d5a43', '#0b2219'],
+  },
+  {
+    label: 'De Bijbel',
+    titel: 'Aantekeningen bij een vers',
+    tekst: 'Tik op een of meer verzen en schrijf erbij wat je raakt. Deel het als kaart met het vers in sierschrift, op een <b>sterrenhemel</b>, gras, zee of waterlelies.',
+    waar: 'In de Bijbellezer',
+    beeld: symbool('<span style="font: 900 72px/1 Georgia, serif; color: #f3cf6e">❝</span>', 'Psalm 23:1'),
+    kleur: ['#2b2f5a', '#0c0e22'],
+  },
+  {
+    label: 'Leesplan',
+    titel: 'Je statistieken en je Bijbelmaand',
+    tekst: 'Op de pagina <b>Leesplan</b> zie je hoe je las: in de app, geluisterd of elders, in welke vertaling, hoeveel <b>minuten</b> je luisterde en ongeveer hoeveel <b>bladzijden</b> je las. Elke nieuwe maand krijg je één keer een overzicht van de maand ervoor.',
+    waar: 'Leesplan › Statistieken',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">21</span>', 'minuten geluisterd'),
+    kleur: ['#6e4710', '#1b1204'],
+  },
+  {
+    label: 'Aantekeningen',
+    titel: 'Schrijven zoals in Notities',
+    tekst: 'Een aantekening schrijf je nu op een eigen, rustig vel. De knoppen voor <b>vet</b>, <i>cursief</i> en <u>onderstreept</u> staan vast boven het toetsenbord. Delen kan meteen vanuit het schrijfscherm.',
+    waar: 'Bij elk boek en in de Bijbellezer',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">✎</span>', '<b>B</b> &nbsp; <i>I</i> &nbsp; <u>U</u> &nbsp; Klaar'),
+    kleur: ['#8a6a24', '#2b1f08'],
+  },
+  {
+    label: 'Boeken',
+    titel: 'Boeken, Schrijvers, Aantekeningen',
+    tekst: 'Bovenaan Boeken staat een balk met drie knoppen. Al je aantekeningen, uit boeken en uit de Bijbel, vind je zo naast je boeken en schrijvers. Sorteer ze met de knopjes, verwijder met het prullenbakje of door te vegen.',
+    waar: 'Bovenaan Boeken',
+    beeld: `
+      <div class="wn-schets wn-balk">
+        <span>▥<small>Boeken</small></span><span>☺<small>Schrijvers</small></span><span class="aan">✎<small>Aantekeningen</small></span>
+      </div>`,
+    kleur: ['#2a6b52', '#0b2219'],
+  },
+  {
+    label: 'Je boeken',
+    titel: 'Meer boeken met een synopsis',
+    tekst: 'De app zoekt nu ook bij <b>Apple Books</b> naar de flaptekst, en vertaalt synopsissen in het Frans, Duits, Spaans en meer. Nog boeken zonder? In Instellingen staat <b>Zoek de ontbrekende synopsissen</b>.',
+    waar: 'Instellingen › Covers en synopsis',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">¶</span>', 'Waar gaat het over?'),
+    kleur: ['#34505e', '#0f1a20'],
+  },
+  {
+    label: 'Terugblikken',
+    titel: 'Ook op het scherm',
+    tekst: 'Boeken Wrapped laat zien welke boeken van dit jaar <b>verfilmd</b> zijn. Op je profiel staan je laatste maanden en jaren nu als kaarten, en bij een schrijver zie je eerst de <b>Nederlandse uitgaven</b> die nog niet in je kast staan.',
+    waar: 'Wrapped, Profiel en de schrijverspagina',
+    beeld: symbool('<span style="font: 900 64px/1 Georgia, serif; color: #f3cf6e">▶</span>', 'Ook op het scherm'),
+    kleur: ['#7a3d2a', '#22100a'],
+  },
+];
 
 // De schermen. 'beeld' is een kleine nagebouwde schets van het onderdeel (geen echte gegevens).
 export const SCHERMEN = [
+  ...NIEUW,
   {
     label: 'Nieuw ontwerp',
     titel: 'Boeken heet nu Uitgelezen',
@@ -253,16 +328,24 @@ export function archiefHtml(opties) {
 }
 
 // opslag: localStorage, of in de deelbare app het eigen 'lokaal' (met voorvoegsel).
+// Welke schermen de ronde laat zien: wie december al zag, alleen wat erbij kwam.
+export function teTonenSchermen(opslag) {
+  try {
+    return opslag.getItem(SLEUTEL) === UITGAVE ? NIEUW : SCHERMEN;
+  } catch {
+    return SCHERMEN;
+  }
+}
 export function moetWatIsNieuwTonen(opslag) {
   try {
-    return opslag.getItem(SLEUTEL) !== UITGAVE;
+    return opslag.getItem(SLEUTEL) !== VERSIE;
   } catch {
     return false;
   }
 }
 export function markeerWatIsNieuw(opslag) {
   try {
-    opslag.setItem(SLEUTEL, UITGAVE);
+    opslag.setItem(SLEUTEL, VERSIE);
   } catch {
     // Geen opslag: dan zie je hem volgende keer opnieuw.
   }

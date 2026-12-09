@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maakInrichten, ACTUEEL_BLOKKEN, zetBijbelBlok } from '../src/inrichten.js';
-import { moetWatIsNieuwTonen, markeerWatIsNieuw, UITGAVE } from '../src/watisnieuw.js';
+import { moetWatIsNieuwTonen, markeerWatIsNieuw, teTonenSchermen, UITGAVE, VERSIE, NIEUW, SCHERMEN } from '../src/watisnieuw.js';
 
 const geheugen = () => {
   const m = new Map();
@@ -41,8 +41,15 @@ describe('Wat is nieuw', () => {
     const o = geheugen();
     expect(moetWatIsNieuwTonen(o)).toBe(true);
     markeerWatIsNieuw(o);
-    expect(o.getItem('watIsNieuwGezien')).toBe(UITGAVE);
+    expect(o.getItem('watIsNieuwGezien')).toBe(VERSIE);
     expect(moetWatIsNieuwTonen(o)).toBe(false);
+  });
+  it('wie de ronde van deze maand al zag, krijgt alleen wat erbij kwam', () => {
+    const o = geheugen();
+    expect(teTonenSchermen(o)).toBe(SCHERMEN);
+    o.setItem('watIsNieuwGezien', UITGAVE);
+    expect(moetWatIsNieuwTonen(o)).toBe(true);
+    expect(teTonenSchermen(o)).toBe(NIEUW);
   });
   it('zet De Bijbel in twee jaar bovenaan of uit, zonder de rest te verschuiven', () => {
     const eigen = [{ id: 'nu', aan: true }, { id: 'bijbel', aan: true }, { id: 'tips', aan: false }];
