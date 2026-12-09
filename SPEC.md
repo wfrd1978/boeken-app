@@ -377,3 +377,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-09 | Leesplan: statistieken (gelezen/geluisterd/elders, vertaling, minuten geluisterd, bladzijden, leesdagen, pauzes, tempo, Bijbelboeken uit, aantekeningen) en maandoverzicht 'Je Bijbelmaand' (één keer per nieuwe maand vanzelf); nieuwe sleutel `bijbelStatistiek` in de backup |
 | 2026-12-09 | Wat is nieuw: acht schermen voor de vernieuwingen sinds 6 december (`NIEUW`, `VERSIE` 2026-12b) |
 | 2026-12-09 | Instellingen: knop 'Zoek de ontbrekende foto's van schrijvers'; Aantekeningen › Bijbel via Boeken houdt de kop met de schakelaar (geen verspringen) |
+| 2026-12-09 | Foto's van schrijvers zoeken en Bijbelaantekeningen zonder verspringen: getest en goed |
