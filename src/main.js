@@ -4386,6 +4386,15 @@ function onthoudBoekenWeergave() {
 }
 
 let schrijverZoek = '';
+// Tabjes zoals bij Boeken: alleen schrijvers van boeken met die status (keuze onthouden).
+let schrijverTab = (() => {
+  try {
+    const t = localStorage.getItem('schrijverTab');
+    return TABS.includes(t) ? t : 'Alles';
+  } catch {
+    return 'Alles';
+  }
+})();
 let schrijverSortering = (() => {
   try {
     return localStorage.getItem('schrijverSortering') || 'boeken';
@@ -4410,12 +4419,14 @@ async function toonSchrijvers() {
   const nr = schermNr;
   const boeken = await alleBoeken();
   if (nr !== schermNr) return;
-  const alle = schrijversUit(boeken);
+  let alle = schrijversUit(schrijverTab === 'Alles' ? boeken : boeken.filter((b) => b.status === schrijverTab));
+  const heeftBoeken = boeken.length > 0;
   app.innerHTML = `
     <header class="kop boeken-kop"><h1><span class="naam-nu">Schrijvers</span><span class="naam-proef">${tweeKleur('Mijn', ' schrijvers')}</span></h1>${weergaveKeuze('schrijvers')}</header>
     ${
-      alle.length
-        ? `<div class="lijst-bediening">
+      heeftBoeken
+        ? `<nav class="tabs" id="schrijver-tabs">${TABS.map((t) => `<button class="tab${t === schrijverTab ? ' actief' : ''}" data-tab="${t}">${statusNaam(t)}</button>`).join('')}</nav>
+           <div class="lijst-bediening">
              <input id="schrijver-zoek" type="search" placeholder="Zoek een schrijver" value="${veilig(schrijverZoek)}" autocomplete="off" enterkeyhint="search" />
              <div class="lijst-regel">
                <label class="sorteer">Sorteer
@@ -4429,7 +4440,20 @@ async function toonSchrijvers() {
            <ul class="lijst schrijver-lijst" id="schrijver-lijst"></ul>`
         : '<p class="leeg">Nog geen schrijvers. Voeg eerst een boek toe.</p>'
     }`;
-  if (!alle.length) return;
+  if (!heeftBoeken) return;
+  document.getElementById('schrijver-tabs').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-tab]');
+    if (!knop || knop.dataset.tab === schrijverTab) return;
+    schrijverTab = knop.dataset.tab;
+    try {
+      localStorage.setItem('schrijverTab', schrijverTab);
+    } catch {
+      // Niet erg; dan geldt de keuze alleen nu.
+    }
+    document.querySelectorAll('#schrijver-tabs .tab').forEach((t) => t.classList.toggle('actief', t === knop));
+    alle = schrijversUit(schrijverTab === 'Alles' ? boeken : boeken.filter((b) => b.status === schrijverTab));
+    teken();
+  });
 
   let fotos = new Map();
   const zetFotos = () => {
@@ -4446,7 +4470,7 @@ async function toonSchrijvers() {
     const zichtbaar = sorteerSchrijvers(zoek ? alle.filter((s) => kaal(s.naam).includes(zoek)) : alle, schrijverSortering);
     document.getElementById('schrijver-lijst').innerHTML = zichtbaar.length
       ? zichtbaar.map(schrijverRegel).join('')
-      : `<li class="leeg">Geen schrijver gevonden voor "${veilig(schrijverZoek)}".</li>`;
+      : `<li class="leeg">${zoek ? `Geen schrijver gevonden voor "${veilig(schrijverZoek)}".` : `Geen schrijvers bij ${veilig(statusNaam(schrijverTab))}.`}</li>`;
     zetAlfabet(document.getElementById('schrijver-lijst'), zichtbaar, schrijverSortering === 'naam' ? (x) => x.achternaam : null);
     document.getElementById('schrijver-aantal').textContent = zichtbaar.length === 1 ? '1 schrijver' : `${zichtbaar.length} schrijvers`;
     zetFotos();
@@ -4470,7 +4494,7 @@ async function toonSchrijvers() {
   });
 
   // Foto's op de achtergrond, in groepjes; wat binnen is, verschijnt meteen.
-  schrijverFotos(sorteerSchrijvers(alle, 'boeken').map((s) => s.naam), (tussen) => {
+  schrijverFotos(sorteerSchrijvers(schrijversUit(boeken), 'boeken').map((s) => s.naam), (tussen) => {
     if (nr !== schermNr) return;
     fotos = tussen;
     zetFotos();
