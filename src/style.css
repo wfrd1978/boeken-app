@@ -2324,3 +2324,5 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bs-achteraf div { display: flex; gap: 8px; }
 .bs-achteraf .tweede-knop { flex: 1; margin: 0; }
 .bs-achteraf small { display: block; margin-top: 6px; color: var(--zacht, #777); }
+/* Met een foto: de letters niet eerst laten zien (komt de foto niet, dan valt hij weg en staan de letters er weer). */
+.sr-foto:has(img) { color: transparent; }

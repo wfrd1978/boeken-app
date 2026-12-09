@@ -722,3 +722,17 @@ export async function zoekOntbrekendeFotos(namen, stap = () => {}) {
   const nietGedaan = zonder.filter((n) => !nu[k(n)]).length;
   return { gezocht: zonder.length, gevonden: zonder.filter((n) => uit.get(n)).length, klaar: !nietGedaan };
 }
+
+// Foto's die al bekend zijn (op de telefoon bewaard), zonder iets op te vragen: zo staan ze er
+// meteen bij het openen van het overzicht.
+export async function bewaardeFotos(namen) {
+  const g = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+  const bewaard = (await db.instellingen.get(FOTOS))?.waarde ?? {};
+  const uit = new Map();
+  for (const n of namen) {
+    const k = kaal(n).trim();
+    const f = g[k]?.foto || g[k]?.info?.foto || bewaard[k]?.foto;
+    if (f) uit.set(n, f);
+  }
+  return uit;
+}

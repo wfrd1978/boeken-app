@@ -64,7 +64,7 @@ import { bolZoekUrl, deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht 
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, zoekOntbrekendeFotos, nederlandseTekst, vetgedrukt } from './schrijver.js';
+import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, zoekOntbrekendeFotos, bewaardeFotos, nederlandseTekst, vetgedrukt } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -4404,12 +4404,12 @@ let schrijverSortering = (() => {
 })();
 if (!SCHRIJVER_SORTERINGEN[schrijverSortering]) schrijverSortering = 'boeken';
 
-function schrijverRegel(s) {
+function schrijverRegel(s, foto = '') {
   const delen = [`${s.boeken} ${s.boeken === 1 ? 'boek' : 'boeken'}`];
   if (s.gelezen && s.gelezen !== s.boeken) delen.push(`${s.gelezen} gelezen`);
   if (s.sterren) delen.push(`${s.sterren.toLocaleString('nl-NL', { maximumFractionDigits: 1 })} <span class="klein-ster">★</span>`);
   return `<li><a class="schrijver-regel" href="${schrijverHref(s.naam)}">
-    <span class="sr-foto" data-sleutel="${veilig(s.sleutel)}">${veilig(initialen(s.naam))}</span>
+    <span class="sr-foto" data-sleutel="${veilig(s.sleutel)}">${veilig(initialen(s.naam))}${foto ? `<img src="${veilig(foto)}" alt="" loading="lazy" decoding="async" data-bij-fout="weg" />` : ''}</span>
     <span class="sr-tekst"><strong>${veilig(s.naam)}</strong><small>${delen.join(' · ')}</small></span>
     <span class="sr-pijl" aria-hidden="true">›</span>
   </a></li>`;
@@ -4420,6 +4420,9 @@ async function toonSchrijvers() {
   const boeken = await alleBoeken();
   if (nr !== schermNr) return;
   let alle = schrijversUit(schrijverTab === 'Alles' ? boeken : boeken.filter((b) => b.status === schrijverTab));
+  // Bekende foto's eerst uit de opslag, zodat ze er meteen staan (niet eerst de letters).
+  let fotos = await bewaardeFotos(schrijversUit(boeken).map((x) => x.naam)).catch(() => new Map());
+  if (nr !== schermNr) return;
   const heeftBoeken = boeken.length > 0;
   app.innerHTML = `
     <header class="kop boeken-kop"><h1><span class="naam-nu">Schrijvers</span><span class="naam-proef">${tweeKleur('Mijn', ' schrijvers')}</span></h1>${weergaveKeuze('schrijvers')}</header>
@@ -4455,7 +4458,6 @@ async function toonSchrijvers() {
     teken();
   });
 
-  let fotos = new Map();
   const zetFotos = () => {
     for (const vak of document.querySelectorAll('#schrijver-lijst .sr-foto[data-sleutel]')) {
       const s = alle.find((x) => x.sleutel === vak.dataset.sleutel);
@@ -4469,7 +4471,7 @@ async function toonSchrijvers() {
     const zoek = kaal(schrijverZoek).trim();
     const zichtbaar = sorteerSchrijvers(zoek ? alle.filter((s) => kaal(s.naam).includes(zoek)) : alle, schrijverSortering);
     document.getElementById('schrijver-lijst').innerHTML = zichtbaar.length
-      ? zichtbaar.map(schrijverRegel).join('')
+      ? zichtbaar.map((x) => schrijverRegel(x, fotos.get(x.naam))).join('')
       : `<li class="leeg">${zoek ? `Geen schrijver gevonden voor "${veilig(schrijverZoek)}".` : `Geen schrijvers bij ${veilig(statusNaam(schrijverTab))}.`}</li>`;
     zetAlfabet(document.getElementById('schrijver-lijst'), zichtbaar, schrijverSortering === 'naam' ? (x) => x.achternaam : null);
     document.getElementById('schrijver-aantal').textContent = zichtbaar.length === 1 ? '1 schrijver' : `${zichtbaar.length} schrijvers`;
