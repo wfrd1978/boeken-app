@@ -72,7 +72,7 @@ import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statisti
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
-import { bijbelStatistiek, registreer as registreerBijbel, hoeAfgevinkt, telGeluisterd, telWoorden, bewaarWoorden, berekenStatistiek, maandAanmoediging } from './bijbelstats.js';
+import { bijbelStatistiek, registreer as registreerBijbel, hoeAfgevinkt, telGeluisterd, telWoorden, bewaarWoorden, berekenStatistiek, maandAanmoediging, zetOnbekend } from './bijbelstats.js';
 import { bijbelVoortgang, markeerGelezen as markeerBijbelGelezen, gedeelteGelezen, dagKlaar, huidigeDag, vandaagIso, telKlaar, startDatum, bijbelAantekeningen, bewaarBijbelAantekening, verwijderBijbelAantekening, versLabel, sorteerAantekeningen, herstelBijbelAantekening, bijbelCover } from './bijbelplan.js';
 import { openNotitie } from './notitie.js';
 import { laadBijbel, bijbelInfo, hoofdstuk as bijbelHoofdstuk, verwijderBijbel, hoofdstukAantallen, vertalingen as bijbelVertalingen, kiesVertaling, versTekst, vertalingKaft } from './bijbeltekst.js';
@@ -7037,7 +7037,7 @@ function bijbelStatsHtml(st) {
     ${hoeBalk(st)}
     <dl class="bs-lijst">${regels.map(([k, w, z]) => `<div><dt>${k}</dt><dd>${w}${z ? `<small>${z}</small>` : ''}</dd></div>`).join('')}</dl>
     ${st.vaakst ? `<p class="zacht klein bs-moment">${DAGDEEL_ZIN[st.vaakst]}.</p>` : ''}
-    ${st.hoe.onbekend ? `<p class="zacht klein">De statistieken lopen sinds 9 december. Van de ${st.hoe.onbekend} gedeelten daarvoor weet de app alleen dat je ze las.</p>` : ''}`;
+    ${st.hoe.onbekend ? `<div class="bs-achteraf"><p>Hoe deed je de ${st.hoe.onbekend} gedeelten van vóór de statistieken?</p><div><button class="tweede-knop" data-achteraf="geluisterd">Geluisterd</button><button class="tweede-knop" data-achteraf="elders">Gelezen</button></div><small>Bij geluisterd telt de lengte van de podcast mee in je minuten.</small></div>` : ''}`;
 }
 
 // Het maandoverzicht: wat je in een maand las en luisterde, met een aanmoediging.
@@ -7187,6 +7187,13 @@ async function toonBijbelRooster(blijf = false) {
   app.querySelectorAll('[data-stap]').forEach((k) => k.addEventListener('click', () => kiesBlok(lpBlok + Number(k.dataset.stap))));
   app.querySelector('.lp-naar-vandaag')?.addEventListener('click', () => kiesBlok(blokVan(vandaagDag)));
   app.querySelector('.lp-stats').addEventListener('toggle', (ev) => (lpStatsOpen = ev.currentTarget.open));
+  app.querySelectorAll('[data-achteraf]').forEach((k) =>
+    k.addEventListener('click', async () => {
+      await zetOnbekend(rooster, v, k.dataset.achteraf);
+      lpStatsOpen = true;
+      toonBijbelRooster(true);
+    })
+  );
   app.querySelector('.lp-maandknop').addEventListener('click', () => toonBijbelMaand(vandaagIso().slice(0, 7)));
   // Na het wisselen van scherm zet de app de pagina bovenaan; daarna pas naar de juiste plek.
   setTimeout(() => {

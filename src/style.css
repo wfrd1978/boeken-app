@@ -2319,3 +2319,8 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .bm-regel span { color: var(--zacht, #666); font-weight: 400; }
 .bm-aanmoediging { margin: 16px 0; background: var(--papier, #f7f1e3); color: #2b2b2b; border-radius: 14px; padding: 16px 18px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.4; font-style: italic; }
 .bm-verder { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+.bs-achteraf { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--lijn); font-size: .9rem; }
+.bs-achteraf p { margin: 0 0 8px; }
+.bs-achteraf div { display: flex; gap: 8px; }
+.bs-achteraf .tweede-knop { flex: 1; margin: 0; }
+.bs-achteraf small { display: block; margin-top: 6px; color: var(--zacht, #777); }

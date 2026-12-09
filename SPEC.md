@@ -379,3 +379,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-09 | Instellingen: knop 'Zoek de ontbrekende foto's van schrijvers'; Aantekeningen › Bijbel via Boeken houdt de kop met de schakelaar (geen verspringen) |
 | 2026-12-09 | Foto's van schrijvers zoeken en Bijbelaantekeningen zonder verspringen: getest en goed |
 | 2026-12-09 | Statistieken op het Leesplan standaard ingeklapt; Apple Books, statistieken, Je Bijbelmaand en Wat is nieuw getest en goed |
+| 2026-12-09 | Leesplan: geluisterde dagen tellen met de lengte van de podcast; de gedeelten van vóór de statistieken achteraf invullen als geluisterd of gelezen |

@@ -23,6 +23,7 @@ describe('statistieken leesplan', () => {
       '3:nt': { hoe: 'geluisterd', vertaling: 'BB', tijd: '2026-12-06T21:00:00' },
     },
     luisteren: { '2026-12-06': 610, '2026-11-30': 300 },
+    podcast: { 3: 610 },
     woorden: { '2:ot': 900, '2:nt': 450, '3:ot': 800 },
   };
   const st = berekenStatistiek({ rooster, voortgang, stats, vandaag: '2026-12-09' });
@@ -94,5 +95,14 @@ describe('afvinken en aanmoediging', () => {
     expect(Object.keys(s.gedeelten)).toEqual(['1:ot']);
     expect(s.luisteren).toEqual({ '2026-12-01': 60 });
     expect(schoneStatistiek(null)).toBe(null);
+  });
+});
+
+describe('geluisterde dagen tellen met de lengte van de podcast', () => {
+  it('aangevuld tot de lengte van de aflevering, niet dubbel', () => {
+    const r = [{ d: 1, ot: 'Genesis 1', nt: 'Matteüs 1', s: 600 }, { d: 2, ot: 'Genesis 2', nt: 'Matteüs 2', s: 900 }];
+    const v = { 1: { ot: '2026-12-05', nt: '2026-12-05' }, 2: { ot: '2026-12-09', nt: '2026-12-09' } };
+    const stats = { gedeelten: { '1:ot': { hoe: 'geluisterd' }, '1:nt': { hoe: 'geluisterd' }, '2:ot': { hoe: 'geluisterd' }, '2:nt': { hoe: 'geluisterd' } }, luisteren: { '2026-12-09': 840 }, podcast: { 2: 840 }, woorden: {} };
+    expect(berekenStatistiek({ rooster: r, voortgang: v, stats, vandaag: '2026-12-09' }).minuten).toBe(25);
   });
 });

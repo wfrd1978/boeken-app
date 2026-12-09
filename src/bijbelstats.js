@@ -127,9 +127,14 @@ export function berekenStatistiek({ rooster, voortgang = {}, stats = leegStatist
     if (g.tijd) dagdelen[dagdeel(g.tijd)]++;
     if (g.hoe !== 'geluisterd') woorden += g.woorden;
   }
-  const seconden = Object.entries(stats.luisteren ?? {})
+  // Gemeten luistertijd, aangevuld tot de lengte van de aflevering voor dagen die als geluisterd
+  // zijn afgevinkt (geluisterd buiten de app, of van vóór de statistieken).
+  let seconden = Object.entries(stats.luisteren ?? {})
     .filter(([d]) => binnen(d))
     .reduce((a, [, s]) => a + (Number(s) || 0), 0);
+  const geluisterdeDagen = new Map();
+  for (const g of inPeriode) if (g.hoe === 'geluisterd') geluisterdeDagen.set(g.e.d, g.e);
+  for (const [d, e] of geluisterdeDagen) seconden += Math.max(0, (Number(e.s) || 0) - (Number(stats.podcast?.[d]) || 0));
 
   // Leesdagen en pauzes (dagen zonder lezen) tussen je eerste leesdag en vandaag.
   const leesdagen = [...new Set(gedeelten.map((g) => g.datum))].sort();
@@ -236,4 +241,18 @@ export function schoneStatistiek(x) {
   for (const [d, n] of Object.entries(x.podcast ?? {})) if (/^\d{1,3}$/.test(d) && Number(n) > 0) s.podcast[d] = Math.round(Number(n));
   for (const [k, n] of Object.entries(x.woorden ?? {})) if (/^\d{1,3}:(ot|nt)$/.test(k) && Number(n) > 0) s.woorden[k] = Math.round(Number(n));
   return s;
+}
+
+// De gedeelten van vóór de statistieken achteraf invullen: allemaal geluisterd of allemaal gelezen.
+export async function zetOnbekend(rooster, voortgang, hoe) {
+  if (!['geluisterd', 'elders'].includes(hoe)) return;
+  const s = await bijbelStatistiek();
+  for (const e of rooster) {
+    for (const k of ['ot', 'nt']) {
+      const sleutel = `${e.d}:${k}`;
+      if (!e[k] || !voortgang[e.d]?.[k] || s.gedeelten[sleutel]) continue;
+      s.gedeelten[sleutel] = { hoe, tijd: '', ...(hoe === 'geluisterd' ? { vertaling: 'BB' } : {}) };
+    }
+  }
+  return bewaar(s);
 }
