@@ -6965,7 +6965,7 @@ async function toonBijbel() {
 // alleen de dagen van de gekozen maand, standaard de maand waarin je nu leest.
 // Tik op een dag om te lezen, op het rondje om hem (weer) af te vinken.
 let lpBlok = null;
-let lpStatsOpen = true;
+let lpStatsOpen = false;
 // --- Statistieken bij het leesplan ---
 
 const MAANDEN_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
