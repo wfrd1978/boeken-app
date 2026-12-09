@@ -553,7 +553,7 @@ export function teControleren(d, namen) {
 }
 
 // Geeft een Map naam → foto. `tussendoor` krijgt na elk groepje wat er al is, om meteen te tonen.
-export async function schrijverFotos(namen, tussendoor = () => {}) {
+export async function schrijverFotos(namen, tussendoor = () => {}, { perStart = PER_START, pauze = 0, stap = () => {} } = {}) {
   const gegevens = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
   const bewaard = (await db.instellingen.get(FOTOS))?.waarde ?? {};
   const vers = (op) => Date.now() - Date.parse(op) < BEWAARDAGEN * 86400000;
@@ -603,12 +603,14 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
   // PER_START namen per keer, zodat we niet tegen de grens van Wikipedia lopen. Zegt een bron
   // toch 'te druk', dan stoppen we; de rest komt de volgende keer aan de beurt.
   const rest = zoek.filter((n) => !gevonden.has(n));
-  const misluktPer = new Set(rest.slice(PER_START));
+  const misluktPer = new Set(rest.slice(perStart));
   let volgende = 0;
   let teDruk = false;
   const werker = async () => {
-    while (volgende < Math.min(rest.length, PER_START)) {
+    while (volgende < Math.min(rest.length, perStart)) {
       const n = rest[volgende++];
+      stap(volgende, Math.min(rest.length, perStart));
+      if (pauze && volgende > 1 && !teDruk) await new Promise((k) => setTimeout(k, pauze));
       if (teDruk) {
         misluktPer.add(n);
         continue;
@@ -634,6 +636,19 @@ export async function schrijverFotos(namen, tussendoor = () => {}) {
   const op = new Date().toISOString();
   for (const n of zoek) if (gevonden.has(n) || (!mislukt && !misluktPer.has(n))) nu[kaal(n).trim()] = { foto: gevonden.get(n) ?? '', op };
   await db.instellingen.put({ sleutel: FOTOS, waarde: nu });
+  // Gevonden foto's ook bij de schrijversgegevens (voor de schrijverspagina en de boekpagina).
+  if (gevonden.size) {
+    const g = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+    let veranderd = false;
+    for (const [n, f] of gevonden) {
+      const k = kaal(n).trim();
+      if (g[k] && !g[k].foto && !g[k].info?.foto) {
+        g[k] = { ...g[k], foto: f };
+        veranderd = true;
+      }
+    }
+    if (veranderd) await db.instellingen.put({ sleutel: 'schrijvers', waarde: g });
+  }
   // De oude lijst (van voor de extra bronnen) opruimen.
   for (const oud of OUDE_FOTOS) await db.instellingen.delete(oud).catch(() => {});
   return uit;
@@ -690,4 +705,20 @@ async function origineleTitels(isbns) {
     await db.instellingen.put({ sleutel: ORIGINEEL, waarde: bewaard });
   }
   return Object.fromEntries(Object.entries(bewaard).filter(([, t]) => t));
+}
+
+// Knop in Instellingen: alle schrijvers zonder foto nog eens zoeken, ook wie onlangs niets
+// opleverde. Rustig, één tegelijk; zegt een bron 'te druk', dan stopt hij en kun je later verder.
+export async function zoekOntbrekendeFotos(namen, stap = () => {}) {
+  const k = (n) => kaal(n).trim();
+  const g = (await db.instellingen.get('schrijvers'))?.waarde ?? {};
+  const bewaard = (await db.instellingen.get(FOTOS))?.waarde ?? {};
+  const zonder = [...new Set(namen)].filter((n) => n && !n.includes('|') && !g[k(n)]?.foto && !g[k(n)]?.info?.foto && !bewaard[k(n)]?.foto);
+  for (const n of zonder) delete bewaard[k(n)];
+  await db.instellingen.put({ sleutel: FOTOS, waarde: bewaard });
+  if (!zonder.length || !navigator.onLine) return { gezocht: zonder.length, gevonden: 0, klaar: true };
+  const uit = await schrijverFotos(zonder, () => {}, { perStart: Infinity, pauze: 1500, stap });
+  const nu = (await db.instellingen.get(FOTOS))?.waarde ?? {};
+  const nietGedaan = zonder.filter((n) => !nu[k(n)]).length;
+  return { gezocht: zonder.length, gevonden: zonder.filter((n) => uit.get(n)).length, klaar: !nietGedaan };
 }

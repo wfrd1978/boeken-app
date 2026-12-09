@@ -64,7 +64,7 @@ import { bolZoekUrl, deelTekst, deelBoek, deelBeeld, tipBericht, passageBericht 
 import { isKoboLink, titelUitKoboLink } from './kobolink.js';
 import { bekendeReeksen, delenInLijst, leesDeel, reeksOpNaam, reeksTekst, volgendDeel } from './reeks.js';
 import { reeksLijst, vulReeksenAan } from './reekslijst.js';
-import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, nederlandseTekst, vetgedrukt } from './schrijver.js';
+import { filmsVoorBoek, filmsVanSchrijver, schrijverGegevens, schrijverFotos, andereBoeken, schrijversAanvullen, zoekOntbrekendeFotos, nederlandseTekst, vetgedrukt } from './schrijver.js';
 import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schrijvers.js';
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
@@ -2234,6 +2234,8 @@ async function toonInstellingen() {
         <p class="zacht klein" id="schrijvers-telling"></p>
         <button class="tweede-knop" id="schrijvers-aanvullen">Zoek de ontbrekende schrijvers</button>
       </div>
+      <button class="tweede-knop" id="fotos-zoeken">Zoek de ontbrekende foto's van schrijvers</button>
+      <p class="zacht klein" id="fotos-uitslag" hidden></p>
       <button class="link-knop" id="bronnen-test">Test de verbinding met de boekenbronnen</button>
       <p class="zacht" id="bronnen-uitslag"></p>
       </details>
@@ -2410,6 +2412,25 @@ async function toonInstellingen() {
       melding(uit.gevonden ? `Schrijver aangevuld bij ${uit.gevonden} ${uit.gevonden === 1 ? 'boek' : 'boeken'}` : 'Geen schrijvers gevonden');
     });
   }
+  // Foto's van schrijvers: iedereen zonder foto nog eens opzoeken (Wikipedia, Wikidata, Open Library).
+  document.getElementById('fotos-zoeken').addEventListener('click', async (e) => {
+    const knop = e.currentTarget;
+    const uitslag = document.getElementById('fotos-uitslag');
+    knop.disabled = true;
+    knop.textContent = 'Bezig met zoeken…';
+    const namen = sorteerSchrijvers(schrijversUit(await alleBoeken()), 'boeken').map((x) => x.naam);
+    const uit = await zoekOntbrekendeFotos(namen, (n, totaal) => {
+      if (knop.isConnected) knop.textContent = `Bezig… ${n} van ${totaal}`;
+    }).catch(() => null);
+    if (!knop.isConnected) return melding(uit?.gevonden ? `${uit.gevonden} nieuwe foto's van schrijvers gevonden` : 'Klaar met zoeken naar foto\'s');
+    knop.disabled = false;
+    knop.textContent = "Zoek de ontbrekende foto's van schrijvers";
+    uitslag.hidden = false;
+    if (!uit) uitslag.textContent = 'Zoeken lukte nu niet. Probeer het later nog eens.';
+    else if (!uit.gezocht) uitslag.textContent = 'Alle schrijvers hebben al een foto.';
+    else
+      uitslag.textContent = `${uit.gevonden} van de ${uit.gezocht} schrijvers zonder foto gevonden.${uit.klaar ? ' Wie nu nog geen foto heeft, staat niet in de open bronnen (Wikipedia, Wikidata, Open Library).' : ' De bronnen waren even te druk; tik later nog eens om verder te gaan.'}`;
+  });
   const synKnop = document.getElementById('synopsis-opnieuw');
   synKnop.hidden = !(syn.totaal - syn.met);
   synKnop.addEventListener('click', async () => {
@@ -5801,7 +5822,7 @@ async function route({ naarBoven = false } = {}) {
   });
   bovenaan.observe(app, { childList: true });
   const boekId = location.hash.match(/^#\/boek\/(\d+)$/);
-  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/voorkeuren': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken', '#/aantekeningen': aantVanBoeken ? 'boeken' : '' }[location.hash] || 'lijst';
+  const plek = { '#/toevoegen': 'toevoegen', '#/toevoegen/boek': 'toevoegen', '#/meerdere': 'toevoegen', '#/instellingen': 'instellingen', '#/covers': 'instellingen', '#/watisnieuw': 'instellingen', '#/voorkeuren': 'instellingen', '#/zoek': 'boeken', '#/boeken': 'boeken', '#/schrijvers': 'boeken', '#/aantekeningen': aantVanBoeken ? 'boeken' : '', '#/bijbel/aantekeningen': aantVanBoeken && bijbelAantVanProfiel ? 'boeken' : '' }[location.hash] || 'lijst';
   document.querySelectorAll('.balk a').forEach((a) => a.classList.toggle('actief', a.dataset.plek === plek));
   if (location.hash === '#/toevoegen') toonToevoegen();
   else if (location.hash === '#/toevoegen/boek') gekozenBoek ? toonBevestigen(gekozenBoek) : toonToevoegen();
@@ -7235,11 +7256,14 @@ async function toonBijbelAantekeningen() {
         </div>`;
     })
     .join('');
+  // Via Boeken › Aantekeningen: dezelfde kop met de balk Boeken | Schrijvers | Aantekeningen,
+  // zodat de pagina niet verspringt als je naar Bijbel wisselt.
+  const viaBoeken = bijbelAantVanProfiel && aantVanBoeken;
   app.innerHTML = `
-    <header class="kop">
+    ${viaBoeken ? `<header class="kop boeken-kop"><h1><span class="naam-nu">Aantekeningen</span><span class="naam-proef">${tweeKleur('Aan', 'tekeningen')}</span></h1>${weergaveKeuze('aantekeningen')}</header>` : `<header class="kop">
       <a class="terug" href="${bijbelAantVanProfiel ? (aantVanBoeken ? '#/aantekeningen' : '#/profiel') : '#/bijbel'}"><span class="pijl" aria-hidden="true">‹</span> ${bijbelAantVanProfiel ? (aantVanBoeken ? 'Aantekeningen' : 'Profiel') : 'De Bijbel'}</a>
       <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
-    </header>
+    </header>`}
     ${aantKeuze('bijbel')}
     ${
       lijst.length
