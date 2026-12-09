@@ -100,6 +100,7 @@ import {
   coverTelling,
   coverStand,
   synopsisTelling,
+  zoekSynopsisOpnieuw,
 } from './verrijken.js';
 
 const app = document.getElementById('app');
@@ -2227,6 +2228,7 @@ async function toonInstellingen() {
       <p class="verrijk-status" id="verrijk-status" hidden></p>
       <button class="tweede-knop" id="covers-opnieuw" hidden>Zoek opnieuw naar ontbrekende covers</button>
       <a class="tweede-knop" id="covers-nalopen" href="#/covers" hidden>Covers zelf nalopen</a>
+      <button class="tweede-knop" id="synopsis-opnieuw" hidden>Zoek de ontbrekende synopsissen</button>
       <div id="schrijvers-vak" hidden>
         <p class="zacht klein" id="schrijvers-telling"></p>
         <button class="tweede-knop" id="schrijvers-aanvullen">Zoek de ontbrekende schrijvers</button>
@@ -2407,6 +2409,14 @@ async function toonInstellingen() {
       melding(uit.gevonden ? `Schrijver aangevuld bij ${uit.gevonden} ${uit.gevonden === 1 ? 'boek' : 'boeken'}` : 'Geen schrijvers gevonden');
     });
   }
+  const synKnop = document.getElementById('synopsis-opnieuw');
+  synKnop.hidden = !(syn.totaal - syn.met);
+  synKnop.addEventListener('click', async () => {
+    synKnop.disabled = true;
+    const n = await zoekSynopsisOpnieuw();
+    synKnop.textContent = n ? `Bezig met ${n} ${n === 1 ? 'boek' : 'boeken'}…` : 'Alle boeken zijn al nagelopen';
+    melding(n ? 'De app zoekt nu op de achtergrond, ook bij Apple Books. Laat hem even open staan.' : 'Er staan al boeken in de wachtrij.');
+  });
   opnieuw.addEventListener('click', async () => {
     opnieuw.disabled = true;
     const n = await zonderCoverOpnieuw();

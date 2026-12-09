@@ -129,6 +129,7 @@ export function normaliseerBoek(b) {
     synopsis: typeof b.synopsis === 'string' ? b.synopsis : undefined,
     synopsisVertaald: b.synopsisVertaald === true || undefined,
     origineelGeprobeerd: b.origineelGeprobeerd === true || undefined,
+    appleGeprobeerd: b.appleGeprobeerd === true || undefined,
     toegevoegdOp: typeof b.toegevoegdOp === 'string' && !isNaN(Date.parse(b.toegevoegdOp)) ? b.toegevoegdOp : new Date().toISOString(),
     bron: tekst(b.bron) || 'backup',
     verrijkt: b.verrijkt !== false,

@@ -214,6 +214,12 @@ export async function vulSchrijversAan(bijStap = () => {}) {
 
 let synopsisBezig = false;
 
+// Nog een synopsis zoeken: nog nooit gezocht, of eerder niets gevonden en nog niet bij de
+// oorspronkelijke uitgave of bij Apple Books gekeken.
+function synopsisTeZoeken(b) {
+  return b.synopsis === undefined || (b.synopsis === '' && (!b.origineelGeprobeerd || !b.appleGeprobeerd));
+}
+
 // Boeken zonder synopsis-veld (undefined) krijgen er een, of '' als niemand er een heeft.
 // Een synopsis die al bestaat, wordt nooit overschreven.
 async function vulSynopsisAan() {
@@ -224,7 +230,7 @@ async function vulSynopsisAan() {
     // Elke keer in een andere volgorde, zodat een paar lastige boeken de rest niet ophouden.
     // Boeken met een Google-cover eerst: die kunnen rechtstreeks, ook bij een storing in het zoeken.
     // Ook boeken waar eerder niets gevonden werd, één keer opnieuw: nu met de oorspronkelijke uitgave erbij.
-    const zonder = schud(await db.boeken.filter((b) => b.synopsis === undefined || (b.synopsis === '' && !b.origineelGeprobeerd)).toArray()).sort(
+    const zonder = schud(await db.boeken.filter(synopsisTeZoeken).toArray()).sort(
       (a, b) => Boolean(googleId(b.coverUrl)) - Boolean(googleId(a.coverUrl))
     );
     let totaal = zonder.length;
@@ -264,6 +270,7 @@ async function vulSynopsisAan() {
         if ((b.synopsis === undefined || b.synopsis === '') && b.titel === boek.titel && b.toegevoegdOp === boek.toegevoegdOp) {
           b.synopsis = synopsis;
           b.origineelGeprobeerd = true;
+          b.appleGeprobeerd = true;
         }
       });
       klaar += 1;
@@ -313,7 +320,19 @@ export async function vertaalSynopsissen() {
 
 export async function synopsisTelling() {
   const alle = await db.boeken.toArray();
-  return { totaal: alle.length, met: alle.filter((b) => b.synopsis).length, open: alle.filter((b) => b.synopsis === undefined).length };
+  return { totaal: alle.length, met: alle.filter((b) => b.synopsis).length, open: alle.filter(synopsisTeZoeken).length };
+}
+
+// Knop in Instellingen: bij alle boeken zonder synopsis nog eens in alle bronnen zoeken.
+// Alleen lege synopsissen; een bestaande tekst wordt nooit overschreven.
+export async function zoekSynopsisOpnieuw() {
+  const leeg = await db.boeken.filter((b) => b.synopsis === '').primaryKeys();
+  await db.boeken.where('id').anyOf(leeg).modify((b) => {
+    delete b.origineelGeprobeerd;
+    delete b.appleGeprobeerd;
+  });
+  if (!bezig) vulSynopsisAan().then(vertaalSynopsissen);
+  return leeg.length;
 }
 
 // Boeken zonder cover opnieuw in de wachtrij zetten (knop in Instellingen).

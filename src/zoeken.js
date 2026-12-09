@@ -261,7 +261,11 @@ export async function zoekSynopsis(boek) {
   // Liefst een Nederlandse beschrijving.
   const metTekst = google.filter((k) => k.synopsis);
   const nl = metTekst.find((k) => k.taal === 'nl');
-  if (nl || metTekst[0]) return (nl || metTekst[0]).synopsis;
+  if (nl) return nl.synopsis;
+  // Geen Nederlandse tekst bij Google: eerst de flaptekst bij Apple Books (meestal Nederlands).
+  const apple = await zoekAppleSynopsis(boek);
+  if (apple) return apple;
+  if (metTekst[0]) return metTekst[0].synopsis;
   let werkTekst = '';
   if (olPad(boek.werk)) {
     try {
@@ -338,6 +342,49 @@ export async function zoekBoeken(tekst) {
   // Stabiele sortering: Nederlands eerst, verder de volgorde van de bronnen.
   resultaten.sort((a, b) => (b.taal === 'nl') - (a.taal === 'nl'));
   return resultaten.slice(0, 15);
+}
+
+// Apple Books: de boekwinkel van Apple heeft een open zoekdienst (gratis, zonder sleutel) met de
+// flaptekst van de uitgever, ook van veel Nederlandse boeken. Alleen een treffer waarvan titel én
+// schrijver kloppen telt. Rustig aan: Apple staat ongeveer twintig vragen per minuut toe.
+const APPLE_PAUZE = 3200;
+let appleVolgende = 0;
+export function appleZoekUrl(term, media) {
+  return `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=nl&media=${media}&limit=10`;
+}
+export function kiesAppleTekst(boek, resultaten = []) {
+  for (const r of resultaten) {
+    const kandidaat = { titel: r.trackName || r.collectionName || '', auteurs: [r.artistName || ''] };
+    if (!kandidaat.auteurs[0] || !vindDubbel(boek, [kandidaat])) continue;
+    const tekst = schoneTekst(r.description || r.longDescription || '');
+    if (tekst.length >= 40) return tekst;
+  }
+  return '';
+}
+export async function zoekAppleSynopsis(boek) {
+  const auteur = eersteAuteur(boek);
+  // Zonder schrijver is een treffer op alleen de titel te onzeker.
+  if (!boek.titel || !auteur) return '';
+  const hoofdtitel = boek.titel.split(':')[0].trim() || boek.titel;
+  for (const media of ['ebook', 'audiobook']) {
+    const wachten = appleVolgende - Date.now();
+    if (wachten > 0) await new Promise((r) => setTimeout(r, wachten));
+    appleVolgende = Date.now() + APPLE_PAUZE;
+    let res;
+    try {
+      res = await fetch(appleZoekUrl(`${hoofdtitel} ${auteur}`, media));
+    } catch {
+      throw new TijdelijkeFout('Apple Books niet bereikbaar', 0);
+    }
+    if (res.status === 403 || res.status === 429 || res.status >= 500) {
+      appleVolgende = Date.now() + 60000;
+      throw new TijdelijkeFout('Apple Books even te druk', res.status);
+    }
+    if (!res.ok) return '';
+    const tekst = kiesAppleTekst(boek, (await res.json().catch(() => ({}))).results);
+    if (tekst) return tekst;
+  }
+  return '';
 }
 
 // Tijdelijk: geen verbinding (0), sleutel of limiet (403), te druk (429), storing (5xx).
