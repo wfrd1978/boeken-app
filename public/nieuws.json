@@ -1,7 +1,25 @@
 {
-  "gemaakt": "2026-12-10",
+  "gemaakt": "2026-12-11",
   "week": "2026-week-50",
   "berichten": [
+    {
+      "id": "2026-12-09-vpro-25-non-fictieboeken",
+      "titel": "VPRO Boekengids kiest 25 non-fictieboeken van 2026",
+      "tekst": "Van een biografie van NSB-leider Mussert tot een vergeten Haagse dubbele moord: vijf recensenten kiezen elk vijf favorieten.",
+      "artikel": [
+        "De VPRO Boekengids heeft een lijst gemaakt van 25 non-fictieboeken uit 2026 die je volgens de redactie gelezen moet hebben. Vijf gespecialiseerde recensenten kozen elk vijf titels binnen hun eigen vakgebied: geschiedenis, biografieën, natuur, wetenschap en filosofie. De gids benadrukt dat het geen lijst van 'dé' beste boeken is, maar een greep uit een enorm aanbod.",
+        "Bij geschiedenis staat Mussert. Reis naar het kwaad van Auke Kok, een biografie van de NSB-leider die volgens de recensent leest als een duistere roman en voor het eerst ruim gebruikmaakt van het archiefmateriaal bij het NIOD. Ook gekozen: Goedvolk en de kop van Jut van Paul van der Steen, een true crime over een dubbele moord in Den Haag in 1872, waarbij de politie zelfs hulp zocht bij spiritisten.",
+        "Verder op de geschiedenislijst: Tegen het Westen van de Franse journalist Frédéric Martel, die in gesprek ging met critici van het Westen, en Dubbelleven van Maite Karssenberg, dat dit jaar de Libris Geschiedenis Prijs won.",
+        "Onder de biografieën staan onder meer een vuistdik levensverhaal van dichter Leo Vroman door Atte Jongstra en een portret van schilder Charley Toorop door Wessel Krul."
+      ],
+      "bron": "VPRO",
+      "url": "https://www.vpro.nl/artikelen/deze-25-non-fictieboeken-uit-2026-wil-je-gelezen-hebben",
+      "datum": "2026-12-09",
+      "schrijvers": [
+        "Auke Kok",
+        "Maite Karssenberg"
+      ]
+    },
     {
       "id": "2026-12-08-frank-miller-overleden",
       "titel": "Striptekenaar Frank Miller (69) overleden",
