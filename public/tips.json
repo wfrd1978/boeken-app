@@ -1,228 +1,215 @@
 {
-  "gemaakt": "2026-12-05",
-  "ronde": "2026-week-49",
+  "gemaakt": "2026-12-12",
+  "ronde": "2026-week-50",
   "tips": [
     {
-      "id": "2026w49-dagboek-uit-de-kampen",
+      "id": "2026w50-fentanyl",
       "soort": "nieuw",
-      "titel": "Dagboek uit de kampen",
+      "titel": "Fentanyl",
       "auteurs": [
-        "Nelly Mousset-Vos",
-        "Sylvie Bianchi-Vos"
+        "Teun Voeten"
       ],
-      "isbn": "9789464107067",
       "jaar": 2026,
-      "uitgever": "Horizon",
-      "reden": "Voor wie aangegrepen wordt door persoonlijke getuigenissen uit de Tweede Wereldoorlog.",
-      "synopsis": "Een Belgische operazangeres en verzetsvrouw wordt in 1943 in Parijs gearresteerd en belandt via gevangenissen in Ravensbrück en Mauthausen. In het geheim houdt ze een dagboek bij over het afscheid van haar dochters, het zware leven in de kampen en de solidariteit tussen gevangenen. Haar kleindochter vertelt daarnaast haar hele levensverhaal.",
-      "categorie": "Oorlog & geschiedenis"
-    },
-    {
-      "id": "2026w49-duitse-dagdromen",
-      "soort": "nieuw",
-      "titel": "Duitse dagdromen over het keizerrijk",
-      "auteurs": [
-        "Guy Hoeks"
-      ],
-      "isbn": "9789044661118",
-      "jaar": 2026,
-      "uitgever": "Prometheus",
-      "reden": "Voor wie wil begrijpen hoe radicale bewegingen een democratie van binnenuit bedreigen.",
-      "synopsis": "Een Duitse prins zou het brein zijn achter een complot om de regering omver te werpen en het keizerrijk te herstellen. Duitslandcorrespondent Guy Hoeks duikt in de wereld van de Reichsbürger, die de Bondsrepubliek niet erkennen, en zoekt naar de wortels van hun gedachtegoed.",
+      "reden": "Voor wie houdt van reportages die met eigen ogen kijken waar het echt misgaat.",
+      "synopsis": "Fotojournalist Teun Voeten reist naar Philadelphia, waar de fentanylcrisis hele straten heeft veranderd in een decor van verslaving en dood. Hij beschrijft wat hij daar ziet en zoekt uit hoe het zover kon komen. Een crisis met een half miljoen doden, van dichtbij verteld.",
       "categorie": "Journalistiek & samenleving"
     },
     {
-      "id": "2026w49-ik-zal-de-wereld-breken",
+      "id": "2026w50-poldercoke",
       "soort": "nieuw",
-      "titel": "Ik zal de wereld breken",
+      "titel": "Poldercoke",
       "auteurs": [
-        "Lex Noteboom"
-      ],
-      "jaar": 2026,
-      "uitgever": "A.W. Bruna",
-      "reden": "Voor wie houdt van actuele thrillers over technologie, macht en politiek.",
-      "synopsis": "Vlak bij Brussel wordt een verborgen begraafplaats ontdekt met honderden grafstenen die allemaal dezelfde naam dragen. De zoektocht naar de waarheid voert langs een moord en drie generaties, terwijl een crisis rond digitale identiteit het leven in Europa op zijn kop zet.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-maffia",
-      "soort": "nieuw",
-      "titel": "Maffia",
-      "auteurs": [
-        "Ryan Gingeras"
-      ],
-      "isbn": "9789401920469",
-      "jaar": 2026,
-      "uitgever": "Omniboek",
-      "reden": "Voor wie wil zien hoe georganiseerde misdaad verweven is met staten en economieën.",
-      "synopsis": "Van struikrovers tot hedendaagse maffiastaten: historicus Ryan Gingeras schetst een wereldgeschiedenis van de maffia. Hij laat zien dat misdaadorganisaties niet buiten de samenleving staan, maar juist meegroeien met bestaande machtsstructuren, industrialisatie en globalisering.",
-      "categorie": "Journalistiek & samenleving"
-    },
-    {
-      "id": "2026w49-het-cryptoparadijs",
-      "soort": "nieuw",
-      "titel": "Het cryptoparadijs",
-      "auteurs": [
+        "Joost van der Wegen",
         "Roel Janssen"
       ],
-      "isbn": "9789403139555",
       "jaar": 2026,
-      "uitgever": "Cargo",
-      "reden": "Voor wie houdt van thrillers over geld, fraude en de schaduwkant van de financiële wereld.",
-      "synopsis": "Bij een advocatenkantoor verdwijnt 22 miljoen. Financieel specialist Rick Reijnders moet uitzoeken wat er gebeurde voordat de pers er lucht van krijgt, en ontdekt dat het geld is omgezet in cryptomunten. Zijn speurtocht leidt hem naar El Salvador. De schrijver is financieel journalist.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-lucien-van-impe",
-      "soort": "nieuw",
-      "titel": "Lucien Van Impe",
-      "auteurs": [
-        "Filip Osselaer"
-      ],
-      "jaar": 2026,
-      "uitgever": "Lannoo",
-      "reden": "Voor wie houdt van wielergeschiedenis en het verhaal achter een grote klimmer.",
-      "synopsis": "Een biografie van de laatste Belgische winnaar van de Tour de France (1976), die zes keer de bolletjestrui won. Filip Osselaer baseert zich op lange gesprekken met de renner zelf en schetst een eigenzinnige klimmer en zijn tijd.",
-      "categorie": "Sport"
-    },
-    {
-      "id": "2026w49-jaap-stam",
-      "soort": "nieuw",
-      "titel": "Jaap Stam",
-      "auteurs": [
-        "Willem Vissers"
-      ],
-      "isbn": "9789048876334",
-      "jaar": 2026,
-      "uitgever": "Inside",
-      "reden": "Voor wie houdt van openhartige voetbalverhalen over een topcarrière met pieken en breuken.",
-      "synopsis": "Het levensverhaal van een van de beste Nederlandse verdedigers. Van zijn begin bij een amateurclub tot Manchester United, waar hij de treble won en daarna hard botste met Alex Ferguson, en verder met Oranje en Ajax.",
-      "categorie": "Sport"
-    },
-    {
-      "id": "2026w49-drive",
-      "soort": "nieuw",
-      "titel": "Drive",
-      "auteurs": [
-        "Christian Horner"
-      ],
-      "isbn": "9789402721591",
-      "jaar": 2026,
-      "uitgever": "HarperCollins",
-      "reden": "Voor wie de Formule 1 volgt en wil weten hoe een topteam van binnen werkt.",
-      "synopsis": "Christian Horner vertelt over zijn jeugd, zijn eigen jaren als coureur en zijn benoeming tot teambaas van Red Bull Racing. Onder zijn leiding groeide het team uit tot een van de succesvolste in de sport, met veertien wereldtitels.",
-      "categorie": "Sport"
-    },
-    {
-      "id": "2026w49-emotioneel-gezonde-discipelen",
-      "soort": "nieuw",
-      "titel": "Emotioneel gezonde discipelen",
-      "auteurs": [
-        "Peter Scazzero"
-      ],
-      "isbn": "9789083488592",
-      "jaar": 2026,
-      "uitgever": "Unravel Publishers",
-      "reden": "Voor wie Jezus wil volgen op een manier die je hele leven verandert, ook van binnen.",
-      "synopsis": "Veel kerken werken hard, maar mensen groeien nauwelijks. Volgens Scazzero komt dat doordat ons discipelschap te oppervlakkig blijft en geen ruimte laat voor verdriet, verlies en kwetsbaarheid. Met een persoonlijke test en zeven kenmerken laat hij zien hoe het dieper kan.",
-      "categorie": "Geloof & zingeving"
-    },
-    {
-      "id": "2026w49-de-profeet-en-de-idioot",
-      "soort": "nieuw",
-      "titel": "De profeet en de idioot",
-      "auteurs": [
-        "Jonas Jonasson"
-      ],
-      "isbn": "9789400519909",
-      "jaar": 2026,
-      "uitgever": "A.W. Bruna",
-      "reden": "Voor wie houdt van absurdistische humor met een satirische knipoog.",
-      "synopsis": "Een zelfverklaarde profeet en zijn broer belanden in een absurde tocht door Europa, Afrika en Amerika. Onderweg drijft Jonasson op zijn bekende manier de spot met corruptie en machtsmisbruik.",
-      "categorie": "Roman & humor"
-    },
-    {
-      "id": "2026w49-leef-geen-leugens",
-      "soort": "parel",
-      "titel": "Leef geen leugens",
-      "auteurs": [
-        "John Mark Comer"
-      ],
-      "isbn": "9789033803048",
-      "jaar": 2022,
-      "uitgever": "Ark Media",
-      "reden": "Voor wie zoekt naar praktische spiritualiteit en een geloof dat standhoudt in een drukke wereld.",
-      "synopsis": "Comer beschrijft drie vijanden die je innerlijke vrede ondermijnen: de leugens van de duivel, de verlangens van het vlees en de druk van de cultuur om je heen. Hij laat zien hoe je ze herkent en met oude geestelijke gewoonten kunt weerstaan.",
-      "categorie": "Geloof & zingeving"
-    },
-    {
-      "id": "2026w49-de-partizaan",
-      "soort": "parel",
-      "titel": "De partizaan",
-      "auteurs": [
-        "Patrick Worrall"
-      ],
-      "isbn": "9789021030319",
-      "jaar": 2022,
-      "uitgever": "Luitingh-Sijthoff",
-      "reden": "Voor wie houdt van spionagethrillers waarin de Tweede Wereldoorlog en de Koude Oorlog samenkomen.",
-      "synopsis": "Londen, 1961. Twee jonge schaaktalenten, Yulia en Michael, ontmoeten elkaar en raken verstrikt in een spel van spionnen. Een voormalige verzetsstrijder zit hen op de hielen en een Sovjetspion houdt alles in de gaten, terwijl oude rekeningen uit de oorlog nog niet zijn vereffend.",
-      "categorie": "Thriller & spanning"
-    },
-    {
-      "id": "2026w49-de-jongen-die-zijn-vader-volgde",
-      "soort": "parel",
-      "titel": "De jongen die zijn vader naar Auschwitz volgde",
-      "auteurs": [
-        "Jeremy Dronfield"
-      ],
-      "jaar": 2019,
-      "uitgever": "Boekerij",
-      "reden": "Voor wie geraakt wordt door waargebeurde verhalen over moed en trouw in de kampen.",
-      "synopsis": "Een Joodse vader en zoon uit Wenen worden in 1939 naar Buchenwald gestuurd. Als de vader naar Auschwitz moet, weigert de zoon hem alleen te laten en gaat vrijwillig mee. Het boek is gebaseerd op het geheime dagboek van de vader en uitgebreid archiefonderzoek.",
-      "categorie": "Oorlog & geschiedenis"
-    },
-    {
-      "id": "2026w49-bloedfraude",
-      "soort": "parel",
-      "titel": "Bloedfraude",
-      "auteurs": [
-        "John Carreyrou"
-      ],
-      "isbn": "9789401609852",
-      "jaar": 2018,
-      "uitgever": "Xander",
-      "reden": "Voor wie houdt van onderzoeksjournalistiek die een groot bedrog ontmaskert.",
-      "synopsis": "Een jonge ondernemer belooft met één druppel bloed tientallen tests te kunnen doen en haalt miljarden op in Silicon Valley. Journalist John Carreyrou ontdekte dat de techniek niet werkte en reconstrueert hoe het bedrijf investeerders, artsen en patiënten misleidde.",
+      "reden": "Voor wie wil begrijpen hoe de drugshandel de Nederlandse samenleving binnendringt.",
+      "synopsis": "Twee misdaadjournalisten die jarenlang de georganiseerde misdaad volgden, laten zien hoe de cocaïnehandel is uitgegroeid tot een machtssysteem met miljarden. Van geïnfiltreerde havenbedrijven en geronselde jongeren tot liquidaties en aanslagen. Centraal staat een prikkelende vraag: moet cocaïne worden gelegaliseerd om criminelen hun verdienmodel af te pakken?",
       "categorie": "Journalistiek & samenleving"
     },
     {
-      "id": "2026w49-angstige-mensen",
-      "soort": "parel",
-      "titel": "Angstige mensen",
+      "id": "2026w50-vrijstaat",
+      "soort": "nieuw",
+      "titel": "Vrijstaat",
+      "auteurs": [
+        "Lena Sundström",
+        "Jens Mikkelsen"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van Scandinavische thrillers waarin journalisten de waarheid boven water halen.",
+      "synopsis": "In Malmö wordt een bekende opiniemaker dood gevonden en de politie gaat uit van een roofmoord. Journalist Sven vermoedt dat ze iets wist wat haar het leven kostte. Samen met zijn jeugdliefde, een buitenlandcorrespondent, raakt hij verstrikt in een gevaarlijke zoektocht. Het debuut van twee Zweedse journalisten werd bekroond als beste Zweedse thrillerdebuut.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w50-mijn-duistere-gebed",
+      "soort": "nieuw",
+      "titel": "Mijn duistere gebed",
+      "auteurs": [
+        "S.A. Cosby"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van rauwe, sfeervolle misdaadverhalen uit het zuiden van Amerika.",
+      "synopsis": "Nathan Waymaker werkt bij het uitvaartcentrum van zijn neef en staat in zijn stadje bekend als de man die helpt als niets anders meer werkt. Wanneer een geliefde predikant dood wordt gevonden, vragen de kerkleden hem te voorkomen dat de zaak in de doofpot verdwijnt. Wat een eenvoudige klus lijkt, wordt al snel levensgevaarlijk.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w50-daad-van-verzet",
+      "soort": "nieuw",
+      "titel": "Tom Clancy Daad van verzet",
+      "auteurs": [
+        "Brian Andrews",
+        "Jeffrey Wilson"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van geopolitieke thrillers vol inlichtingenwerk en militaire spanning.",
+      "synopsis": "Een Russische onderzeeër vaart onverwacht uit, met een onbekende missie en onduidelijke wapens aan boord. Jack Ryan is inmiddels president van de Verenigde Staten, en de gevaarlijke taak om de plannen te achterhalen komt bij een nieuwe generatie Ryans te liggen. Een nieuw verhaal in de wereld van Tom Clancy.",
+      "categorie": "Thriller & spanning"
+    },
+    {
+      "id": "2026w50-sherida",
+      "soort": "nieuw",
+      "titel": "Sherida",
+      "auteurs": [
+        "Peter van der Meeren",
+        "Trijnie Duut"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van openhartige sportverhalen over de prijs van topsport.",
+      "synopsis": "Sherida Spitse speelde 248 interlands, een Europees record, en is een boegbeeld van het Nederlandse vrouwenvoetbal. Naast haar sportieve hoogtepunten vertelt ze openhartig over haar zwaarste periode, waarin ze grote bedragen vergokte. Een eerlijk verhaal over toewijding, moederschap en de schaduwkant van succes.",
+      "categorie": "Sport"
+    },
+    {
+      "id": "2026w50-ravage",
+      "soort": "nieuw",
+      "titel": "Ravage",
+      "auteurs": [
+        "Nick Klaessens"
+      ],
+      "isbn": "9789062226139",
+      "jaar": 2026,
+      "uitgever": "Volt",
+      "reden": "Voor wie wielrennen volgt en wil weten wat er na een zwaar ongeluk met renners gebeurt.",
+      "synopsis": "In 2016 rijdt een spookrijder zes renners van Giant-Alpecin tijdens een training in Spanje van de weg. Journalist Nick Klaessens zag het gebeuren vanuit de volgwagen en verleende eerste hulp. Tien jaar later zoekt hij alle betrokkenen op, onder wie John Degenkolb en Warren Barguil, en onderzoekt hij wat trauma met een carrière en een leven doet.",
+      "categorie": "Sport"
+    },
+    {
+      "id": "2026w50-toos-van-der-valk",
+      "soort": "nieuw",
+      "titel": "Toos van der Valk, mijn ontvoering",
+      "auteurs": [
+        "Elle van Rijn"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van waargebeurde misdaadverhalen, verteld door wie het zelf meemaakte.",
+      "synopsis": "In november 1982 werd Toos van der Valk uit haar huis in Nuland ontvoerd en bijna drie weken vastgeketend in een tentje in een flat in België. Na betaling van dertien miljoen gulden losgeld kwam ze vrij. Voor het eerst vertelt ze haar hele verhaal, opgetekend door Elle van Rijn.",
+      "categorie": "Biografie & levensverhaal"
+    },
+    {
+      "id": "2026w50-vertel-onze-kinderen",
+      "soort": "nieuw",
+      "titel": "Vertel onze kinderen hoeveel ik van ze hou",
+      "auteurs": [
+        "Yoeri van Haaften"
+      ],
+      "jaar": 2026,
+      "reden": "Voor wie houdt van eerlijke levensverhalen die een moeilijk onderwerp bespreekbaar maken.",
+      "synopsis": "Yoeri van Haaften en Annemarie Litjens leken alles te hebben, tot Annemarie uit het leven stapte. In haar teksten en afscheidsbrieven vindt hij antwoorden over haar verborgen depressie. Op haar verzoek maakt hij mentale gezondheid bespreekbaar en schrijft hij hun verhaal op, met haar eigen brieven erbij.",
+      "categorie": "Biografie & levensverhaal"
+    },
+    {
+      "id": "2026w50-mijn-vrienden",
+      "soort": "nieuw",
+      "titel": "Mijn vrienden",
       "auteurs": [
         "Fredrik Backman"
       ],
-      "isbn": "9789021462394",
-      "jaar": 2024,
-      "uitgever": "Volt",
-      "reden": "Voor wie houdt van humor met een warm hart en een verrassende plot.",
-      "synopsis": "Een mislukte bankoverval eindigt in een gijzeling tijdens een bezichtiging van een appartement. Als de politie binnenvalt, is de gijzelnemer verdwenen. De verhoren van de bonte verzameling getuigen zijn tegelijk hilarisch en ontroerend.",
+      "jaar": 2026,
+      "reden": "Voor wie houdt van warme verhalen met humor en een brok in de keel.",
+      "synopsis": "Een jonge kunstenaar wil weten wie de drie kleine figuurtjes zijn op het eind van een pier in een beroemd schilderij. Het spoor leidt naar vier tieners die jaren eerder hun moeilijke thuissituaties ontvluchtten op die verlaten pier. Een verhaal over vriendschap, loyaliteit en kleine daden van rebellie.",
       "categorie": "Roman & humor"
     },
     {
-      "id": "2026w49-ik-zlatan",
+      "id": "2026w50-de-weg-volgen",
       "soort": "parel",
-      "titel": "Ik, Zlatan",
+      "titel": "De weg volgen",
       "auteurs": [
-        "Zlatan Ibrahimović",
-        "David Lagercrantz"
+        "John Mark Comer"
       ],
-      "jaar": 2012,
+      "isbn": "9789033809699",
+      "jaar": 2024,
+      "uitgever": "Ark Media",
+      "reden": "Voor wie geloof wil omzetten in een praktische, dagelijkse manier van leven.",
+      "synopsis": "Comer beschrijft wat het betekent om leerling van Jezus te zijn: bij Hem zijn, op Hem gaan lijken en doen wat Hij deed. Hij laat zien hoe vaste gewoonten en oefeningen daarbij helpen. Er is ook een werkboek om het samen in een groep te bespreken.",
+      "categorie": "Geloof & zingeving"
+    },
+    {
+      "id": "2026w50-eindelijk-thuis",
+      "soort": "parel",
+      "titel": "Eindelijk thuis",
+      "auteurs": [
+        "Henri Nouwen"
+      ],
+      "jaar": 2016,
+      "uitgever": "Lannoo",
+      "reden": "Voor wie houdt van rustige, diepe spiritualiteit die dicht bij het eigen leven komt.",
+      "synopsis": "Een schilderij van Rembrandt over de terugkeer van de verloren zoon werd voor Henri Nouwen het begin van een geestelijke zoektocht. Vanuit zijn eigen ervaringen kijkt hij naar de vader, de oudste en de jongste zoon. Een klassieker over de onvoorwaardelijke liefde van God, wereldwijd meer dan een miljoen keer verkocht.",
+      "categorie": "Geloof & zingeving"
+    },
+    {
+      "id": "2026w50-ik-ontsnapte-uit-auschwitz",
+      "soort": "parel",
+      "titel": "Ik ontsnapte uit Auschwitz",
+      "auteurs": [
+        "Rudolf Vrba"
+      ],
+      "isbn": "9789401920865",
+      "jaar": 2025,
+      "uitgever": "De Fontein",
+      "reden": "Voor wie waargebeurde oorlogsverhalen wil lezen van iemand die het zelf overleefde.",
+      "synopsis": "In 1942 wordt de Slowaakse Jood Rudolf Vrba naar Auschwitz gedeporteerd. Op 7 april 1944 ontsnapt hij samen met Alfred Wetzler, om de wereld te vertellen wat er in het kamp gebeurt. Zijn ooggetuigenverslag van het kampleven en de vlucht is een van de belangrijkste getuigenissen over Auschwitz.",
+      "categorie": "Oorlog & geschiedenis"
+    },
+    {
+      "id": "2026w50-de-boekenbewaarster",
+      "soort": "parel",
+      "titel": "De boekenbewaarster van Auschwitz",
+      "auteurs": [
+        "Dita Kraus"
+      ],
+      "isbn": "9789049210939",
+      "jaar": 2026,
+      "uitgever": "Boekerij",
+      "reden": "Voor wie houdt van persoonlijke getuigenissen over moed in de zwaarste omstandigheden.",
+      "synopsis": "Dita Kraus werd in 1929 in Praag geboren en overleefde Theresienstadt, Auschwitz en Bergen-Belsen. In het kamp bewaakte ze de paar boeken die gevangenen langs de bewakers hadden gesmokkeld. Ze vertelt over haar jeugd, de kampen en haar leven daarna in Israël. Eerder verschenen onder de titel Dita.",
+      "categorie": "Oorlog & geschiedenis"
+    },
+    {
+      "id": "2026w50-het-plan",
+      "soort": "parel",
+      "titel": "Het plan",
+      "auteurs": [
+        "Nando Boers"
+      ],
+      "isbn": "9789026370700",
+      "jaar": 2025,
       "uitgever": "Ambo|Anthos",
-      "reden": "Voor wie houdt van rauwe, eerlijke levensverhalen van topsporters.",
-      "synopsis": "Zlatan Ibrahimović vertelt hoe hij opgroeide in een probleemwijk in Malmö, waar hij als lastige jongen werd weggezet, en hoe hij zich met talent en koppigheid opwerkte tot een van de grootste spitsen van zijn tijd. Openhartig over zijn woede, zijn twijfels en zijn trainers.",
+      "reden": "Voor wie wielrennen volgt en wil zien hoe een topploeg van binnenuit werkt.",
+      "synopsis": "Nando Boers trok jarenlang op met Team Jumbo-Visma en beschrijft van binnenuit hoe de ploeg met een bijna maniakale planmatige aanpak uitgroeide tot de beste wielerploeg ter wereld. Het boek won de Nico Scheepmaker Beker voor het beste sportboek.",
       "categorie": "Sport"
+    },
+    {
+      "id": "2026w50-vaderland",
+      "soort": "parel",
+      "titel": "Vaderland",
+      "auteurs": [
+        "Robert Harris"
+      ],
+      "isbn": "9789023495048",
+      "jaar": 2015,
+      "uitgever": "Cargo",
+      "reden": "Voor wie houdt van historische thrillers die spelen met de vraag 'wat als?'.",
+      "synopsis": "Berlijn, 1964: Hitler heeft de oorlog gewonnen. Rechercheur Xavier March onderzoekt de dood van een man die in een meer is gevonden. Hij stuit op een gruwelijk spoor van corruptie en Zwitserse bankiers dat naar het hart van het Derde Rijk leidt.",
+      "categorie": "Thriller & spanning"
     }
   ],
   "bijwerkingen": []
