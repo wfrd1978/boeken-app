@@ -104,6 +104,13 @@ import {
   zoekSynopsisOpnieuw,
 } from './verrijken.js';
 
+// Het leesplan 'De Bijbel in twee jaar' en de Bijbelaantekeningen staan sinds 13 december 2026 uit:
+// die zitten nu in de aparte Bijbel-app op de iPad. Lezen in De Bijbel kan hier gewoon.
+// De code en de gegevens (voortgang, aantekeningen, statistieken) blijven bewaard en gaan mee in
+// de backup. Zet een schakelaar op true om het onderdeel terug te halen.
+const LEESPLAN_AAN = false;
+const BIJBEL_AANT_AAN = false;
+
 const app = document.getElementById('app');
 
 // Service worker: zorgt dat de app ook zonder internet opent.
@@ -491,7 +498,7 @@ async function bijbelRegel() {
   const nu = huidigeDag(rooster ?? [], v);
   const gelezen = telKlaar(rooster ?? [], v);
   const alle = await bijbelVertalingen().catch(() => []);
-  const plan = gelezen ? `Dag ${nu.dag} van 730` : '';
+  const plan = LEESPLAN_AAN && gelezen ? `Dag ${nu.dag} van 730` : '';
   // Per vertaling een echte kaft: de uitgave in de winkel (NBV, BGT), anders de kaft uit de epub,
   // anders een groen kaftje met de afkorting. De vertaling waarin je leest ligt vooraan.
   const wacht = (p) => Promise.race([p.catch(() => ''), new Promise((r) => setTimeout(() => r(''), 1500))]);
@@ -1741,7 +1748,7 @@ function startHtml(boeken, profiel = {}) {
                </div>
              </div>`
       }`,
-    bijbel: () => '<div id="bijbel-vak"></div>',
+    bijbel: () => (LEESPLAN_AAN ? '<div id="bijbel-vak"></div>' : ''),
     nieuws: () => '<section class="nieuws" id="nieuws-rij" hidden></section>',
     gelezen: () => rijHtml('<span class="naam-nu">Onlangs gelezen</span><span class="naam-proef">Gelezen</span>', gelezen, 'Gelezen'),
     tips: () => '<section class="rij" id="tips-rij" hidden></section>',
@@ -1808,7 +1815,7 @@ function startHtml(boeken, profiel = {}) {
           actueelInrichtenOpen
             ? `<div class="inrichten-vak" id="inrichten">
                  <p class="zacht klein">Zet blokken aan of uit. Houd ⠿ vast en sleep een blok naar zijn plek.</p>
-                 ${inrichtenHtml(INRICHTEN.indeling(), veilig)}
+                 ${inrichtenHtml(INRICHTEN.indeling().filter((b) => LEESPLAN_AAN || b.id !== 'bijbel'), veilig)}
                </div>`
             : ''
         }
@@ -1842,7 +1849,7 @@ async function toonLijst(pagina = 'start') {
             : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" /></svg>'
       }</a>
     </header>
-    ${boeken.length ? startHtml(boeken, profiel) : `${inSafari() ? safariHtml() : ''}${INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? '<div id="bijbel-vak"></div>' : ''}${leeg}`}
+    ${boeken.length ? startHtml(boeken, profiel) : `${inSafari() ? safariHtml() : ''}${LEESPLAN_AAN && INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? '<div id="bijbel-vak"></div>' : ''}${leeg}`}
   `;
     if (!boeken.length) return void vulBijbelKaart().catch(() => {});
   document.getElementById('jaar-later')?.addEventListener('click', (e) => {
@@ -1949,7 +1956,7 @@ async function toonLijst(pagina = 'start') {
 
   // De Bijbel als vaste regel bovenaan (bij Alles en Aan het lezen), als je meedoet met het
   // leesplan. Geen boek in je kast: telt niet mee in aantallen, statistieken of Wrapped.
-  const bijbelRij = INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? await bijbelRegel().catch(() => '') : '';
+  const bijbelRij = !LEESPLAN_AAN || INRICHTEN.indeling().find((b) => b.id === 'bijbel')?.aan ? await bijbelRegel().catch(() => '') : '';
   if (nr !== schermNr) return;
 
   const teken = () => {
@@ -3267,7 +3274,7 @@ async function toonVoorkeuren(stap = 1) {
   const vertaald = stap === 5 ? await bijbelVertalingen().catch(() => []) : [];
   if (nr !== schermNr) return;
   // Wie niet meedoet met het leesrooster, is na stap 4 klaar.
-  const laatste = stap >= 4 && !meeBijbel ? 4 : VOORKEUR_STAPPEN;
+  const laatste = !LEESPLAN_AAN ? 3 : stap >= 4 && !meeBijbel ? 4 : VOORKEUR_STAPPEN;
   const inhoud = {
     1: `
       <h1>Hoe heet je?</h1>
@@ -3704,7 +3711,7 @@ async function toonAantekeningen() {
       <h1>${tweeKleur('Aan', 'tekeningen')}</h1>
     </header>`
     }
-    ${(await bijbelAantekeningen().catch(() => [])).length || (await bijbelInfo().catch(() => null)) ? aantKeuze('boeken') : ''}
+    ${BIJBEL_AANT_AAN && ((await bijbelAantekeningen().catch(() => [])).length || (await bijbelInfo().catch(() => null))) ? aantKeuze('boeken') : ''}
     ${
       met.length
         ? `<div class="aant-bediening">
@@ -5867,8 +5874,8 @@ async function route({ naarBoven = false } = {}) {
     if (nr === schermNr && vanSchrijver && scrollPlekken['#/schrijvers']) window.scrollTo(0, scrollPlekken['#/schrijvers']);
   }
   else if (location.hash === '#/bijbel') toonBijbel();
-  else if (location.hash === '#/bijbel/rooster') toonBijbelRooster();
-  else if (location.hash === '#/bijbel/aantekeningen') toonBijbelAantekeningen();
+  else if (location.hash === '#/bijbel/rooster') LEESPLAN_AAN ? toonBijbelRooster() : location.replace('#/bijbel');
+  else if (location.hash === '#/bijbel/aantekeningen') BIJBEL_AANT_AAN ? toonBijbelAantekeningen() : location.replace('#/aantekeningen');
   else if (location.hash === '#/lezer') toonLezer();
   else if (location.hash === '#/kobo') toonKoboCheck();
   else if (location.hash.startsWith('#/schrijver/')) {
@@ -6575,7 +6582,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     }
     bewaarLeesplek(d.code, d.hoofdstuk);
     const notities = sorteerAantekeningen((await bijbelAantekeningen()).filter((a) => a.code === d.code && a.hoofdstuk === d.hoofdstuk));
-    const metNotitie = (v) => notities.some((a) => a.vers && inBereik(v, a.vers));
+    const metNotitie = (v) => BIJBEL_AANT_AAN && notities.some((a) => a.vers && inBereik(v, a.vers));
 
     let laatste = null;
     const binnen = (v) => {
@@ -6609,7 +6616,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
 
     // Aantekeningen bij dit hoofdstuk.
     const plekTekst = (a) => `${naam} ${d.hoofdstuk}${a.vers ? `:${a.vers}` : ''}`;
-    const notitiesHtml = `
+    const notitiesHtml = !BIJBEL_AANT_AAN ? '' : `
       <section class="bl-notities">
         <div class="bl-notities-kop"><h3>Aantekeningen</h3><button class="link-knop" data-notitie-nieuw>+ Aantekening</button></div>
         ${notities
@@ -6657,7 +6664,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
     // Onderaan altijd een kaart naar het leesplan, met je voortgang.
     const planRooster = rooster ?? (await haalBijbelRooster());
     const planKlaar = planRooster ? telKlaar(planRooster, await bijbelVoortgang()) : 0;
-    const planKaart = leesplanKaart(planKlaar);
+    const planKaart = LEESPLAN_AAN ? leesplanKaart(planKlaar) : '';
     vak.innerHTML = `
       <h2 class="bl-titel">${veilig(naam)} ${d.hoofdstuk}${bereik ? `<small>: ${veilig(bereik)}</small>` : ''}</h2>
       ${html}
@@ -6714,7 +6721,7 @@ async function openBijbelLezer({ reeks = [], start = 0, los = null, e = null }) 
       ev.preventDefault();
       return sluit('#/bijbel/rooster');
     }
-    const versEl = t.closest('.bl-vers');
+    const versEl = BIJBEL_AANT_AAN && t.closest('.bl-vers');
     if (versEl && !t.closest('a, button')) {
       if (window.getSelection()?.toString()) return; // tekst aan het selecteren
       const ns = nummers(versEl.dataset.v).filter((n) => n > 0);
@@ -6828,7 +6835,7 @@ async function toonBijbel() {
   // Rustige kop: de vertaling als klein knopje naast de titel (tik: kies een andere).
   const kop = `
     <header class="kop">
-      <a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Actueel</a>
+      ${LEESPLAN_AAN ? '<a class="terug" href="#/"><span class="pijl" aria-hidden="true">‹</span> Actueel</a>' : '<a class="terug" href="#/boeken"><span class="pijl" aria-hidden="true">‹</span> Boeken</a>'}
       <div class="bb-titelrij"><h1>${tweeKleur('De ', 'Bijbel')}</h1>${info ? keuzeVertaling : ''}</div>
     </header>`;
   const nt = Math.max(0, boeken.findIndex(([c]) => c === EERSTE_NT));
@@ -6877,7 +6884,7 @@ async function toonBijbel() {
   const planKlaar = telKlaar((await haalBijbelRooster()) ?? [], await bijbelVoortgang());
   const aantN = (await bijbelAantekeningen()).length;
   app.innerHTML = `${kop}
-    ${leesplanKaart(planKlaar, ' bb-plan')}
+    ${LEESPLAN_AAN ? leesplanKaart(planKlaar, ' bb-plan') : ''}
     ${!info ? `<p class="zacht bb-vertaling">BasisBijbel · opent in een venster · <a href="#/instellingen" class="bb-eigen">eigen Bijbel inladen</a></p>` : ''}
     ${
       plek && aantallen[plek.code]
@@ -6886,9 +6893,13 @@ async function toonBijbel() {
            </button>`
         : ''
     }
-    <div class="bb-snel">
+    ${
+      BIJBEL_AANT_AAN
+        ? `<div class="bb-snel">
       <a href="#/bijbel/aantekeningen">Aantekeningen <small>${aantN}</small> <b aria-hidden="true">›</b></a>
-    </div>
+    </div>`
+        : ''
+    }
     <div class="zoek-vak bb-zoek"><input type="search" id="bb-zoek" placeholder="Zoek, bijvoorbeeld Jesaja 58" autocomplete="off" enterkeyhint="search" /></div>
     <div id="bb-sprong"></div>
     <nav class="weergave bb-testament" aria-label="Kies Oude of Nieuwe Testament">
@@ -7367,9 +7378,9 @@ async function tekenBijbelInstelling() {
         )
         .join('')}</ul>
        <label class="tweede-knop bestand-knop">+ Vertaling toevoegen<input type="file" id="bijbel-bestand" accept=".epub,application/epub+zip" hidden /></label>
-       <p class="zacht klein">Bij De Bijbel in twee jaar en via Open de Bijbel lees je in de gekozen vertaling; in de lezer wissel je bovenaan. Aantekeningen horen bij het vers, dus je ziet ze in elke vertaling. De tekst staat alleen op deze telefoon: niet in de backup en niet online; na een nieuwe telefoon laad je de bestanden opnieuw in.</p>
+       <p class="zacht klein">Via Open de Bijbel (of De Bijbel bovenaan Mijn boeken) lees je in de gekozen vertaling; in de lezer wissel je bovenaan. De tekst staat alleen op deze telefoon: niet in de backup en niet online; na een nieuwe telefoon laad je de bestanden opnieuw in.</p>
        <p><a class="link-knop" href="#/bijbel">Open de Bijbel ›</a></p>`
-    : `<p>Heb je een Bijbel als e-book (epub, zonder kopieerbeveiliging)? Laad hem hier in, dan lees je De Bijbel in twee jaar in de app zelf. Anders opent de BasisBijbel in een venster. Later kun je er meer vertalingen bij zetten.</p>
+    : `<p>Heb je een Bijbel als e-book (epub, zonder kopieerbeveiliging)? Laad hem hier in, dan lees je de Bijbel in de app zelf. Anders opent de BasisBijbel in een venster. Later kun je er meer vertalingen bij zetten.</p>
        <p class="zacht klein">De tekst blijft op deze telefoon: niet in de backup, niet online.</p>
        <label class="tweede-knop bestand-knop">Kies epub-bestand<input type="file" id="bijbel-bestand" accept=".epub,application/epub+zip" hidden /></label>`;
   vak.querySelectorAll('[data-vertaling]').forEach((k) =>
@@ -7536,7 +7547,7 @@ wrappedOpenen()
     // Anders, aan het begin van een nieuwe maand: het overzicht van je Bijbelmaand.
     if (!moetWatIsNieuwTonen(localStorage)) {
       return setTimeout(() => {
-        if (['', '#/'].includes(location.hash) && !document.querySelector('.wn-laag, .bijbel-venster')) bijbelMaandVanzelf().catch(() => {});
+        if (LEESPLAN_AAN && ['', '#/'].includes(location.hash) && !document.querySelector('.wn-laag, .bijbel-venster')) bijbelMaandVanzelf().catch(() => {});
       }, 1500);
     }
     setTimeout(async () => {
