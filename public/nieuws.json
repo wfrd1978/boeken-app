@@ -1,7 +1,27 @@
 {
-  "gemaakt": "2026-12-11",
-  "week": "2026-week-50",
+  "gemaakt": "2026-12-17",
+  "week": "2026-week-51",
   "berichten": [
+    {
+      "id": "2026-12-12-five-decembers-chalamet-guadagnino",
+      "titel": "Timothée Chalamet en Luca Guadagnino verfilmen Five Decembers",
+      "tekst": "De misdaadroman van James Kestrel, die eindigt bij de aanval op Pearl Harbor, wordt een film van Universal.",
+      "artikel": [
+        "Five Decembers, de misdaadroman van James Kestrel, wordt verfilmd door regisseur Luca Guadagnino met Timothée Chalamet in de hoofdrol. Volgens het Amerikaanse vakblad Deadline was er een felle strijd om de rechten, die Universal heeft binnengehaald. Chalamet en Guadagnino werkten eerder samen aan Call Me By Your Name en Bones and All.",
+        "Het boek volgt rechercheur Joe McGrady in Honolulu, die een gruwelijke dubbele moord moet onderzoeken. Het spoor van de verdachte brengt hem naar Hongkong, en daarmee belandt hij midden in de gebeurtenissen van 7 december 1941, de dag van de Japanse aanval op Pearl Harbor.",
+        "Het scenario komt van Scott Neustadter en Michael H. Weber, de schrijvers van 500 Days of Summer. Guadagnino was al langer aan het project verbonden; volgens Flickering Myth maakte de komst van Chalamet de verfilming tot een gewild project. Wanneer de opnames beginnen en wanneer de film uitkomt, is nog niet bekend."
+      ],
+      "bron": "Flickering Myth",
+      "url": "https://www.flickeringmyth.com/timothee-chalamet-and-luca-guadagnino-reuniting-for-five-decembers/",
+      "datum": "2026-12-12",
+      "schrijvers": [
+        "James Kestrel"
+      ],
+      "boek": {
+        "titel": "Five Decembers",
+        "auteur": "James Kestrel"
+      }
+    },
     {
       "id": "2026-12-09-vpro-25-non-fictieboeken",
       "titel": "VPRO Boekengids kiest 25 non-fictieboeken van 2026",
