@@ -4633,13 +4633,27 @@ function nieuwsBeeldHtml(beeld, groot = false) {
   return `<img class="nb-${beeld.soort}${groot ? ' nb-groot' : ''}" src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" data-bij-fout="weg" />`;
 }
 
+// Een foto van een andere schrijver uit het bericht dan 'vermijd' (niet bewaard).
+async function anderNieuwsBeeld(b, vermijd) {
+  for (const naam of (b.schrijvers ?? []).slice(0, 4)) {
+    const info = (await schrijverGegevens(naam).catch(() => null))?.info;
+    if (info?.foto && info.foto !== vermijd && veiligeUrl(info.foto)) return { src: info.foto, soort: 'foto', url: info.url || '' };
+  }
+  return null;
+}
+
 // Vult de beeldvakjes in een lijst, één voor één (rustig voor Wikipedia en Google).
 async function vulNieuwsBeelden(vak, berichten) {
   if (!proefAan()) return;
+  let vorige = null;
   for (const b of berichten) {
     const plek = vak.querySelector(`.nieuws-beeld[data-nieuws="${CSS.escape(b.id)}"]`);
     if (!plek) continue;
-    const beeld = await nieuwsBeeld(b);
+    let beeld = await nieuwsBeeld(b);
+    // Twee berichten onder elkaar met dezelfde foto staat rommelig: dan een andere schrijver
+    // uit het bericht, en anders geen beeld.
+    if (beeld && beeld.src === vorige) beeld = await anderNieuwsBeeld(b, vorige);
+    vorige = beeld?.src ?? null;
     if (!beeld || !plek.isConnected) continue;
     plek.innerHTML = nieuwsBeeldHtml(beeld);
     plek.hidden = false;
