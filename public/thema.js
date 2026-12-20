@@ -31,6 +31,15 @@
 
   // Het ontwerp 'Uitgelezen': de klasse 'proef' zet het aan (de naam stamt uit de proefperiode).
   document.documentElement.classList.add('proef');
+  // Het startscherm met de animatie één keer per dag: daarna opent de app meteen.
+  try {
+    var nu = new Date();
+    var dag = nu.getFullYear() + '-' + (nu.getMonth() + 1) + '-' + nu.getDate();
+    if (localStorage.getItem('startschermDag') === dag) document.documentElement.classList.add('zonder-start');
+    else localStorage.setItem('startschermDag', dag);
+  } catch (e) {
+    // Geen opslag: dan gewoon elke keer het startscherm.
+  }
   // De letter alvast ophalen, voor het startscherm.
   var l = document.createElement('link');
   l.rel = 'preload';

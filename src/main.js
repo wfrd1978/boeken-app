@@ -6072,7 +6072,7 @@ document.addEventListener('visibilitychange', () => {
 function startschermWeg() {
   const scherm = document.getElementById('startscherm');
   if (!scherm) return;
-  if (!proefAan() || !scherm.animate) return scherm.remove();
+  if (!proefAan() || !scherm.animate || document.documentElement.classList.contains('zonder-start')) return scherm.remove();
   setTimeout(() => {
     scherm.style.pointerEvents = 'none';
     scherm.classList.add('gaat');

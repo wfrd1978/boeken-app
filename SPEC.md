@@ -384,3 +384,4 @@ Fase 2: startscherm, synopsis en profiel zijn klaar (stap 10–12); boekentips (
 | 2026-12-09 | Schrijvers: bekende foto's meteen getoond, zonder eerst de letters |
 | 2026-12-13 | Leesplan en Bijbelaantekeningen uitgezet (ter test; zitten nu in de Bijbel-app): schakelaars `LEESPLAN_AAN` en `BIJBEL_AANT_AAN` in src/main.js. Geen Bijbelkaartje op Actueel, geen Leesplan, statistieken of Bijbelmaand, geen aantekeningen bij verzen; De Bijbel lezen blijft (regel bovenaan Mijn boeken, altijd). Gegevens en code blijven bewaard en gaan mee in de backup |
 | 2026-12-19 | Boekennieuws: twee berichten onder elkaar krijgen nooit dezelfde foto; dan een andere schrijver uit het bericht, anders geen beeld (`anderNieuwsBeeld`) (ter test) |
+| 2026-12-20 | Startscherm met animatie één keer per dag; daarna opent de app meteen (`startschermDag`, klasse `zonder-start`, in public/thema.js) (ter test) |
