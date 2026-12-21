@@ -1,7 +1,27 @@
 {
-  "gemaakt": "2026-12-18",
-  "week": "2026-week-51",
+  "gemaakt": "2026-12-21",
+  "week": "2026-week-52",
   "berichten": [
+    {
+      "id": "2026-12-21-detective-hole-seizoen-2",
+      "titel": "Netflix lijkt tweede seizoen Detective Hole aan te kondigen",
+      "tekst": "Volgens Noorse media volgt een tweede seizoen van de Harry Hole-serie van Jo Nesbø, naar het boek Verlosser.",
+      "artikel": [
+        "De Netflix-serie Detective Hole, naar de thrillers van Jo Nesbø, krijgt volgens meerdere Noorse media een tweede seizoen. De Noorse krant VG meldt dat het nieuwe seizoen gebaseerd wordt op Verlosser (The Redeemer), het zesde boek over rechercheur Harry Hole uit 2005. Netflix en Nesbø hebben dat nog niet bevestigd.",
+        "Wel gaf Netflix toe achter een geheimzinnige actie te zitten. Noorse media kregen vorige week een anonieme brief met alleen een telefoonnummer. Wie belde, hoorde een stem die op die van hoofdrolspeler Tobias Santelmann leek en mensen opriep om op maandag 21 december om 15.00 uur naar het Egertorget in Oslo te komen. Op precies dat plein begint Verlosser, met een schietpartij tijdens een kerstconcert van het Leger des Heils.",
+        "Het eerste seizoen, naar Duivelsster, verscheen in maart en groeide na een rustige start uit tot de best bekeken niet-Engelstalige serie op Netflix. Naast Santelmann speelden Joel Kinnaman en Pia Tjelta mee. In Verlosser jaagt Harry Hole op een huurmoordenaar met wortels in de Balkanoorlog. Wie er in het tweede seizoen meespelen, is nog niet bekend."
+      ],
+      "bron": "What's on Netflix",
+      "url": "https://www.whats-on-netflix.com/news/jo-nesbos-detective-hole-season-2-renewal",
+      "datum": "2026-12-20",
+      "schrijvers": [
+        "Jo Nesbø"
+      ],
+      "boek": {
+        "titel": "Verlosser",
+        "auteur": "Jo Nesbø"
+      }
+    },
     {
       "id": "2026-12-17-rd-beste-boeken-2026",
       "titel": "Reformatorisch Dagblad kiest de beste boeken van 2026",
