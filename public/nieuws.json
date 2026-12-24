@@ -1,7 +1,28 @@
 {
-  "gemaakt": "2026-12-21",
+  "gemaakt": "2026-12-24",
   "week": "2026-week-52",
   "berichten": [
+    {
+      "id": "2026-12-22-patterson-mrbeast-ai",
+      "titel": "James Patterson ontkent AI-gebruik in thriller met MrBeast",
+      "tekst": "Een AI-detector zou in The Most Dangerous Games delen aanwijzen die door AI geschreven zijn; Patterson noemt dat onzin.",
+      "artikel": [
+        "James Patterson en YouTuber MrBeast (Jimmy Donaldson) worden ervan beschuldigd dat ze kunstmatige intelligentie hebben gebruikt bij het schrijven van hun thriller The Most Dangerous Games. Het boek van 480 bladzijden verscheen in september, draait om een wedstrijd met een prijs van een miljard dollar en kwam binnen op de derde plaats van de bestsellerlijst van The New York Times.",
+        "Een gebruiker op X haalde op 20 december stukken uit de Kindle-uitgave door Pangram, een veelgebruikt programma dat AI-tekst moet herkennen. Volgens die controle zou de proloog voor ongeveer de helft door AI geschreven zijn, en een later hoofdstuk zelfs voor bijna 80 procent. Andere hoofdstukken kwamen er als vrijwel volledig menselijk uit.",
+        "Patterson reageerde in The Hollywood Reporter fel: hij zegt niet eens te weten hoe je AI gebruikt en noemt de beschuldiging klinkklare onzin. Ook een woordvoerder van MrBeast ontkent 'categorisch' dat er AI aan te pas kwam. Critici wijzen erop dat zulke detectors niet onfeilbaar zijn: een hoog percentage bewijst op zichzelf niets."
+      ],
+      "bron": "BroBible",
+      "url": "https://brobible.com/culture/article/did-mr-beast-and-mega-author-james-patterson-use-ai-to-write-the-most-dangerous-games-they-say-no-pangram-says-maybe/",
+      "datum": "2026-12-22",
+      "schrijvers": [
+        "James Patterson",
+        "MrBeast"
+      ],
+      "boek": {
+        "titel": "The Most Dangerous Games",
+        "auteur": "James Patterson"
+      }
+    },
     {
       "id": "2026-12-21-detective-hole-seizoen-2",
       "titel": "Netflix lijkt tweede seizoen Detective Hole aan te kondigen",
