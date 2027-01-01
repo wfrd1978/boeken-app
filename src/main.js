@@ -69,7 +69,7 @@ import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schri
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
-import { recensieLinks } from './recensies.js';
+import { recensieLinks, ZICHTBAAR } from './recensies.js';
 import { startBijBezig, lopendeStart, lezingenMetDuur, dagenTussen, leestijdStatistiek } from './leestijd.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
@@ -3638,13 +3638,16 @@ function leestijdHtml(lt) {
 function externeRecensiesHtml(boek) {
   const links = recensieLinks(boek);
   if (!links.length) return '';
+  const knop = (l) => `<a class="extern-knop" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`;
+  const meer = links.slice(ZICHTBAAR);
   return `
     <section class="extern-recensies" aria-label="Recensies elders">
       <p class="ext-kop">Recensies elders <span class="extern-label">Extern</span></p>
-      <p class="zacht klein">Wat critici schreven. De DPG-kranten tonen hun eigen zoekresultaten; de andere knoppen meestal meteen de recensie. Google geeft vaak een korte samenvatting door AI. De app neemt niets over.</p>
-      <div class="extern-knoppen">${links
-        .map((l) => `<a class="extern-knop" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`)
-        .join('')}</div>
+      <div class="extern-knoppen">${links.slice(0, ZICHTBAAR).map(knop).join('')}</div>
+      ${meer.length ? `<details class="extern-meer">
+        <summary class="extern-knop">Meer <span aria-hidden="true">⌄</span></summary>
+        <div class="extern-knoppen">${meer.map(knop).join('')}</div>
+      </details>` : ''}
     </section>`;
 }
 

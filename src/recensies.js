@@ -26,23 +26,35 @@ const BRONNEN = [
   { naam: 'Trouw', site: 'trouw.nl', eigen: DPG('trouw.nl') },
   { naam: 'AD', site: 'ad.nl', eigen: 'https://www.ad.nl/zoeken/?query=' },
   { naam: 'Het Parool', site: 'parool.nl', eigen: DPG('parool.nl') },
+  { naam: 'Google (AI)', google: true },
+  // Achter 'Meer'.
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
   { naam: 'Reformatorisch Dagblad', site: 'rd.nl' },
   { naam: 'CIP', site: 'cip.nl' },
   { naam: 'De Nieuwe Koers', site: 'denieuwekoers.nl' },
+  { naam: 'EO Visie', site: 'eo.nl' },
+  { naam: 'CVandaag', site: 'cvandaag.nl' },
+  { naam: 'Hebban', site: 'hebban.nl' },
+  { naam: 'Tzum', site: 'tzum.info' },
+  { naam: 'Literair Nederland', site: 'literairnederland.nl' },
+  { naam: 'Thrillzone', site: 'thrillzone.nl' },
 ];
+
+// Zoveel knoppen staan er meteen; de rest zit achter 'Meer'.
+export const ZICHTBAAR = 5;
 
 export function recensieLinks(boek) {
   const titel = kaleTitel(boek.titel);
   if (!titel) return [];
   const wie = achternaam(boek);
-  const links = BRONNEN.map((b) => ({
+  const kaal = (t) => t.replace(/\s+/g, ' ').trim();
+  return BRONNEN.map((b) => ({
     naam: b.naam,
-    url: b.eigen
-      ? b.eigen + encodeURIComponent(`${titel} ${wie}`.replace(/\s+/g, ' ').trim())
-      : direct(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
+    url: b.google
+      // Google: bovenaan vaak een samenvatting door AI, daaronder alle recensies.
+      ? google(kaal(`recensie "${titel}" ${wie}`))
+      : b.eigen
+        ? b.eigen + encodeURIComponent(kaal(`${titel} ${wie}`))
+        : direct(kaal(`recensie "${titel}" ${wie} site:${b.site}`)),
   }));
-  // Tot slot Google: bovenaan vaak een samenvatting door AI, daaronder alle recensies.
-  links.push({ naam: 'Google (AI)', url: google(`recensie "${titel}" ${wie}`.replace(/\s+/g, ' ')) });
-  return links;
 }
