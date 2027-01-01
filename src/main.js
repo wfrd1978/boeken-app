@@ -69,7 +69,7 @@ import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schri
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
-import { recensieLinks, ZICHTBAAR } from './recensies.js';
+import { recensieLinks, ZICHTBAAR, gevondenRecensies } from './recensies.js';
 import { startBijBezig, lopendeStart, lezingenMetDuur, dagenTussen, leestijdStatistiek } from './leestijd.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
@@ -3643,7 +3643,7 @@ function externeRecensiesHtml(boek) {
   return `
     <section class="extern-recensies" aria-label="Recensies elders">
       <p class="ext-kop">Recensies elders <span class="extern-label">Extern</span></p>
-      <div class="extern-knoppen">${links.slice(0, ZICHTBAAR).map(knop).join('')}</div>
+      <div class="extern-knoppen" id="extern-zichtbaar">${links.slice(0, ZICHTBAAR).map(knop).join('')}</div>
       ${meer.length ? `<details class="extern-meer">
         <summary class="extern-knop">Meer <span aria-hidden="true">⌄</span></summary>
         <div class="extern-knoppen">${meer.map(knop).join('')}</div>
@@ -5700,6 +5700,14 @@ async function toonBoek(id) {
     duur.hidden = !duur.textContent;
   }
   tekenStartdata();
+  // Recensies bij Tzum en Literair Nederland: alleen een knop als er echt een recensie staat.
+  gevondenRecensies(boek).then((lijst) => {
+    const rij = document.getElementById('extern-zichtbaar');
+    if (!rij || !lijst.length) return;
+    rij.insertAdjacentHTML('beforeend', lijst
+      .map((l) => `<a class="extern-knop gevonden" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`)
+      .join(''));
+  });
   document.getElementById('start-knop').addEventListener('click', async () => {
     const datum = document.getElementById('nieuwe-start').value;
     if (!datum || (boek.startdata ?? []).includes(datum)) return;
