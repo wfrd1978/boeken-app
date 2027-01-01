@@ -17,30 +17,32 @@ const google = (zoek) => `https://www.google.com/search?q=${encodeURIComponent(z
 // zo kom je direct op de recensie bij de bron, niet op een lijst met zoekresultaten.
 const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + zoek)}`;
 
-// Elke bron met zijn site, in deze volgorde. Thrillzone alleen bij thrillers.
+// Elke bron met zijn site, in deze volgorde (keuze van de gebruiker, 1 jan 2027):
+// de kranten van DPG (abonnement), dan christelijke kranten en sites.
+const DPG = (site) => `https://www.${site}/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=`;
 const BRONNEN = [
-  // Eerst de kranten van DPG: daar heeft de gebruiker een abonnement.
-  // Zij zoeken op hun eigen site: je komt meteen bij de krant waar je bent ingelogd.
-  { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: 'https://www.volkskrant.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=' },
-  { naam: 'Trouw', site: 'trouw.nl', eigen: 'https://www.trouw.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=' },
-  { naam: 'NRC', site: 'nrc.nl' },
+  // DPG zoekt op de eigen site: je komt meteen bij de krant waar je bent ingelogd.
+  { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: DPG('volkskrant.nl') },
+  { naam: 'Trouw', site: 'trouw.nl', eigen: DPG('trouw.nl') },
+  { naam: 'AD', site: 'ad.nl', eigen: 'https://www.ad.nl/zoeken/?query=' },
+  { naam: 'Het Parool', site: 'parool.nl', eigen: DPG('parool.nl') },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
-  { naam: 'Tzum', site: 'tzum.info' },
-  { naam: 'Literair Nederland', site: 'literairnederland.nl' },
-  { naam: 'Thrillzone', site: 'thrillzone.nl', alleen: (b) => b.categorie === 'Thriller & spanning' },
+  { naam: 'Reformatorisch Dagblad', site: 'rd.nl' },
+  { naam: 'CIP', site: 'cip.nl' },
+  { naam: 'De Nieuwe Koers', site: 'denieuwekoers.nl' },
 ];
 
 export function recensieLinks(boek) {
   const titel = kaleTitel(boek.titel);
   if (!titel) return [];
   const wie = achternaam(boek);
-  const links = BRONNEN.filter((b) => !b.alleen || b.alleen(boek)).map((b) => ({
+  const links = BRONNEN.map((b) => ({
     naam: b.naam,
     url: b.eigen
       ? b.eigen + encodeURIComponent(`${titel} ${wie}`.replace(/\s+/g, ' ').trim())
       : direct(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
   }));
-  // Tot slot overal tegelijk zoeken: een lijst om zelf te kiezen.
-  links.push({ naam: 'Overal', url: google(`recensie "${titel}" ${wie}`.replace(/\s+/g, ' ')) });
+  // Tot slot Google: bovenaan vaak een samenvatting door AI, daaronder alle recensies.
+  links.push({ naam: 'Google (AI)', url: google(`recensie "${titel}" ${wie}`.replace(/\s+/g, ' ')) });
   return links;
 }
