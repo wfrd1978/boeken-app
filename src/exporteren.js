@@ -28,6 +28,7 @@ export async function maakExcel() {
     'Volgende deel': b.reeksVolgende ?? '',
     Sterren: b.sterren ?? '',
     'Gelezen als': LEESVORMEN[b.leesvorm] ?? '',
+    Begonnen: (b.startdata ?? []).map(datumTekst).join('; '),
     // Bij herlezen staan alle leesdata in één cel.
     Gelezen: (b.leesdata ?? []).map(datumTekst).join('; '),
     Recensie: kaal(b.recensie),

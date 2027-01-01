@@ -1,6 +1,8 @@
 // Cijfers over je lezen, voor de profielpagina. Alleen rekenen, geen opslag.
 // Alleen leesdatums vanaf de startmaand tellen mee: van daarvoor is het beeld niet compleet.
 
+import { leestijdStatistiek } from './leestijd.js';
+
 const MAAND = /^\d{4}-\d{2}$/;
 
 export function huidigeMaand(nu = new Date()) {
@@ -48,6 +50,8 @@ export function berekenStatistieken(boeken, vanaf, nu = new Date()) {
   for (const b of gelezen) for (const a of b.auteurs ?? []) perSchrijver[a] = (perSchrijver[a] ?? 0) + 1;
 
   return {
+    // Hoe lang je over een boek deed (alleen boeken met een start- en leesdatum).
+    leestijd: leestijdStatistiek(boeken, vanaf),
     gelezen: lezingen.length,
     dezeMaand: lezingen.filter((l) => l.maand === dezeMaand).length,
     gemiddeld: gemiddelde(metSterren),

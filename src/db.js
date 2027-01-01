@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import { leesKoboOpmerking } from './kobo.js';
+import { vandaagIso } from './leestijd.js';
 
 // Alle boeken staan in IndexedDB op het toestel zelf.
 export const db = new Dexie('boeken');
@@ -113,6 +114,8 @@ export function normaliseerBoek(b) {
     status: STATUSSEN.includes(b.status) ? b.status : 'Wil ik lezen',
     sterren: getal(b.sterren, 1, 5),
     leesdata: Array.isArray(b.leesdata) ? b.leesdata.filter(echteDatum) : [],
+    // Wanneer je begon met lezen (jjjj-mm-dd); bij herlezen meer dan één.
+    startdata: Array.isArray(b.startdata) ? b.startdata.filter((d) => echteDatum(d) && d.length === 10) : [],
     recensie: tekst(b.recensie),
     aantekeningen: schoneAantekeningen(b.aantekeningen),
     opmerking: tekst(b.opmerking),
@@ -153,6 +156,7 @@ function nieuwBoek(boek, toegevoegdOp = new Date().toISOString()) {
     status: boek.status ?? 'Wil ik lezen',
     sterren: boek.sterren ?? null,
     leesdata: boek.leesdata ?? [],
+    startdata: boek.startdata ?? [],
     recensie: boek.recensie ?? '',
     opmerking: boek.opmerking ?? '',
     // Leeg laten (undefined) als we hem nog niet hebben, dan haalt de app hem later op.
@@ -180,7 +184,7 @@ function nieuwBoek(boek, toegevoegdOp = new Date().toISOString()) {
 export const WIJZIGINGEN = 'wijzigingenSindsBackup';
 // De recensie telt hier niet: die wordt tijdens het typen steeds bewaard. De boekpagina telt
 // hem één keer per bezoek (telWijziging).
-const TELT_MEE = ['sterren', 'status', 'leesdata', 'leesvorm'];
+const TELT_MEE = ['sterren', 'status', 'leesdata', 'startdata', 'leesvorm'];
 
 export function telWijziging(n = 1) {
   try {
@@ -191,6 +195,8 @@ export function telWijziging(n = 1) {
 }
 
 export async function boekToevoegen(boek) {
+  // Voeg je een boek toe als Aan het lezen, dan begin je vandaag (een import doet dit niet).
+  if (boek.status === 'Bezig' && !boek.startdata?.length) boek = { ...boek, startdata: [vandaagIso()] };
   const id = await db.boeken.add(nieuwBoek(boek));
   telWijziging();
   return id;

@@ -69,6 +69,7 @@ import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schri
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
+import { startBijBezig, lopendeStart, lezingenMetDuur, dagenTussen, leestijdStatistiek } from './leestijd.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
 import { delen as bijbelDelen, bibleUrl, minuten as bijbelMinuten, naarTelling, inBereik, BIJBELBOEKEN, EERSTE_NT, boekNaam, buurHoofdstuk, leesplanMaanden, HOOFDSTUKKEN_BB } from './bijbel.js';
@@ -3583,6 +3584,8 @@ function statistiekenHtml(st, vanaf) {
         </details>`;
       })()}
 
+      ${leestijdHtml(st.leestijd)}
+
       ${
         st.perJaar.length > 1
           ? `<h2 class="stat-kop">Per jaar</h2>
@@ -3608,6 +3611,26 @@ function statistiekenHtml(st, vanaf) {
           : ''
       }
     </section>`;
+}
+
+// Leestempo: hoe lang je over een boek doet, uit de start- en leesdatums.
+function leestijdHtml(lt) {
+  if (!lt) return '';
+  const dagen = (n) => (n === 1 ? '1 dag' : `${n} dagen`);
+  const rond = (x) => Math.round(x).toLocaleString('nl-NL');
+  const boekRegel = (l) => `<a class="lt-boek" href="#/boek/${l.boek.id}"><span>${veilig(l.boek.titel)}</span><b>${dagen(l.dagen)}</b></a>`;
+  return `
+    <details class="stat-inklap leestijd">
+      <summary><span class="inklap-kop"><h2 class="stat-kop">Leestempo</h2><span class="zacht">Gemiddeld ${dagen(Math.max(1, Math.round(lt.gemiddeldDagen)))}</span></span></summary>
+      <div class="tegels">
+        <div class="tegel"><strong>${rond(lt.gemiddeldDagen)}</strong><span>dagen per boek</span></div>
+        ${lt.paginasPerDag ? `<div class="tegel"><strong>${rond(lt.paginasPerDag)}</strong><span>bladzijden per dag</span></div>` : ''}
+        <div class="tegel"><strong>${lt.aantal}</strong><span>${lt.aantal === 1 ? 'boek' : 'boeken'} gemeten</span></div>
+      </div>
+      <p class="label">Snelst uit</p>${boekRegel(lt.snelste)}
+      ${lt.langste ? `<p class="label">Langst mee bezig</p>${boekRegel(lt.langste)}` : ''}
+      <p class="zacht klein">Alleen boeken met een startdatum en een leesdatum tellen mee${lt.paginasPerDag && lt.metPaginas < lt.aantal ? `; bladzijden per dag over ${lt.metPaginas} met een bekend aantal bladzijden` : ''}.</p>
+    </details>`;
 }
 
 // Vanaf welke maand de statistieken tellen; helemaal onderaan het profiel.
@@ -5300,6 +5323,14 @@ async function toonBoek(id) {
         ${Object.entries(LEESVORMEN).map(([k, naam]) => `<button class="keuze" data-vorm="${k}">${naam}</button>`).join('')}
       </div>
 
+      <p class="label">Begonnen op</p>
+      <p class="details" id="leesduur" hidden></p>
+      <ul class="leesdata" id="startdata"></ul>
+      <div class="datum-toevoegen">
+        <input type="date" id="nieuwe-start" value="${vandaag()}" max="${vandaag()}" />
+        <button class="keuze" id="start-knop">Toevoegen</button>
+      </div>
+
       <p class="label">Gelezen op</p>
       <p class="details eerste-keer" id="eerste-keer" hidden></p>
       <ul class="leesdata" id="leesdata"></ul>
@@ -5564,8 +5595,15 @@ async function toonBoek(id) {
   document.getElementById('statussen').addEventListener('click', async (e) => {
     const knop = e.target.closest('.keuze');
     if (!knop) return;
-    await bewaar({ status: knop.dataset.s });
+    const wijziging = { status: knop.dataset.s };
+    // Aan het lezen: vandaag is je startdatum, tenzij je al bezig was.
+    if (wijziging.status === 'Bezig') {
+      const start = startBijBezig(boek);
+      if (start) wijziging.startdata = start;
+    }
+    await bewaar(wijziging);
     tekenStatus();
+    tekenStartdata();
   });
 
   const tekenCategorie = () =>
@@ -5622,6 +5660,40 @@ async function toonBoek(id) {
       : '<li class="zacht">Nog geen datum</li>';
   };
   tekenLeesdata();
+
+  // Begonnen op: vanzelf bij Aan het lezen, of zelf invullen; bij herlezen meer dan één.
+  function tekenStartdata() {
+    const data = [...(boek.startdata ?? [])].sort();
+    document.getElementById('startdata').innerHTML = data.length
+      ? data.map((d) => `<li><span>${datumTekst(d)}</span><button class="link-knop weg" data-d="${d}" aria-label="Startdatum weghalen">Weghalen</button></li>`).join('')
+      : '<li class="zacht">Nog geen datum</li>';
+    // Hoe lang je erover deed, of hoe lang je al bezig bent.
+    const duur = document.getElementById('leesduur');
+    const loopt = boek.status === 'Bezig' ? lopendeStart(boek) : '';
+    const laatste = lezingenMetDuur(boek).at(-1);
+    const dagen = (n) => (n === 1 ? '1 dag' : `${n} dagen`);
+    duur.textContent = loopt
+      ? `Je leest het nu ${dagen(dagenTussen(loopt, vandaag()))}`
+      : laatste
+        ? `Uitgelezen in ${dagen(laatste.dagen)}`
+        : '';
+    duur.hidden = !duur.textContent;
+  }
+  tekenStartdata();
+  document.getElementById('start-knop').addEventListener('click', async () => {
+    const datum = document.getElementById('nieuwe-start').value;
+    if (!datum || (boek.startdata ?? []).includes(datum)) return;
+    await bewaar({ startdata: [...(boek.startdata ?? []), datum].sort() });
+    tekenStartdata();
+    melding('Startdatum toegevoegd');
+  });
+  document.getElementById('startdata').addEventListener('click', async (e) => {
+    const knop = e.target.closest('.weg');
+    if (!knop) return;
+    await bewaar({ startdata: (boek.startdata ?? []).filter((d) => d !== knop.dataset.d) });
+    tekenStartdata();
+  });
+
   document.getElementById('datum-knop').addEventListener('click', async () => {
     const datum = document.getElementById('nieuwe-datum').value;
     if (!datum) return;
@@ -5630,6 +5702,7 @@ async function toonBoek(id) {
     await bewaar({ leesdata, status: 'Gelezen' });
     tekenLeesdata();
     tekenStatus();
+    tekenStartdata();
     melding(leesdata.length > 1 ? `${leesdata.length}e keer gelezen` : 'Leesdatum toegevoegd');
   });
   document.getElementById('leesdata').addEventListener('click', async (e) => {
@@ -5638,6 +5711,7 @@ async function toonBoek(id) {
     const leesdata = boek.leesdata.filter((_, i) => i !== Number(knop.dataset.i));
     await bewaar({ leesdata });
     tekenLeesdata();
+    tekenStartdata();
   });
 
   // Recensie bewaart vanzelf, kort nadat je stopt met typen.
