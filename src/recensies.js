@@ -24,10 +24,10 @@ const BRONNEN = [
   // DPG zoekt op de eigen site: je komt meteen bij de krant waar je bent ingelogd.
   { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: DPG('volkskrant.nl') },
   { naam: 'Trouw', site: 'trouw.nl', eigen: DPG('trouw.nl') },
-  { naam: 'AD', site: 'ad.nl', eigen: 'https://www.ad.nl/zoeken/?query=' },
-  { naam: 'Het Parool', site: 'parool.nl', eigen: DPG('parool.nl') },
   { naam: 'Google (AI)', google: true },
   // Achter 'Meer'.
+  { naam: 'AD', site: 'ad.nl', eigen: 'https://www.ad.nl/zoeken/?query=' },
+  { naam: 'Het Parool', site: 'parool.nl', eigen: DPG('parool.nl') },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
   { naam: 'Reformatorisch Dagblad', site: 'rd.nl' },
   { naam: 'CIP', site: 'cip.nl' },
@@ -41,7 +41,7 @@ const BRONNEN = [
 ];
 
 // Zoveel knoppen staan er meteen; de rest zit achter 'Meer'.
-export const ZICHTBAAR = 5;
+export const ZICHTBAAR = 3;
 
 export function recensieLinks(boek) {
   const titel = kaleTitel(boek.titel);
