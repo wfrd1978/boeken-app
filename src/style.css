@@ -2335,15 +2335,8 @@ html.notitie-open, html.notitie-open body { overflow: hidden; }
 .lt-boek span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lt-boek b { font-weight: 600; white-space: nowrap; color: var(--accent); }
 
-/* Recensies elders: zichtbaar extern, los van je eigen recensie */
-.extern-recensies { margin: 18px 0 6px; padding: 12px 14px 14px; border: 1px dashed var(--lijn); border-radius: 12px; background: var(--vlak); }
-.ext-kop { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* Wat recensenten vinden: één knop naar Google (samenvatting door AI), los van je eigen recensie */
+.extern-recensies { margin: 14px 0 6px; }
+.extern-knop { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px dashed var(--lijn); background: var(--vlak); color: var(--tekst); text-decoration: none; font-size: 14px; }
+.extern-knop > span[aria-hidden] { color: var(--zacht); font-size: 12px; }
 .extern-label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--zacht); border: 1px solid var(--zacht); border-radius: 4px; padding: 1px 5px; font-weight: 600; }
-.extern-recensies .klein { margin: 2px 0 10px; }
-.extern-knoppen { display: flex; flex-wrap: wrap; gap: 6px; }
-.extern-knop { display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--lijn); background: var(--bg); color: var(--tekst); text-decoration: none; font-size: 14px; }
-.extern-knop span { color: var(--zacht); font-size: 12px; }
-.extern-meer { margin-top: 6px; }
-.extern-meer > summary { list-style: none; cursor: pointer; width: max-content; }
-.extern-meer > summary::-webkit-details-marker { display: none; }
-.extern-meer[open] > summary { display: none; }
