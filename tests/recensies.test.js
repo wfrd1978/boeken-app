@@ -13,8 +13,8 @@ describe('recensies elders', () => {
     expect(roman.map((l) => l.naam)).not.toContain('Thrillzone');
     expect(roman.slice(0, 2).map((l) => l.naam)).toEqual(['de Volkskrant', 'Trouw']);
     // Volkskrant en Trouw zoeken op hun eigen site.
-    expect(roman[0].url).toBe('https://www.volkskrant.nl/zoeken/?query=Het%20diner%20Koch');
-    expect(roman[1].url).toBe('https://www.trouw.nl/zoeken/?query=Het%20diner%20Koch');
+    expect(roman[0].url).toBe('https://www.volkskrant.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=Het%20diner%20Koch');
+    expect(roman[1].url).toBe('https://www.trouw.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=Het%20diner%20Koch');
     const nrc = roman.find((l) => l.naam === 'NRC').url;
     // Direct naar de eerste treffer (DuckDuckGo met \ ervoor).
     expect(nrc.startsWith('https://duckduckgo.com/?q=')).toBe(true);

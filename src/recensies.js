@@ -21,8 +21,8 @@ const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + 
 const BRONNEN = [
   // Eerst de kranten van DPG: daar heeft de gebruiker een abonnement.
   // Zij zoeken op hun eigen site: je komt meteen bij de krant waar je bent ingelogd.
-  { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: 'https://www.volkskrant.nl/zoeken/?query=' },
-  { naam: 'Trouw', site: 'trouw.nl', eigen: 'https://www.trouw.nl/zoeken/?query=' },
+  { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: 'https://www.volkskrant.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=' },
+  { naam: 'Trouw', site: 'trouw.nl', eigen: 'https://www.trouw.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=' },
   { naam: 'NRC', site: 'nrc.nl' },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
   { naam: 'Tzum', site: 'tzum.info' },
