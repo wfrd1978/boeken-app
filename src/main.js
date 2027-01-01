@@ -3641,7 +3641,7 @@ function externeRecensiesHtml(boek) {
   return `
     <section class="extern-recensies" aria-label="Recensies elders">
       <p class="ext-kop">Recensies elders <span class="extern-label">Extern</span></p>
-      <p class="zacht klein">Wat critici schreven. Een knop opent meteen de recensie bij de bron; niet de goede? Probeer Overal. De app neemt niets over.</p>
+      <p class="zacht klein">Wat critici schreven. De Volkskrant en Trouw openen hun eigen zoekfunctie; de andere knoppen meestal meteen de recensie. Niet gevonden? Probeer Overal. De app neemt niets over.</p>
       <div class="extern-knoppen">${links
         .map((l) => `<a class="extern-knop" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`)
         .join('')}</div>

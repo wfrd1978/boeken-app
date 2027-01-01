@@ -1,5 +1,5 @@
 // Recensies elders: zoekknoppen naar recensies van kranten en boekensites.
-// De app haalt zelf niets op en neemt geen tekst over; een knop opent de zoekresultaten bij de bron.
+// De app haalt zelf niets op en neemt geen tekst over; een knop opent de recensie of de zoekfunctie bij de bron.
 
 // Titel zonder ondertitel ('Titel: ondertitel' of 'Titel - ondertitel'), zodat het zoeken ruimer is.
 export function kaleTitel(titel = '') {
@@ -20,8 +20,9 @@ const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + 
 // Elke bron met zijn site, in deze volgorde. Thrillzone alleen bij thrillers.
 const BRONNEN = [
   // Eerst de kranten van DPG: daar heeft de gebruiker een abonnement.
-  { naam: 'de Volkskrant', site: 'volkskrant.nl' },
-  { naam: 'Trouw', site: 'trouw.nl' },
+  // Zij zoeken op hun eigen site: je komt meteen bij de krant waar je bent ingelogd.
+  { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: 'https://www.volkskrant.nl/zoeken/?query=' },
+  { naam: 'Trouw', site: 'trouw.nl', eigen: 'https://www.trouw.nl/zoeken/?query=' },
   { naam: 'NRC', site: 'nrc.nl' },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
   { naam: 'Tzum', site: 'tzum.info' },
@@ -35,7 +36,9 @@ export function recensieLinks(boek) {
   const wie = achternaam(boek);
   const links = BRONNEN.filter((b) => !b.alleen || b.alleen(boek)).map((b) => ({
     naam: b.naam,
-    url: direct(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
+    url: b.eigen
+      ? b.eigen + encodeURIComponent(`${titel} ${wie}`.replace(/\s+/g, ' ').trim())
+      : direct(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
   }));
   // Tot slot overal tegelijk zoeken: een lijst om zelf te kiezen.
   links.push({ naam: 'Overal', url: google(`recensie "${titel}" ${wie}`.replace(/\s+/g, ' ')) });
