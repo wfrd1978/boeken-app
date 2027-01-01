@@ -11,6 +11,7 @@ describe('recensies elders', () => {
   it('maakt zoeklinks per bron, Thrillzone alleen bij thrillers', () => {
     const roman = recensieLinks({ titel: 'Het diner', auteurs: ['Herman Koch'], categorie: 'Roman & humor' });
     expect(roman.map((l) => l.naam)).not.toContain('Thrillzone');
+    expect(roman.slice(0, 2).map((l) => l.naam)).toEqual(['de Volkskrant', 'Trouw']);
     const nrc = roman.find((l) => l.naam === 'NRC').url;
     // Direct naar de eerste treffer (DuckDuckGo met \ ervoor).
     expect(nrc.startsWith('https://duckduckgo.com/?q=')).toBe(true);

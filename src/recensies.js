@@ -17,11 +17,12 @@ const google = (zoek) => `https://www.google.com/search?q=${encodeURIComponent(z
 // zo kom je direct op de recensie bij de bron, niet op een lijst met zoekresultaten.
 const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + zoek)}`;
 
-// Elke bron met zijn site. Thrillzone alleen bij thrillers.
+// Elke bron met zijn site, in deze volgorde. Thrillzone alleen bij thrillers.
 const BRONNEN = [
-  { naam: 'NRC', site: 'nrc.nl' },
+  // Eerst de kranten van DPG: daar heeft de gebruiker een abonnement.
   { naam: 'de Volkskrant', site: 'volkskrant.nl' },
   { naam: 'Trouw', site: 'trouw.nl' },
+  { naam: 'NRC', site: 'nrc.nl' },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
   { naam: 'Tzum', site: 'tzum.info' },
   { naam: 'Literair Nederland', site: 'literairnederland.nl' },
