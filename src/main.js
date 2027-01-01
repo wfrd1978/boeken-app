@@ -3643,7 +3643,7 @@ function externeRecensiesHtml(boek) {
   return `
     <section class="extern-recensies" aria-label="Recensies elders">
       <p class="ext-kop">Recensies elders <span class="extern-label">Extern</span></p>
-      <div class="extern-knoppen" id="extern-zichtbaar">${links.slice(0, ZICHTBAAR).map(knop).join('')}</div>
+      <div class="extern-knoppen" id="extern-zichtbaar" data-boek="${boek.id}">${links.slice(0, ZICHTBAAR).map(knop).join('')}</div>
       ${meer.length ? `<details class="extern-meer">
         <summary class="extern-knop">Meer <span aria-hidden="true">⌄</span></summary>
         <div class="extern-knoppen">${meer.map(knop).join('')}</div>
@@ -5703,8 +5703,9 @@ async function toonBoek(id) {
   // Recensies bij Tzum en Literair Nederland: alleen een knop als er echt een recensie staat.
   gevondenRecensies(boek).then((lijst) => {
     const rij = document.getElementById('extern-zichtbaar');
-    if (!rij || !lijst.length) return;
-    rij.insertAdjacentHTML('beforeend', lijst
+    // Alleen op de pagina van dit boek: ben je intussen verder geklikt, dan niets doen.
+    if (!rij || !lijst.length || rij.dataset.boek !== String(boek.id)) return;
+    rij.insertAdjacentHTML('afterbegin', lijst
       .map((l) => `<a class="extern-knop gevonden" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`)
       .join(''));
   });

@@ -21,11 +21,12 @@ const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + 
 // de kranten van DPG (abonnement), dan christelijke kranten en sites.
 const DPG = (site) => `https://www.${site}/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=`;
 const BRONNEN = [
+  // Altijd zichtbaar: Google, bovenaan vaak een samenvatting door AI.
+  { naam: 'Google (AI)', google: true },
   // DPG zoekt op de eigen site: je komt meteen bij de krant waar je bent ingelogd.
   { naam: 'de Volkskrant', site: 'volkskrant.nl', eigen: DPG('volkskrant.nl') },
   { naam: 'Trouw', site: 'trouw.nl', eigen: DPG('trouw.nl') },
-  { naam: 'Google (AI)', google: true },
-  // Achter 'Meer'.
+  // Achter 'Meer', zodat je zelf kunt doorklikken.
   { naam: 'AD', site: 'ad.nl', eigen: 'https://www.ad.nl/zoeken/?query=' },
   { naam: 'Het Parool', site: 'parool.nl', eigen: DPG('parool.nl') },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
@@ -38,8 +39,8 @@ const BRONNEN = [
   { naam: 'Thrillzone', site: 'thrillzone.nl' },
 ];
 
-// Zoveel knoppen staan er meteen; de rest zit achter 'Meer'.
-export const ZICHTBAAR = 3;
+// Zoveel knoppen staan er meteen (Google); gevonden recensies komen ervoor, de rest zit achter 'Meer'.
+export const ZICHTBAAR = 1;
 
 export function recensieLinks(boek) {
   const titel = kaleTitel(boek.titel);

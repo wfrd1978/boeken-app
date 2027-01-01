@@ -8,14 +8,14 @@ describe('recensies elders', () => {
     expect(kaleTitel('Vaim Hotel')).toBe('Vaim Hotel');
   });
 
-  it('eerst Volkskrant, Trouw en Google (AI), de rest achter Meer', () => {
+  it('eerst Google (AI), de rest achter Meer, de rest achter Meer', () => {
     const l = recensieLinks({ titel: 'Het diner', auteurs: ['Herman Koch'] });
-    expect(ZICHTBAAR).toBe(3);
-    expect(l.slice(0, 5).map((x) => x.naam)).toEqual(['de Volkskrant', 'Trouw', 'Google (AI)', 'AD', 'Het Parool']);
+    expect(ZICHTBAAR).toBe(1);
+    expect(l.slice(0, 5).map((x) => x.naam)).toEqual(['Google (AI)', 'de Volkskrant', 'Trouw', 'AD', 'Het Parool']);
     expect(l.map((x) => x.naam)).toEqual(expect.arrayContaining(['Nederlands Dagblad', 'Reformatorisch Dagblad', 'CIP', 'De Nieuwe Koers', 'EO Visie', 'CVandaag', 'Hebban', 'Thrillzone']));
-    expect(l[0].url).toBe('https://www.volkskrant.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=Het%20diner%20Koch');
+    expect(l[1].url).toBe('https://www.volkskrant.nl/zoeken/resultaten/?type=all_articles&sortBy=relevance&query=Het%20diner%20Koch');
     expect(l[3].url).toBe('https://www.ad.nl/zoeken/?query=Het%20diner%20Koch');
-    expect(l[2].url.startsWith('https://www.google.com/search?q=')).toBe(true);
+    expect(l[0].url.startsWith('https://www.google.com/search?q=')).toBe(true);
     const rd = l.find((x) => x.naam === 'Reformatorisch Dagblad').url;
     expect(rd.startsWith('https://duckduckgo.com/?q=')).toBe(true);
     expect(decodeURIComponent(rd.split('q=')[1])).toBe('\\recensie "Het diner" Koch site:rd.nl');
