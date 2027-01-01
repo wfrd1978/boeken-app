@@ -12,8 +12,11 @@ describe('recensies elders', () => {
     const roman = recensieLinks({ titel: 'Het diner', auteurs: ['Herman Koch'], categorie: 'Roman & humor' });
     expect(roman.map((l) => l.naam)).not.toContain('Thrillzone');
     const nrc = roman.find((l) => l.naam === 'NRC').url;
-    expect(decodeURIComponent(nrc)).toContain('recensie "Het diner" Koch site:nrc.nl');
-    expect(roman.find((l) => l.naam === 'Tzum').url).toBe('https://www.tzum.info/?s=Het%20diner');
+    // Direct naar de eerste treffer (DuckDuckGo met \ ervoor).
+    expect(nrc.startsWith('https://duckduckgo.com/?q=')).toBe(true);
+    expect(decodeURIComponent(nrc.split('q=')[1])).toBe('\\recensie "Het diner" Koch site:nrc.nl');
+    expect(decodeURIComponent(roman.find((l) => l.naam === 'Tzum').url)).toContain('site:tzum.info');
+    expect(roman.find((l) => l.naam === 'Overal').url.startsWith('https://www.google.com/search?q=')).toBe(true);
     const thriller = recensieLinks({ titel: 'Dertien', auteurs: ['Cavanagh, Steve'], categorie: 'Thriller & spanning' });
     expect(decodeURIComponent(thriller.find((l) => l.naam === 'Thrillzone').url)).toContain('"Dertien" Cavanagh site:thrillzone.nl');
     expect(recensieLinks({ titel: '' })).toEqual([]);

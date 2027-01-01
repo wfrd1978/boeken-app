@@ -13,15 +13,18 @@ function achternaam(boek) {
 }
 
 const google = (zoek) => `https://www.google.com/search?q=${encodeURIComponent(zoek)}`;
+// DuckDuckGo met een \ voor de vraag stuurt meteen door naar de eerste treffer:
+// zo kom je direct op de recensie bij de bron, niet op een lijst met zoekresultaten.
+const direct = (zoek) => `https://duckduckgo.com/?q=${encodeURIComponent('\\' + zoek)}`;
 
-// Elke bron: naam, en hoe je er zoekt. Thrillzone alleen bij thrillers.
+// Elke bron met zijn site. Thrillzone alleen bij thrillers.
 const BRONNEN = [
   { naam: 'NRC', site: 'nrc.nl' },
   { naam: 'de Volkskrant', site: 'volkskrant.nl' },
   { naam: 'Trouw', site: 'trouw.nl' },
   { naam: 'Nederlands Dagblad', site: 'nd.nl' },
-  { naam: 'Tzum', zoek: (t) => `https://www.tzum.info/?s=${encodeURIComponent(t)}` },
-  { naam: 'Literair Nederland', zoek: (t) => `https://www.literairnederland.nl/?s=${encodeURIComponent(t)}` },
+  { naam: 'Tzum', site: 'tzum.info' },
+  { naam: 'Literair Nederland', site: 'literairnederland.nl' },
   { naam: 'Thrillzone', site: 'thrillzone.nl', alleen: (b) => b.categorie === 'Thriller & spanning' },
 ];
 
@@ -31,9 +34,9 @@ export function recensieLinks(boek) {
   const wie = achternaam(boek);
   const links = BRONNEN.filter((b) => !b.alleen || b.alleen(boek)).map((b) => ({
     naam: b.naam,
-    url: b.zoek ? b.zoek(titel) : google(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
+    url: direct(`recensie "${titel}" ${wie} site:${b.site}`.replace(/\s+/g, ' ')),
   }));
-  // Tot slot overal tegelijk zoeken.
+  // Tot slot overal tegelijk zoeken: een lijst om zelf te kiezen.
   links.push({ naam: 'Overal', url: google(`recensie "${titel}" ${wie}`.replace(/\s+/g, ' ')) });
   return links;
 }
