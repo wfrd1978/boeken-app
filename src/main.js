@@ -69,6 +69,7 @@ import { schrijversUit, sorteerSchrijvers, SCHRIJVER_SORTERINGEN } from './schri
 import { haalNieuws, nieuwsArchief, ordenNieuws, overMijnSchrijver } from './nieuws.js';
 import { STEEKWOORDEN, recensieOpdracht, claudeAdres } from './recensie.js';
 import { berekenStatistieken, huidigeMaand, geldigeStartmaand } from './statistieken.js';
+import { recensieLinks } from './recensies.js';
 import { startBijBezig, lopendeStart, lezingenMetDuur, dagenTussen, leestijdStatistiek } from './leestijd.js';
 import { eersteZin, maandRapport, rapportOpdracht, profielOpdracht, vorigeMaand, maandNaam, gelezenIn, maandenMetLezen, geldigeMaand, MAX_ADRES, jaarRapport, jaarOpdracht, terugblikJaar, jarenMetLezen, geldigJaar } from './analyse.js';
 import { veilig, veiligeUrl } from './veilig.js';
@@ -3633,6 +3634,20 @@ function leestijdHtml(lt) {
     </details>`;
 }
 
+// Recensies elders: zoekknoppen naar critici, duidelijk apart van je eigen oordeel.
+function externeRecensiesHtml(boek) {
+  const links = recensieLinks(boek);
+  if (!links.length) return '';
+  return `
+    <section class="extern-recensies" aria-label="Recensies elders">
+      <p class="ext-kop">Recensies elders <span class="extern-label">Extern</span></p>
+      <p class="zacht klein">Wat critici schreven. Je zoekt bij de bron zelf; de app neemt niets over.</p>
+      <div class="extern-knoppen">${links
+        .map((l) => `<a class="extern-knop" href="${veiligeUrl(l.url)}" target="_blank" rel="noopener">${veilig(l.naam)} <span aria-hidden="true">↗</span></a>`)
+        .join('')}</div>
+    </section>`;
+}
+
 // Vanaf welke maand de statistieken tellen; helemaal onderaan het profiel.
 function statVanafHtml(vanaf) {
   return `
@@ -5312,6 +5327,8 @@ async function toonBoek(id) {
         <button class="link-knop" id="recensie-hulp">✎ Hulp van Claude</button>
         <p class="opgeslagen" id="opgeslagen">&nbsp;</p>
       </div>
+
+      ${externeRecensiesHtml(boek)}
 
       <p class="label">Aantekeningen</p>
       <div class="aantekeningen" id="aantekeningen"></div>
