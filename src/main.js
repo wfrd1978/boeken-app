@@ -34,6 +34,10 @@ import {
   bewaarProfielFoto,
   nieuwAantekeningId,
 } from './db.js';
+import { db } from './db.js';
+import { maakKoppeling } from './koppeling/koppeling.js';
+import { uitBijbel, uitBoeken } from './koppeling/omzetten.js';
+import { verkleinFoto as fotoVoorNotitie } from './koppeling/foto.js';
 import {
   MIN_COVER_BREEDTE,
   zoekBoeken,
@@ -2121,14 +2125,14 @@ function overDezeAppHtml() {
       <div class="payoff-blok"><p class="payoff-naam"><span class="kg">Uit</span>gelezen</p><p class="payoff">Het verhaal blijft.</p></div>
       <details>
         <summary>Waar staan mijn gegevens?</summary>
-        <p>Alles wat je invult staat alleen op deze telefoon, in de app op je beginscherm: je boeken, covers, sterren, recensies, je profiel en je foto. Er is geen account en geen server. Niemand anders kan erbij, ook Claude niet.</p>
+        <p>Alles wat je invult staat alleen op deze telefoon, in de app op je beginscherm: je boeken, covers, sterren, recensies, je profiel en je foto. Er is geen account en geen server. Niemand anders kan erbij, ook Claude niet. Alleen als je zelf koppelt met Notitie (hierboven), gaan je recensies en aantekeningen versleuteld naar jouw eigen account van die app.</p>
         <p>Safari en de app op je beginscherm bewaren elk hun eigen gegevens. Gebruik daarom altijd de app op je beginscherm.</p>
         <p>Een backup is één bestand met alles erin. Jij bepaalt waar het staat, bijvoorbeeld in iCloud Drive. Verlies je je telefoon, dan zet je met dat bestand alles terug.</p>
         <p>Naar een andere telefoon: maak een backup, zet de app op het beginscherm van de nieuwe telefoon, open hem vanaf het beginscherm en kies Backup terugzetten. Bij Backup zie je wat er meegaat. Covers legt de app vanzelf als plaatje vast, zodat ze meegaan.</p>
       </details>
       <details>
         <summary>Wat gaat er over internet?</summary>
-        <p>Bij zoeken en toevoegen vraagt de app gegevens op bij Open Library, Google Books en de Koninklijke Bibliotheek: de titel, auteur of ISBN waarnaar je zoekt. Covers van Nederlandse uitgaven komen ook van Biblion, de dienst van de bibliotheken; daar gaat alleen het ISBN heen. Op de achtergrond doet de app dat ook voor de boeken in je lijst, om ontbrekende covers, gegevens en de synopsis op te halen; dan gaan per boek de titel, auteur en het ISBN mee, los van elkaar en zonder naam. Je sterren, recensies en profiel gaan nooit mee.</p>
+        <p>Bij zoeken en toevoegen vraagt de app gegevens op bij Open Library, Google Books en de Koninklijke Bibliotheek: de titel, auteur of ISBN waarnaar je zoekt. Covers van Nederlandse uitgaven komen ook van Biblion, de dienst van de bibliotheken; daar gaat alleen het ISBN heen. Op de achtergrond doet de app dat ook voor de boeken in je lijst, om ontbrekende covers, gegevens en de synopsis op te halen; dan gaan per boek de titel, auteur en het ISBN mee, los van elkaar en zonder naam. Je sterren, recensies en profiel gaan daarbij nooit mee.</p>
         <p>Open je een boek, dan vraagt de app bij Wikipedia en Wikidata een korte tekst en foto van de schrijver en de verfilmingen op. Daarvoor gaat alleen de naam van de schrijver mee; het antwoord blijft een maand op je telefoon bewaard.</p>
         <p>De boekentips komen uit een openbare lijst op de site van de app. Die wordt elke zaterdagochtend vernieuwd door een geplande taak van Claude. Wat je met een tip doet, blijft op je telefoon.</p>
         <p>Het boekennieuws komt, net als de tips, uit een openbare lijst; elke ochtend komen er een of twee berichten bij, in het Nederlands samengevat. Alle berichten blijven op je telefoon bewaard. Of een bericht over een schrijver uit je lijst gaat, bekijkt de app op je telefoon zelf.</p>
@@ -2261,6 +2265,13 @@ async function toonInstellingen() {
       </details>
     </section>
 
+    <section class="blok">
+      <details class="inklap">
+      <summary><h2>Notitie</h2><span class="zacht">Je recensies ook daar</span></summary>
+      <div id="koppeling"></div>
+      </details>
+    </section>
+
     <section class="blok bieb-blok">
       <details class="inklap">
       <summary><h2>Bibliotheek</h2><span class="zacht" id="bieb-nu">${profielNu.bieb ? 'Aan' : 'Uit'}</span></summary>
@@ -2287,6 +2298,7 @@ async function toonInstellingen() {
 
     <p class="versie">Versie van ${__VERSIE__}</p>
   `;
+  koppeling.toon(document.getElementById('koppeling'), { aan: 'hoofdknop', los: 'tweede-knop' });
   document.getElementById('bieb-aan').addEventListener('click', async (e) => {
     const knop = e.currentTarget;
     const profiel = await haalProfiel();
@@ -6018,6 +6030,18 @@ async function route({ naarBoven = false } = {}) {
 
 // Na herladen hoort er geen venster meer bij de huidige stap in de geschiedenis.
 if (history.state?.venster) history.replaceState(null, '');
+// Recensies en aantekeningen gaan vanzelf naar Notitie, als je dat in Instellingen hebt gekoppeld.
+const koppeling = maakKoppeling({
+  app: 'uitgelezen',
+  instellingen: db.instellingen,
+  items: async () => [...uitBoeken(await alleBoeken()), ...uitBijbel(await bijbelAantekeningen())],
+  volgt: [
+    [db.boeken, () => true],
+    [db.instellingen, (sleutel) => sleutel === 'bijbelAantekeningen'],
+  ],
+  klein: async (cover) => (cover instanceof Blob && /^image\/(?!svg)/.test(cover.type) ? fotoVoorNotitie(cover) : ''),
+  wat: { een: 'een recensie', uitleg: 'Elk boek met een recensie of aantekeningen komt vanzelf ook in je app Notitie, met de cover erbij. Ze gaan versleuteld over internet. Wis je hier iets, dan blijft het in Notitie staan.' },
+});
 window.addEventListener('hashchange', route);
 
 // Gaat de app naar de achtergrond, dan een half getypte recensie of profieltekst meteen bewaren.
