@@ -1,7 +1,29 @@
 {
-  "gemaakt": "2026-12-24",
-  "week": "2026-week-52",
+  "gemaakt": "2027-01-02",
+  "week": "2026-week-53",
   "berichten": [
+    {
+      "id": "2027-01-02-baantjer-deel-100",
+      "titel": "Honderdste De Cock verschijnt op 19 januari",
+      "tekst": "In jubileumdeel De Cock en het vermiste meisje onderzoekt de rechercheur van de Warmoesstraat de dood van een oud-collega in Artis.",
+      "artikel": [
+        "De detectivereeks rond rechercheur De Cock bereikt een mijlpaal: op 19 januari 2027 verschijnt bij uitgeverij De Fontein het honderdste deel, De Cock en het vermiste meisje. Appie Baantjer, zelf jarenlang rechercheur aan bureau Warmoesstraat, schreef de eerste zeventig delen. Na zijn overlijden in 2010 zette schrijver en acteur Peter Römer de serie voort.",
+        "In het jubileumdeel wordt in Artis een dode man gevonden. Het is Andries Vogelaar, een gepensioneerde rechercheur en oud-collega van De Cock, die hem een dag eerder nog had gebeld om juist in de dierentuin af te spreken. Vogelaar hield zich bezig met cold cases en werkte aan een twintig jaar oude zaak van een meisje dat in Artis vermist raakte. De Cock volgt de aanwijzingen die zijn oud-collega heeft achtergelaten.",
+        "De uitgever viert het jubileum uitgebreid. Er liep een aftelcampagne van honderd dagen en sinds november ligt er een eigen Baantjer Boekenbon in de winkels, volgens De Fontein de eerste Boekenbon rond een Nederlands boekenmerk. Het boek verschijnt als paperback met het cadeauboekje Het geheim van Baantjer van Römer erbij, en als gebonden jubileumeditie met stofomslag waarin dat verhaal is opgenomen. Van de boeken van Baantjer zijn volgens de uitgever meer dan zeven miljoen exemplaren verkocht."
+      ],
+      "bron": "Uitgeverij De Fontein",
+      "url": "https://www.uitgeverijdefontein.nl/boek/de-cock-en-het-vermiste-meisje/",
+      "datum": "2026-12-23",
+      "schrijvers": [
+        "Appie Baantjer",
+        "Peter Römer"
+      ],
+      "boek": {
+        "titel": "De Cock en het vermiste meisje",
+        "auteur": "Baantjer",
+        "isbn": "9789026175251"
+      }
+    },
     {
       "id": "2026-12-22-patterson-mrbeast-ai",
       "titel": "James Patterson ontkent AI-gebruik in thriller met MrBeast",
